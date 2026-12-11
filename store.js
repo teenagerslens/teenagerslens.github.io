@@ -25,16 +25,21 @@
     return errs;
   }
 
-  function checkSignup(p) {
+  function checkProfile(p) {
     const errs = [];
-    if (!/^\S+@\S+\.\S+$/.test(p.email || "")) errs.push("Enter a valid email.");
-    if ((p.password || "").length < 8) errs.push("Password must be at least 8 characters.");
     const n = (p.display_name || "").trim();
     if (n.length < 1 || n.length > 40) errs.push("Public name is required (max 40 characters).");
     if (!GRADES.includes(String(p.grade))) errs.push("Pick your grade.");
     if (p.under14 && !p.guardian_consent) errs.push("Under 14: a parent or guardian must agree before you can join.");
     if (!p.rules_agreed) errs.push("You must agree to the community rules.");
     return errs;
+  }
+
+  function checkSignup(p) {
+    const errs = [];
+    if (!/^\S+@\S+\.\S+$/.test(p.email || "")) errs.push("Enter a valid email.");
+    if ((p.password || "").length < 8) errs.push("Password must be at least 8 characters.");
+    return errs.concat(checkProfile(p));
   }
 
   const clean = a => ({
@@ -92,6 +97,8 @@
         if (!u) throw new Error("Wrong email or password.");
         save(K.me, u.id);
       },
+      async signInWithGoogle() { throw new Error("Google sign-in is only available in LIVE mode."); },
+      async completeProfile() { throw new Error("Profile setup is only needed after Google sign-in in LIVE mode."); },
       async signOut() { localStorage.removeItem(K.me); },
       async published() {
         return arts().filter(a => a.status === "published").map(withAuthor).sort((a, b) => b.published_at.localeCompare(a.published_at));
@@ -151,7 +158,8 @@
     return {
       async session() {
         const u = await user(); if (!u) return null;
-        return ok(await sb.from("profiles").select("id, display_name, grade, role").eq("id", u.id).maybeSingle());
+        const p = ok(await sb.from("profiles").select("id, display_name, grade, role").eq("id", u.id).maybeSingle());
+        return p || { id: u.id, needsProfile: true };
       },
       async signUp(p) {
         const errs = checkSignup(p); if (errs.length) throw new Error(errs.join(" "));
@@ -161,6 +169,19 @@
         return { needsConfirm: !data.session };
       },
       async signIn(email, password) { await ready; ok(await sb.auth.signInWithPassword({ email, password })); },
+      async signInWithGoogle() {
+        await ready;
+        const redirectTo = new URL("write.html", location.href).href;
+        ok(await sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo } }));
+      },
+      async completeProfile(p) {
+        const u = await user(); if (!u) throw new Error("Please log in first.");
+        const errs = checkProfile(p); if (errs.length) throw new Error(errs.join(" "));
+        ok(await sb.from("profiles").insert({
+          id: u.id, display_name: p.display_name.trim(), grade: String(p.grade),
+          under14: !!p.under14, guardian_consent: !!p.guardian_consent, rules_agreed_at: new Date().toISOString()
+        }));
+      },
       async signOut() { await ready; await sb.auth.signOut(); },
       async published() { await ready; return ok(await sb.from("public_articles").select("*").order("published_at", { ascending: false })); },
       async article(id) {

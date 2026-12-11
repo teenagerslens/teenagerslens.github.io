@@ -119,10 +119,14 @@ input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-
 .check input { width: 20px; height: 20px; margin-top: 2px; flex: none; }
 .rules { margin: 0; padding-left: 20px; font-size: 14px; }
 .sources-inputs { display: grid; gap: 8px; }
-.btn, .btn-ghost { font: 700 15px/1 var(--sans); border-radius: 8px; padding: 13px 18px; min-height: 44px; cursor: pointer; border: 1px solid var(--ink); }
+.btn, .btn-ghost, .btn-google { font: 700 15px/1 var(--sans); border-radius: 8px; padding: 13px 18px; min-height: 44px; cursor: pointer; border: 1px solid var(--ink); }
 .btn { background: var(--ink); color: var(--paper); }
 .btn-ghost { background: #fff; color: var(--ink); justify-self: start; }
 .btn-ghost.danger { color: var(--accent); border-color: var(--accent); }
+.btn-google { background: #fff; color: var(--ink); border-color: var(--rule); display: inline-flex; align-items: center; justify-content: center; gap: 10px; width: 100%; box-shadow: 0 1px 2px rgba(0, 0, 0, .05); }
+.btn-google:hover { border-color: var(--ink); background: #fdfcf9; }
+.auth-divider { display: flex; align-items: center; gap: 12px; color: var(--muted); font: 600 12px/1 var(--sans); letter-spacing: .12em; text-transform: uppercase; margin: 0 0 24px; }
+.auth-divider::before, .auth-divider::after { content: ""; flex: 1; height: 1px; background: var(--rule); }
 .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
 .card.review textarea { font-family: var(--sans); }
 

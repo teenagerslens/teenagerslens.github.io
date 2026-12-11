@@ -16,16 +16,19 @@ create table public.profiles (
   check (not under14 or guardian_consent)          -- under 14 needs guardian consent
 );
 
--- Create the profile from sign-up metadata. Fails (= sign-up fails) if rules/consent are missing.
-create function public.handle_new_user() returns trigger
+-- Create the profile from sign-up metadata (email sign-up).
+-- OAuth users (e.g. Google) finish their profile in-app before they can write.
+create or replace function public.handle_new_user() returns trigger
 language plpgsql security definer set search_path = public as $$
 declare m jsonb := new.raw_user_meta_data;
 begin
-  insert into public.profiles (id, display_name, grade, under14, guardian_consent, rules_agreed_at)
-  values (new.id, trim(m->>'display_name'), m->>'grade',
-          coalesce((m->>'under14')::boolean, false),
-          coalesce((m->>'guardian_consent')::boolean, false),
-          case when coalesce((m->>'rules_agreed')::boolean, false) then now() end);
+  if m ? 'grade' and coalesce((m->>'rules_agreed')::boolean, false) then
+    insert into public.profiles (id, display_name, grade, under14, guardian_consent, rules_agreed_at)
+    values (new.id, trim(m->>'display_name'), m->>'grade',
+            coalesce((m->>'under14')::boolean, false),
+            coalesce((m->>'guardian_consent')::boolean, false),
+            now());
+  end if;
   return new;
 end $$;
 create trigger on_auth_user_created after insert on auth.users
@@ -60,6 +63,8 @@ alter table public.articles enable row level security;
 
 create policy "own profile or editor" on public.profiles for select to authenticated
   using (id = auth.uid() or public.is_editor());
+create policy "create own profile" on public.profiles for insert to authenticated
+  with check (id = auth.uid() and role = 'reporter');
 create policy "update own profile" on public.profiles for update to authenticated
   using (id = auth.uid()) with check (id = auth.uid());
 
@@ -76,6 +81,7 @@ create policy "editors edit" on public.articles for update to authenticated
 -- Column-level rights: nobody can set their own role, review notes or publish dates directly.
 revoke all on public.profiles, public.articles from anon, authenticated;
 grant select on public.profiles to authenticated;
+grant insert (id, display_name, grade, under14, guardian_consent, rules_agreed_at) on public.profiles to authenticated;
 grant update (display_name, grade) on public.profiles to authenticated;
 grant select on public.articles to authenticated;
 grant insert (title, body, category, sources) on public.articles to authenticated;

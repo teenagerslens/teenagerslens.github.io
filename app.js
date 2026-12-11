@@ -45,7 +45,7 @@
   sessionP.then(me => {
     if (!who) return;
     if (!me) { const a = el("a", null, "Log in"); a.href = "write.html"; who.append(a); return; }
-    if (me.role === "editor") { const r = el("a", null, "Review"); r.href = "review.html"; if (page === "review") r.setAttribute("aria-current", "page"); who.append(r); }
+    if (!me.needsProfile && me.role === "editor") { const r = el("a", null, "Review"); r.href = "review.html"; if (page === "review") r.setAttribute("aria-current", "page"); who.append(r); }
     const out = el("button", "linklike", "Log out");
     out.onclick = async () => { await S.signOut(); location.href = "index.html"; };
     who.append(out);
@@ -171,11 +171,52 @@
   }
   const msgBox = () => { const m = el("p", "form-msg"); m.setAttribute("role", "alert"); return m; };
 
+  function googleIcon() {
+    const ns = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(ns, "svg");
+    svg.setAttribute("viewBox", "0 0 24 24"); svg.setAttribute("width", "18"); svg.setAttribute("height", "18"); svg.setAttribute("aria-hidden", "true");
+    [["#EA4335", "M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"],
+     ["#4285F4", "M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"],
+     ["#FBBC05", "M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"],
+     ["#34A853", "M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"]
+    ].forEach(([fill, d]) => { const p = document.createElementNS(ns, "path"); p.setAttribute("fill", fill); p.setAttribute("d", d); svg.append(p); });
+    return svg;
+  }
+
+  function profileFields() {
+    const grade = input("select", "grade", { required: "" });
+    grade.append(new Option("Choose…", ""), ...S.GRADES.map(g => new Option("Grade " + g, g)));
+    const guardian = check("guardian_consent", "My parent or guardian has read the rules and agrees that I can join.");
+    guardian.hidden = true;
+    const under = check("under14", "I am under 14.");
+    under.querySelector("input").onchange = e => { guardian.hidden = !e.target.checked; guardian.querySelector("input").required = e.target.checked; };
+    const rules = el("ul", "rules");
+    ["Write your own words — no plagiarism or AI-written articles.", "No hate, bullying or personal attacks.",
+      "Every article needs at least 2 source links.", "Editors may ask for changes or decline an article."].forEach(r => rules.append(el("li", null, r)));
+    return [
+      field("Public name", input("text", "display_name", { required: "", maxlength: "40", placeholder: "e.g. Minji K." }), "Shown with your grade. First name + last initial is safest. Don't add your school."),
+      field("Grade", grade),
+      under, guardian, el("p", "field-label", "Community rules"), rules,
+      check("rules_agreed", "I agree to the community rules.", true)
+    ];
+  }
+
   function authForms(mount) {
-    mount.append(el("p", null, "Log in to write for The Teenagers' Lens. New here? Create a reporter account below."));
+    mount.append(el("p", null, "Log in to write for The Teenagers' Lens. New here? Sign in with Google or create a reporter account below."));
+    if (S.LIVE) {
+      const gWrap = el("div", "form");
+      const gm = msgBox();
+      const gBtn = el("button", "btn-google"); gBtn.type = "button";
+      gBtn.append(googleIcon(), el("span", null, "Continue with Google"));
+      gBtn.onclick = async () => { try { await S.signInWithGoogle(); } catch (err) { gm.textContent = err.message; } };
+      gWrap.append(gBtn, gm);
+      const div = el("p", "auth-divider"); div.append(el("span", null, "or use email"));
+      mount.append(gWrap, div);
+    }
+
     const login = el("form", "form");
     const lm = msgBox();
-    login.append(el("h2", "section-label", "Log in"),
+    login.append(el("h2", "section-label", "Log in with email"),
       field("Email", input("email", "email", { required: "", autocomplete: "email" })),
       field("Password", input("password", "password", { required: "", autocomplete: "current-password" })),
       el("button", "btn", "Log in"), lm);
@@ -186,22 +227,10 @@
 
     const su = el("form", "form");
     const sm = msgBox();
-    const grade = input("select", "grade", { required: "" });
-    grade.append(new Option("Choose…", ""), ...S.GRADES.map(g => new Option("Grade " + g, g)));
-    const guardian = check("guardian_consent", "My parent or guardian has read the rules and agrees that I can join.");
-    guardian.hidden = true;
-    const under = check("under14", "I am under 14.");
-    under.querySelector("input").onchange = e => { guardian.hidden = !e.target.checked; guardian.querySelector("input").required = e.target.checked; };
-    const rules = el("ul", "rules");
-    ["Write your own words — no plagiarism or AI-written articles.", "No hate, bullying or personal attacks.",
-      "Every article needs at least 2 source links.", "Editors may ask for changes or decline an article."].forEach(r => rules.append(el("li", null, r)));
     su.append(el("h2", "section-label", "Create a reporter account"),
       field("Email", input("email", "email", { required: "", autocomplete: "email" }), "Private — never shown on the site."),
       field("Password", input("password", "password", { required: "", minlength: "8", autocomplete: "new-password" }), "At least 8 characters."),
-      field("Public name", input("text", "display_name", { required: "", maxlength: "40", placeholder: "e.g. Minji K." }), "Shown with your grade. First name + last initial is safest. Don't add your school."),
-      field("Grade", grade),
-      under, guardian, el("p", "field-label", "Community rules"), rules,
-      check("rules_agreed", "I agree to the community rules.", true),
+      ...profileFields(),
       el("button", "btn", "Create account"), sm);
     su.onsubmit = async e => {
       e.preventDefault();
@@ -214,6 +243,25 @@
       } catch (err) { sm.textContent = err.message; }
     };
     mount.append(login, su);
+  }
+
+  function profileSetupForm(mount) {
+    mount.append(el("p", "notice", "You're signed in with Google! Finish setting up your reporter profile to start writing."));
+    const f = el("form", "form");
+    const m = msgBox();
+    f.append(el("h2", "section-label", "Complete your reporter profile"),
+      ...profileFields(),
+      el("button", "btn", "Save profile & start writing"), m);
+    f.onsubmit = async e => {
+      e.preventDefault();
+      const els = f.elements;
+      try {
+        await S.completeProfile({ display_name: els.display_name.value, grade: els.grade.value,
+          under14: els.under14.checked, guardian_consent: els.guardian_consent.checked, rules_agreed: els.rules_agreed.checked });
+        location.reload();
+      } catch (err) { m.textContent = err.message; }
+    };
+    mount.append(f);
   }
 
   async function articleForm(mount, me) {
@@ -264,6 +312,7 @@
   async function writePage(mount) {
     const me = await sessionP;
     if (!me) return authForms(mount);
+    if (me.needsProfile) return profileSetupForm(mount);
     if (new URLSearchParams(location.search).get("sent")) mount.append(el("p", "notice ok", "Sent! Your article is waiting for review by the editors."));
     await articleForm(mount, me);
     const mine = await S.mine();
@@ -277,7 +326,7 @@
   // ---------- Review (editors only; RLS enforces this in live mode) ----------
   async function reviewPage(mount) {
     const me = await sessionP;
-    if (!me || me.role !== "editor") return mount.append(el("p", "muted", "This page is for the Co-Editors only."));
+    if (!me || me.needsProfile || me.role !== "editor") return mount.append(el("p", "muted", "This page is for the Co-Editors only."));
     let q;
     try { q = await S.queue(); } catch (e) { return fail(mount, e); }
     mount.append(el("p", null, q.length + " article(s) waiting for review."));

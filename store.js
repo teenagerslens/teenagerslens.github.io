@@ -1,0 +1,190 @@
+// Data layer for Community Articles. Same async API in two modes:
+//  - DEMO: localStorage only (no keys in config.js)
+//  - LIVE: Supabase Auth + Postgres, permissions enforced by RLS in supabase.sql
+(function () {
+  const cfg = window.TL_CONFIG || {};
+  const LIVE = !!(cfg.supabaseUrl && cfg.supabaseAnonKey);
+
+  const CATEGORIES = ["Politics", "Economy", "Society", "Science & Tech", "Environment", "Culture", "Sports", "School Life", "Opinion"];
+  const STATUS = { pending: "Waiting for review", changes_requested: "Changes requested", rejected: "Not accepted", published: "Published" };
+  const GRADES = ["6", "7", "8", "9", "10", "11", "12"];
+
+  function safeUrl(u) {
+    try { const p = new URL(String(u).trim()); return /^https?:$/.test(p.protocol) ? p.href : null; } catch { return null; }
+  }
+
+  // Shared checks (the database repeats the important ones).
+  function checkArticle(a) {
+    const errs = [];
+    const title = (a.title || "").trim(), body = (a.body || "").trim(), cat = (a.category || "").trim();
+    if (title.length < 5 || title.length > 150) errs.push("Title must be 5–150 characters.");
+    if (body.length < 300) errs.push("Body must be at least 300 characters.");
+    if (!cat || cat.length > 40) errs.push("Pick a category (or type your own, max 40 characters).");
+    const urls = (a.sources || []).map(safeUrl).filter(Boolean);
+    if (new Set(urls).size < 2) errs.push("Add at least 2 different source links (starting with https://).");
+    return errs;
+  }
+
+  function checkSignup(p) {
+    const errs = [];
+    if (!/^\S+@\S+\.\S+$/.test(p.email || "")) errs.push("Enter a valid email.");
+    if ((p.password || "").length < 8) errs.push("Password must be at least 8 characters.");
+    const n = (p.display_name || "").trim();
+    if (n.length < 1 || n.length > 40) errs.push("Public name is required (max 40 characters).");
+    if (!GRADES.includes(String(p.grade))) errs.push("Pick your grade.");
+    if (p.under14 && !p.guardian_consent) errs.push("Under 14: a parent or guardian must agree before you can join.");
+    if (!p.rules_agreed) errs.push("You must agree to the community rules.");
+    return errs;
+  }
+
+  const clean = a => ({
+    title: a.title.trim(), body: a.body.trim(), category: a.category.trim(),
+    sources: [...new Set(a.sources.map(safeUrl).filter(Boolean))].map(url => ({ url }))
+  });
+
+  // ---------- DEMO (localStorage) ----------
+  // ponytail: demo stores passwords in plain localStorage — preview only, never real accounts.
+  function demoApi() {
+    const K = { users: "tl_users", arts: "tl_articles", me: "tl_me" };
+    const load = k => JSON.parse(localStorage.getItem(k) || "null");
+    const save = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+    const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+    const now = () => new Date().toISOString();
+
+    if (!load(K.users)) {
+      save(K.users, [
+        { id: "ed-dohyun", email: "dohyun@demo.lens", password: "demo1234", display_name: "Dohyun Lee", grade: "12", role: "editor" },
+        { id: "ed-olivia", email: "olivia@demo.lens", password: "demo1234", display_name: "Olivia Han", grade: "12", role: "editor" },
+        { id: "rp-sample", email: "reporter@demo.lens", password: "demo1234", display_name: "Sample Reporter", grade: "10", role: "reporter" }
+      ]);
+      const filler = " This is placeholder text for the layout preview. A real article explains what happened, why it matters, and who is affected, and every claim is backed by the sources listed below.";
+      save(K.arts, [
+        { id: "a-sample1", author_id: "rp-sample", status: "published", sample: true, category: "School Life", title: "Sample: How phone bans changed our lunch break",
+          body: "Sample article." + filler.repeat(3), sources: [{ url: "https://example.com/a" }, { url: "https://example.org/b" }], created_at: now(), published_at: now() },
+        { id: "a-sample2", author_id: "rp-sample", status: "pending", sample: true, category: "Science & Tech", title: "Sample: Can AI tutors help with homework?",
+          body: "Sample pending article." + filler.repeat(3), sources: [{ url: "https://example.com/c" }, { url: "https://example.org/d" }], created_at: now() }
+      ]);
+    }
+
+    const users = () => load(K.users) || [];
+    const arts = () => load(K.arts) || [];
+    const me = () => { const id = load(K.me); return users().find(u => u.id === id) || null; };
+    const pub = u => u && { id: u.id, display_name: u.display_name, grade: u.grade, role: u.role };
+    const withAuthor = a => {
+      const u = users().find(x => x.id === a.author_id) || {};
+      return { ...a, author_name: u.display_name, author_grade: u.grade, by_editor: u.role === "editor" };
+    };
+    const canSee = (a, m) => a.status === "published" || (m && (m.role === "editor" || m.id === a.author_id));
+
+    return {
+      async session() { return pub(me()); },
+      async signUp(p) {
+        const errs = checkSignup(p); if (errs.length) throw new Error(errs.join(" "));
+        const list = users();
+        if (list.some(u => u.email.toLowerCase() === p.email.toLowerCase())) throw new Error("That email already has an account.");
+        const u = { id: uid(), email: p.email, password: p.password, display_name: p.display_name.trim(), grade: String(p.grade), role: "reporter",
+          under14: !!p.under14, guardian_consent: !!p.guardian_consent, rules_agreed_at: now() };
+        list.push(u); save(K.users, list); save(K.me, u.id);
+        return { needsConfirm: false };
+      },
+      async signIn(email, password) {
+        const u = users().find(x => x.email.toLowerCase() === String(email).toLowerCase() && x.password === password);
+        if (!u) throw new Error("Wrong email or password.");
+        save(K.me, u.id);
+      },
+      async signOut() { localStorage.removeItem(K.me); },
+      async published() {
+        return arts().filter(a => a.status === "published").map(withAuthor).sort((a, b) => b.published_at.localeCompare(a.published_at));
+      },
+      async article(id) {
+        const a = arts().find(x => x.id === id);
+        return a && canSee(a, me()) ? withAuthor(a) : null;
+      },
+      async mine() {
+        const m = me(); if (!m) return [];
+        return arts().filter(a => a.author_id === m.id).map(withAuthor).sort((a, b) => b.created_at.localeCompare(a.created_at));
+      },
+      async submit(a, id) {
+        const m = me(); if (!m) throw new Error("Please log in first.");
+        const errs = checkArticle(a); if (errs.length) throw new Error(errs.join(" "));
+        const list = arts();
+        if (id) {
+          const cur = list.find(x => x.id === id);
+          if (!cur || cur.author_id !== m.id || !["pending", "changes_requested"].includes(cur.status)) throw new Error("You can't edit this article.");
+          Object.assign(cur, clean(a), { status: "pending" });
+        } else list.push({ id: uid(), author_id: m.id, status: "pending", created_at: now(), ...clean(a) });
+        save(K.arts, list);
+      },
+      async queue() {
+        const m = me(); if (!m || m.role !== "editor") return [];
+        return arts().filter(a => a.status === "pending").map(withAuthor).sort((a, b) => a.created_at.localeCompare(b.created_at));
+      },
+      async review(id, action, note) {
+        const m = me(); if (!m || m.role !== "editor") throw new Error("Editors only.");
+        note = (note || "").trim();
+        if (action !== "approve" && !note) throw new Error("Write a note so the reporter knows why.");
+        const list = arts(), a = list.find(x => x.id === id && x.status === "pending");
+        if (!a) throw new Error("This article is no longer waiting for review.");
+        a.status = { approve: "published", changes: "changes_requested", reject: "rejected" }[action];
+        a.review_note = note || null; a.reviewed_by = m.id; a.reviewed_at = now();
+        if (action === "approve") a.published_at = now();
+        save(K.arts, list);
+      }
+    };
+  }
+
+  // ---------- LIVE (Supabase) ----------
+  function liveApi() {
+    let sb;
+    const ready = new Promise((res, rej) => {
+      const s = document.createElement("script");
+      s.src = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";
+      s.onload = () => { sb = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey); res(); };
+      s.onerror = () => rej(new Error("Could not load Supabase."));
+      document.head.append(s);
+    });
+    const ok = ({ data, error }) => { if (error) throw new Error(error.message); return data; };
+    const flat = r => r && ({ ...r, author_name: r.profiles?.display_name, author_grade: r.profiles?.grade, by_editor: r.profiles?.role === "editor" });
+    const JOIN = "*, profiles(display_name, grade, role)";
+    async function user() { await ready; return (await sb.auth.getSession()).data.session?.user || null; }
+
+    return {
+      async session() {
+        const u = await user(); if (!u) return null;
+        return ok(await sb.from("profiles").select("id, display_name, grade, role").eq("id", u.id).maybeSingle());
+      },
+      async signUp(p) {
+        const errs = checkSignup(p); if (errs.length) throw new Error(errs.join(" "));
+        await ready;
+        const data = ok(await sb.auth.signUp({ email: p.email, password: p.password, options: { data: {
+          display_name: p.display_name.trim(), grade: String(p.grade), under14: !!p.under14, guardian_consent: !!p.guardian_consent, rules_agreed: !!p.rules_agreed } } }));
+        return { needsConfirm: !data.session };
+      },
+      async signIn(email, password) { await ready; ok(await sb.auth.signInWithPassword({ email, password })); },
+      async signOut() { await ready; await sb.auth.signOut(); },
+      async published() { await ready; return ok(await sb.from("public_articles").select("*").order("published_at", { ascending: false })); },
+      async article(id) {
+        await ready;
+        const p = ok(await sb.from("public_articles").select("*").eq("id", id).maybeSingle());
+        if (p) return p;
+        if (!(await user())) return null;
+        return flat(ok(await sb.from("articles").select(JOIN).eq("id", id).maybeSingle()));
+      },
+      async mine() {
+        const u = await user(); if (!u) return [];
+        return ok(await sb.from("articles").select(JOIN).eq("author_id", u.id).order("created_at", { ascending: false })).map(flat);
+      },
+      async submit(a, id) {
+        const u = await user(); if (!u) throw new Error("Please log in first.");
+        const errs = checkArticle(a); if (errs.length) throw new Error(errs.join(" "));
+        const row = clean(a);
+        if (id) ok(await sb.from("articles").update({ ...row, status: "pending" }).eq("id", id).select("id").single());
+        else ok(await sb.from("articles").insert(row));
+      },
+      async queue() { await ready; return ok(await sb.from("articles").select(JOIN).eq("status", "pending").order("created_at")).map(flat); },
+      async review(id, action, note) { await ready; ok(await sb.rpc("review_article", { p_id: id, p_action: action, p_note: note || null })); }
+    };
+  }
+
+  window.TL = Object.assign(LIVE ? liveApi() : demoApi(), { LIVE, CATEGORIES, STATUS, GRADES, safeUrl, checkArticle });
+})();

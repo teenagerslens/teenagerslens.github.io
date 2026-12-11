@@ -1,0 +1,329 @@
+// Renders every page. Data comes from briefings.js (Editors' Daily 5) and store.js (Community Articles).
+// Uses textContent only — never innerHTML with user data.
+(function () {
+  const S = window.TL;
+  const page = document.body.dataset.page;
+  const $ = id => document.getElementById(id);
+
+  function el(tag, cls, text) {
+    const n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
+  const niceDate = iso => {
+    const d = new Date(iso && iso.length === 10 ? iso + "T00:00:00" : iso);
+    return isNaN(d) ? (iso || "") : d.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+  };
+  const host = u => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch { return u; } };
+  const igBadge = () => el("span", "badge-ig", "Instagram pick");
+  const sampleBadge = () => el("span", "badge-sample", "Sample");
+  const byline = a => a.by_editor ? `${a.author_name} · Co-Editor-in-Chief` : `${a.author_name} · Grade ${a.author_grade}`;
+  const fail = (mount, e) => { mount.replaceChildren(el("p", "error", e.message || String(e))); };
+
+  function linkList(sources) {
+    const p = el("p", "sources");
+    p.append(el("span", "sources-label", "Sources: "));
+    (sources || []).forEach((s, k) => {
+      const href = S.safeUrl(s.url);
+      const a = el(href ? "a" : "span", null, s.name || host(s.url));
+      if (href) { a.href = href; a.target = "_blank"; a.rel = "noopener noreferrer"; }
+      if (k) p.append(" · ");
+      p.append(a);
+    });
+    return p;
+  }
+
+  // ---------- Shared chrome: demo banner + account links ----------
+  if (!S.LIVE) {
+    const b = el("div", "demo-banner");
+    b.append(el("strong", null, "DEMO"), " Accounts and articles are saved only in this browser. Editor test login: dohyun@demo.lens / demo1234");
+    document.body.prepend(b);
+  }
+  const who = $("who");
+  const sessionP = S.session().catch(() => null);
+  sessionP.then(me => {
+    if (!who) return;
+    if (!me) { const a = el("a", null, "Log in"); a.href = "write.html"; who.append(a); return; }
+    if (me.role === "editor") { const r = el("a", null, "Review"); r.href = "review.html"; if (page === "review") r.setAttribute("aria-current", "page"); who.append(r); }
+    const out = el("button", "linklike", "Log out");
+    out.onclick = async () => { await S.signOut(); location.href = "index.html"; };
+    who.append(out);
+  });
+
+  // ---------- Editors' Daily 5 ----------
+  const briefings = (window.BRIEFINGS || []).slice().sort((a, b) => b.date.localeCompare(a.date));
+
+  function issueCard(issue, i) {
+    const art = el("article", "issue");
+    const head = el("header", "issue-head");
+    head.append(el("span", "issue-num", String(i + 1).padStart(2, "0")));
+    if (issue.topic) head.append(el("span", "issue-topic", issue.topic));
+    art.append(head, el("h3", "issue-headline", issue.headline));
+    const fact = el("div", "fact");
+    fact.append(el("span", "label", "Fact"), el("p", null, issue.fact));
+    const why = el("div", "why");
+    why.append(el("span", "label", "Why it matters"), el("p", null, issue.why));
+    art.append(fact, why, linkList(issue.sources));
+    return art;
+  }
+
+  function briefingBlock(b, mount) {
+    const top = el("div", "briefing-top");
+    top.append(el("p", "dateline", niceDate(b.date) + " · by the Co-Editors"), igBadge());
+    if (b.sample) top.append(sampleBadge());
+    const issues = el("div", "issues");
+    (b.issues || []).forEach((it, i) => issues.append(issueCard(it, i)));
+    mount.append(top, el("h2", "briefing-title", b.title || "Today's Five"), issues);
+  }
+
+  function archive(mount, skipDate) {
+    const ul = el("ul", "archive");
+    briefings.filter(b => b.date !== skipDate).forEach(b => {
+      const a = el("a");
+      a.href = "briefing.html?d=" + encodeURIComponent(b.date);
+      a.append(el("time", null, b.date), el("span", null, b.title || "Five Issues"));
+      if (b.sample) a.append(sampleBadge());
+      const li = el("li"); li.append(a); ul.append(li);
+    });
+    if (!ul.children.length) ul.append(el("li", "muted", "No earlier briefings yet."));
+    mount.append(ul);
+  }
+
+  // ---------- Community Articles ----------
+  function articleCard(a, opts = {}) {
+    const card = el("article", "card");
+    const top = el("div", "card-top");
+    top.append(el("span", "chip-static", a.category));
+    if (a.by_editor) top.append(igBadge());
+    if (a.sample) top.append(sampleBadge());
+    if (opts.status) top.append(el("span", "status status-" + a.status, S.STATUS[a.status] || a.status));
+    const h = el("h3", "card-title");
+    const link = el("a", null, a.title);
+    link.href = (opts.edit ? "write.html?id=" : "article.html?id=") + encodeURIComponent(a.id);
+    h.append(link);
+    card.append(top, h, el("p", "byline", byline(a) + (a.published_at ? " · " + niceDate(a.published_at) : "")));
+    if (!opts.status) card.append(el("p", "excerpt", a.body.slice(0, 160).trim() + (a.body.length > 160 ? "…" : "")));
+    if (opts.status && a.review_note) {
+      const n = el("p", "review-note"); n.append(el("strong", null, "Editor's note: "), a.review_note); card.append(n);
+    }
+    return card;
+  }
+
+  async function community(mount, limit) {
+    let all;
+    try { all = await S.published(); } catch (e) { return fail(mount, e); }
+    const cats = [...new Set([...S.CATEGORIES, ...all.map(a => a.category)])];
+    let current = new URLSearchParams(location.search).get("cat") || "All";
+    const bar = el("div", "chips"); bar.setAttribute("role", "group"); bar.setAttribute("aria-label", "Filter by category");
+    const list = el("div", "cards");
+    function draw() {
+      bar.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.textContent === current)));
+      const shown = all.filter(a => current === "All" || a.category === current);
+      list.replaceChildren(...shown.slice(0, limit || Infinity).map(a => articleCard(a)));
+      if (!shown.length) list.append(el("p", "muted", "No articles in this category yet. Be the first — write one!"));
+    }
+    ["All", ...cats].forEach(c => {
+      const b = el("button", "chip", c); b.type = "button";
+      b.onclick = () => { current = c; draw(); };
+      bar.append(b);
+    });
+    mount.append(bar, list);
+    draw();
+  }
+
+  async function articlePage(mount) {
+    const id = new URLSearchParams(location.search).get("id");
+    let a;
+    try { a = id && await S.article(id); } catch (e) { return fail(mount, e); }
+    if (!a) return mount.append(el("p", "muted", "Article not found, or it hasn't been published yet."));
+    document.title = a.title + " — The Teenagers' Lens";
+    if (a.status && a.status !== "published") mount.append(el("p", "notice", "Not public yet — status: " + (S.STATUS[a.status] || a.status)));
+    const top = el("div", "card-top");
+    top.append(el("span", "chip-static", a.category));
+    if (a.by_editor) top.append(igBadge());
+    if (a.sample) top.append(sampleBadge());
+    mount.append(top, el("h2", "briefing-title", a.title), el("p", "byline", byline(a) + (a.published_at ? " · " + niceDate(a.published_at) : "")));
+    const body = el("div", "article-body");
+    a.body.split(/\n\s*\n/).forEach(p => body.append(el("p", null, p.trim())));
+    mount.append(body, linkList(a.sources));
+  }
+
+  // ---------- Write: login / sign-up / article form ----------
+  function field(label, input, hint) {
+    const w = el("label", "field");
+    w.append(el("span", "field-label", label), input);
+    if (hint) w.append(el("span", "hint", hint));
+    return w;
+  }
+  function input(type, name, attrs = {}) {
+    const i = el(type === "textarea" ? "textarea" : type === "select" ? "select" : "input");
+    if (type !== "textarea" && type !== "select") i.type = type;
+    i.name = name;
+    Object.entries(attrs).forEach(([k, v]) => i.setAttribute(k, v));
+    return i;
+  }
+  function check(name, text, required) {
+    const w = el("label", "check");
+    const c = input("checkbox", name); if (required) c.required = true;
+    w.append(c, el("span", null, text));
+    return w;
+  }
+  const msgBox = () => { const m = el("p", "form-msg"); m.setAttribute("role", "alert"); return m; };
+
+  function authForms(mount) {
+    mount.append(el("p", null, "Log in to write for The Teenagers' Lens. New here? Create a reporter account below."));
+    const login = el("form", "form");
+    const lm = msgBox();
+    login.append(el("h2", "section-label", "Log in"),
+      field("Email", input("email", "email", { required: "", autocomplete: "email" })),
+      field("Password", input("password", "password", { required: "", autocomplete: "current-password" })),
+      el("button", "btn", "Log in"), lm);
+    login.onsubmit = async e => {
+      e.preventDefault();
+      try { await S.signIn(login.email.value, login.password.value); location.reload(); } catch (err) { lm.textContent = err.message; }
+    };
+
+    const su = el("form", "form");
+    const sm = msgBox();
+    const grade = input("select", "grade", { required: "" });
+    grade.append(new Option("Choose…", ""), ...S.GRADES.map(g => new Option("Grade " + g, g)));
+    const guardian = check("guardian_consent", "My parent or guardian has read the rules and agrees that I can join.");
+    guardian.hidden = true;
+    const under = check("under14", "I am under 14.");
+    under.querySelector("input").onchange = e => { guardian.hidden = !e.target.checked; guardian.querySelector("input").required = e.target.checked; };
+    const rules = el("ul", "rules");
+    ["Write your own words — no plagiarism or AI-written articles.", "No hate, bullying or personal attacks.",
+      "Every article needs at least 2 source links.", "Editors may ask for changes or decline an article."].forEach(r => rules.append(el("li", null, r)));
+    su.append(el("h2", "section-label", "Create a reporter account"),
+      field("Email", input("email", "email", { required: "", autocomplete: "email" }), "Private — never shown on the site."),
+      field("Password", input("password", "password", { required: "", minlength: "8", autocomplete: "new-password" }), "At least 8 characters."),
+      field("Public name", input("text", "display_name", { required: "", maxlength: "40", placeholder: "e.g. Minji K." }), "Shown with your grade. First name + last initial is safest. Don't add your school."),
+      field("Grade", grade),
+      under, guardian, el("p", "field-label", "Community rules"), rules,
+      check("rules_agreed", "I agree to the community rules.", true),
+      el("button", "btn", "Create account"), sm);
+    su.onsubmit = async e => {
+      e.preventDefault();
+      const f = su.elements;
+      try {
+        const r = await S.signUp({ email: f.email.value, password: f.password.value, display_name: f.display_name.value, grade: f.grade.value,
+          under14: f.under14.checked, guardian_consent: f.guardian_consent.checked, rules_agreed: f.rules_agreed.checked });
+        if (r.needsConfirm) sm.textContent = "Almost done — check your email and click the confirmation link, then log in.";
+        else location.reload();
+      } catch (err) { sm.textContent = err.message; }
+    };
+    mount.append(login, su);
+  }
+
+  async function articleForm(mount, me) {
+    const editId = new URLSearchParams(location.search).get("id");
+    let cur = null;
+    if (editId) {
+      cur = (await S.mine()).find(a => a.id === editId);
+      if (!cur || !["pending", "changes_requested"].includes(cur.status)) { mount.append(el("p", "muted", "This article can't be edited.")); cur = null; }
+    }
+    mount.append(el("p", "byline", "Writing as " + byline({ ...me, author_name: me.display_name, author_grade: me.grade, by_editor: me.role === "editor" })));
+    const f = el("form", "form");
+    const m = msgBox();
+    const cat = input("select", "category", { required: "" });
+    cat.append(new Option("Choose…", ""), ...S.CATEGORIES.map(c => new Option(c, c)), new Option("Other — type your own", "__other"));
+    const other = input("text", "other", { maxlength: "40", placeholder: "Your category" });
+    const otherField = field("Your category", other); otherField.hidden = true;
+    cat.onchange = () => { otherField.hidden = cat.value !== "__other"; other.required = cat.value === "__other"; };
+    const srcWrap = el("div", "sources-inputs");
+    const addSrc = v => { const i = input("url", "source", { placeholder: "https://…" }); i.value = v || ""; srcWrap.append(i); };
+    const more = el("button", "btn-ghost", "+ Add another source"); more.type = "button";
+    more.onclick = () => { if (srcWrap.children.length < 6) addSrc(); };
+    const body = input("textarea", "body", { required: "", rows: "14", minlength: "300" });
+
+    f.append(field("Title", input("text", "title", { required: "", minlength: "5", maxlength: "150" })),
+      field("Category", cat), otherField,
+      field("Article", body, "At least 300 characters. Leave a blank line between paragraphs. Keep facts and your opinion clearly separate."),
+      el("p", "field-label", "Sources (at least 2 links)"), srcWrap, more,
+      el("button", "btn", cur ? "Resubmit for review" : "Submit for review"), m);
+
+    if (cur) {
+      f.elements.title.value = cur.title; body.value = cur.body;
+      if (S.CATEGORIES.includes(cur.category)) cat.value = cur.category;
+      else { cat.value = "__other"; other.value = cur.category; cat.onchange(); }
+      cur.sources.forEach(s => addSrc(s.url));
+      if (cur.review_note) mount.append(el("p", "notice", "Editor's note: " + cur.review_note));
+    }
+    while (srcWrap.children.length < 2) addSrc();
+
+    f.onsubmit = async e => {
+      e.preventDefault();
+      const a = { title: f.elements.title.value, body: body.value, category: cat.value === "__other" ? other.value : cat.value,
+        sources: [...srcWrap.querySelectorAll("input")].map(i => i.value).filter(Boolean) };
+      try { await S.submit(a, cur && cur.id); location.href = "write.html?sent=1"; } catch (err) { m.textContent = err.message; }
+    };
+    mount.append(f);
+  }
+
+  async function writePage(mount) {
+    const me = await sessionP;
+    if (!me) return authForms(mount);
+    if (new URLSearchParams(location.search).get("sent")) mount.append(el("p", "notice ok", "Sent! Your article is waiting for review by the editors."));
+    await articleForm(mount, me);
+    const mine = await S.mine();
+    mount.append(el("h2", "section-label", "My articles"));
+    const list = el("div", "cards");
+    mine.forEach(a => list.append(articleCard(a, { status: true, edit: ["pending", "changes_requested"].includes(a.status) })));
+    if (!mine.length) list.append(el("p", "muted", "Nothing yet."));
+    mount.append(list);
+  }
+
+  // ---------- Review (editors only; RLS enforces this in live mode) ----------
+  async function reviewPage(mount) {
+    const me = await sessionP;
+    if (!me || me.role !== "editor") return mount.append(el("p", "muted", "This page is for the Co-Editors only."));
+    let q;
+    try { q = await S.queue(); } catch (e) { return fail(mount, e); }
+    mount.append(el("p", null, q.length + " article(s) waiting for review."));
+    q.forEach(a => {
+      const card = el("article", "card review");
+      const top = el("div", "card-top"); top.append(el("span", "chip-static", a.category));
+      if (a.sample) top.append(sampleBadge());
+      const body = el("div", "article-body");
+      a.body.split(/\n\s*\n/).forEach(p => body.append(el("p", null, p.trim())));
+      const note = input("textarea", "note", { rows: "3", placeholder: "Note to the reporter (required for changes / decline)" });
+      const m = msgBox();
+      const actions = el("div", "actions");
+      [["approve", "Approve & publish", "btn"], ["changes", "Request changes", "btn-ghost"], ["reject", "Decline", "btn-ghost danger"]].forEach(([act, label, cls]) => {
+        const b = el("button", cls, label); b.type = "button";
+        b.onclick = async () => {
+          try { await S.review(a.id, act, note.value); card.replaceChildren(el("p", "notice ok", "Done: " + label + " — “" + a.title + "”")); }
+          catch (e) { m.textContent = e.message; }
+        };
+        actions.append(b);
+      });
+      card.append(top, el("h3", "card-title", a.title), el("p", "byline", byline(a) + " · submitted " + niceDate(a.created_at)),
+        body, linkList(a.sources), field("Note", note), actions, m);
+      mount.append(card);
+    });
+  }
+
+  // ---------- Page router ----------
+  if (page === "home") {
+    const latest = $("latest");
+    if (briefings[0]) {
+      briefingBlock(briefings[0], latest);
+      const more = el("a", "permalink", "Open this briefing →");
+      more.href = "briefing.html?d=" + encodeURIComponent(briefings[0].date);
+      latest.append(more);
+    } else latest.append(el("p", "muted", "No briefings yet."));
+    archive($("archive"), briefings[0] && briefings[0].date);
+    community($("community"), 6);
+  }
+  if (page === "briefing") {
+    const d = new URLSearchParams(location.search).get("d");
+    const b = briefings.find(x => x.date === d) || briefings[0];
+    if (b) { briefingBlock(b, $("briefing")); document.title = (b.title || b.date) + " — The Teenagers' Lens"; }
+    else $("briefing").append(el("p", "muted", "Briefing not found."));
+  }
+  if (page === "articles") community($("community"));
+  if (page === "article") articlePage($("article"));
+  if (page === "write") writePage($("write"));
+  if (page === "review") reviewPage($("review"));
+})();

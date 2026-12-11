@@ -68,6 +68,67 @@
     setInterval(tick, 30000);
   }
 
+  // Shuffled world-scene hero slideshow with smooth crossfade
+  const slideEls = [...document.querySelectorAll(".hero-slides .hero-slide")];
+  if (slideEls.length === 2) {
+    const baseScenes = [
+      { src: "hero-skyline.jpg", city: "New York" },
+      { src: "hero-seoul.jpg", city: "Seoul" },
+      { src: "hero-london.jpg", city: "London" },
+      { src: "hero-tokyo.jpg", city: "Tokyo" },
+      { src: "hero-paris.jpg", city: "Paris" }
+    ];
+    const shuffle = arr => {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    };
+    let deck = shuffle(baseScenes);
+    let idx = 0, front = 0, timer = null;
+    const labelEl = $("scene-label");
+    const pillBtn = $("scene-pill");
+    const setLabel = () => { if (labelEl) labelEl.textContent = `${deck[idx].city.toUpperCase()} · ${idx + 1}/${deck.length}`; };
+
+    slideEls[0].style.backgroundImage = `url("${deck[0].src}")`;
+    slideEls[0].classList.add("is-active");
+    setLabel();
+
+    // Preload remaining scenes quietly in background
+    const preload = () => deck.slice(1).forEach(s => { const img = new Image(); img.src = s.src; });
+    if ("requestIdleCallback" in window) requestIdleCallback(preload); else setTimeout(preload, 600);
+
+    const advance = () => {
+      const prevSrc = deck[idx].src;
+      idx = (idx + 1) % deck.length;
+      if (idx === 0) {
+        deck = shuffle(baseScenes);
+        if (deck[0].src === prevSrc && deck.length > 1) [deck[0], deck[1]] = [deck[1], deck[0]];
+      }
+      const next = 1 - front;
+      slideEls[next].style.backgroundImage = `url("${deck[idx].src}")`;
+      void slideEls[next].offsetWidth;
+      slideEls[next].classList.add("is-active");
+      slideEls[front].classList.remove("is-active");
+      front = next;
+      setLabel();
+    };
+
+    const startAuto = () => {
+      if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      clearInterval(timer);
+      timer = setInterval(advance, 6500);
+    };
+    startAuto();
+
+    if (pillBtn) pillBtn.onclick = () => { advance(); startAuto(); };
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) clearInterval(timer); else startAuto();
+    });
+  }
+
   // ---------- Scroll reveal for story cards ----------
   const revealObserver = ("IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: reduce)").matches)
     ? new IntersectionObserver(entries => {

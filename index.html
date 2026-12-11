@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=8">
+<link rel="stylesheet" href="style.css?v=9">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔍</text></svg>">
 </head>
 <body data-page="home">
@@ -24,7 +24,8 @@
         <a class="nav-brand-btn" href="index.html" aria-current="page" aria-label="The Teenagers' Lens Home">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/><circle cx="11" cy="11" r="2.2"/></svg>
         </a>
-        <a href="articles.html">Community</a>
+        <a href="articles.html?type=Article" data-nav-type="Article">Article</a>
+        <a href="articles.html?type=Opinion" data-nav-type="Opinion">Opinion</a>
         <a href="write.html">Write</a>
         <a href="about.html">About</a>
         <span id="who" class="who"></span>
@@ -67,10 +68,11 @@
   <h2 class="section-label" id="daily-five">Editors' Daily 5</h2>
   <section id="latest" aria-label="Latest Editors' Daily 5"></section>
 
-  <h2 class="section-label" id="community-title">Community Articles</h2>
+  <h2 class="section-label" id="community-title">Article &amp; Opinion</h2>
   <section id="community" aria-labelledby="community-title"></section>
   <div class="inline-links">
-    <a class="permalink" href="articles.html">All community articles →</a>
+    <a class="permalink" href="articles.html?type=Article">All Articles →</a>
+    <a class="permalink" href="articles.html?type=Opinion">All Opinion →</a>
     <a class="permalink" href="write.html">Write for us →</a>
   </div>
 
@@ -89,7 +91,7 @@
 </footer>
 <script src="config.js"></script>
 <script src="briefings.js?v=6"></script>
-<script src="store.js?v=3"></script>
-<script src="app.js?v=8"></script>
+<script src="store.js?v=9"></script>
+<script src="app.js?v=9"></script>
 </body>
 </html>

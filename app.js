@@ -248,11 +248,39 @@
     mount.append(ul);
   }
 
-  // ---------- Community Articles ----------
+  // Highlight active section link on articles.html (?type=Article or ?type=Opinion)
+  if (page === "articles") {
+    const activeType = new URLSearchParams(location.search).get("type");
+    document.querySelectorAll(".nav-pill a[data-nav-type]").forEach(a => {
+      if (activeType && a.dataset.navType.toLowerCase() === activeType.toLowerCase()) a.setAttribute("aria-current", "page");
+      else if (!activeType && a.dataset.navType === "Article") a.setAttribute("aria-current", "page");
+      else a.removeAttribute("aria-current");
+    });
+    const titleEl = document.querySelector(".hero-compact-title h1");
+    const descEl = document.querySelector(".hero-compact-title p");
+    if (titleEl && activeType && activeType.toLowerCase() === "opinion") {
+      titleEl.textContent = "Opinion";
+      document.title = "Opinion — The Teenagers' Lens";
+      if (descEl) descEl.textContent = "Columns and perspectives by teen writers across Politics, Econ, Tech, Environment, Sports, and Book.";
+    } else if (titleEl && activeType && activeType.toLowerCase() === "article") {
+      titleEl.textContent = "Articles";
+      document.title = "Articles — The Teenagers' Lens";
+      if (descEl) descEl.textContent = "Fact-checked reporting by teen writers across Politics, Econ, Tech, Environment, Sports, and Book.";
+    }
+  }
+
+  // ---------- Community Articles & Opinion ----------
+  function categoryBadges(rawCategory) {
+    const { section, topic } = S.parseCategory(rawCategory);
+    const sec = el("span", "chip-section chip-section-" + section.toLowerCase(), section);
+    const sub = el("span", "chip-static", topic);
+    return [sec, sub];
+  }
+
   function articleCard(a, opts = {}) {
     const card = el("article", "card");
     const top = el("div", "card-top");
-    top.append(el("span", "chip-static", a.category));
+    top.append(...categoryBadges(a.category));
     if (a.by_editor) top.append(igBadge());
     if (a.sample) top.append(sampleBadge());
     if (opts.status) top.append(el("span", "status status-" + a.status, S.STATUS[a.status] || a.status));
@@ -271,22 +299,44 @@
   async function community(mount, limit) {
     let all;
     try { all = await S.published(); } catch (e) { return fail(mount, e); }
-    const cats = [...new Set([...S.CATEGORIES, ...all.map(a => a.category)])];
-    let current = new URLSearchParams(location.search).get("cat") || "All";
-    const bar = el("div", "chips"); bar.setAttribute("role", "group"); bar.setAttribute("aria-label", "Filter by category");
+    const params = new URLSearchParams(location.search);
+    const rawType = params.get("type");
+    let curSection = S.SECTIONS.find(s => rawType && s.toLowerCase() === rawType.toLowerCase()) || "All";
+    const rawTopic = params.get("topic") || params.get("cat");
+    let curTopic = S.SUBCATEGORIES.find(t => rawTopic && t.toLowerCase() === rawTopic.toLowerCase()) || "All";
+
+    const secBar = el("div", "section-tabs");
+    secBar.setAttribute("role", "group"); secBar.setAttribute("aria-label", "Filter by main category");
+    const topicBar = el("div", "chips");
+    topicBar.setAttribute("role", "group"); topicBar.setAttribute("aria-label", "Filter by subcategory");
     const list = el("div", "cards");
+
     function draw() {
-      bar.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.textContent === current)));
-      const shown = all.filter(a => current === "All" || a.category === current);
+      secBar.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.val === curSection)));
+      topicBar.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.val === curTopic)));
+      const shown = all.filter(a => {
+        const p = S.parseCategory(a.category);
+        return (curSection === "All" || p.section === curSection) && (curTopic === "All" || p.topic === curTopic);
+      });
       list.replaceChildren(...shown.slice(0, limit || Infinity).map(a => articleCard(a)));
-      if (!shown.length) list.append(el("p", "muted", "No articles in this category yet. Be the first — write one!"));
+      if (!shown.length) {
+        const label = curSection === "All" ? "stories" : curSection.toLowerCase() + " pieces";
+        const sub = curTopic === "All" ? "" : ` in ${curTopic}`;
+        list.append(el("p", "muted", `No ${label}${sub} yet. Be the first — write one!`));
+      }
     }
-    ["All", ...cats].forEach(c => {
-      const b = el("button", "chip", c); b.type = "button";
-      b.onclick = () => { current = c; draw(); };
-      bar.append(b);
+
+    [["All", "All"], ["Article", "Article"], ["Opinion", "Opinion"]].forEach(([val, label]) => {
+      const b = el("button", "section-tab", label); b.type = "button"; b.dataset.val = val;
+      b.onclick = () => { curSection = val; draw(); };
+      secBar.append(b);
     });
-    mount.append(bar, list);
+    [["All", "All Topics"], ...S.SUBCATEGORIES.map(t => [t, t])].forEach(([val, label]) => {
+      const b = el("button", "chip", label); b.type = "button"; b.dataset.val = val;
+      b.onclick = () => { curTopic = val; draw(); };
+      topicBar.append(b);
+    });
+    mount.append(secBar, topicBar, list);
     draw();
   }
 
@@ -298,7 +348,7 @@
     document.title = a.title + " — The Teenagers' Lens";
     if (a.status && a.status !== "published") mount.append(el("p", "notice", "Not public yet — status: " + (S.STATUS[a.status] || a.status)));
     const top = el("div", "card-top");
-    top.append(el("span", "chip-static", a.category));
+    top.append(...categoryBadges(a.category));
     if (a.by_editor) top.append(igBadge());
     if (a.sample) top.append(sampleBadge());
     mount.append(top, el("h2", "briefing-title", a.title), el("p", "byline", byline(a) + (a.published_at ? " · " + niceDate(a.published_at) : "")));
@@ -432,27 +482,32 @@
     mount.append(el("p", "byline", "Writing as " + byline({ ...me, author_name: me.display_name, author_grade: me.grade, by_editor: me.role === "editor" })));
     const f = el("form", "form");
     const m = msgBox();
-    const cat = input("select", "category", { required: "" });
-    cat.append(new Option("Choose…", ""), ...S.CATEGORIES.map(c => new Option(c, c)), new Option("Other — type your own", "__other"));
-    const other = input("text", "other", { maxlength: "40", placeholder: "Your category" });
-    const otherField = field("Your category", other); otherField.hidden = true;
-    cat.onchange = () => { otherField.hidden = cat.value !== "__other"; other.required = cat.value === "__other"; };
+    const sec = input("select", "section", { required: "" });
+    sec.append(new Option("Choose…", ""),
+      new Option("Article — fact-based reporting", "Article"),
+      new Option("Opinion — commentary & perspective", "Opinion"));
+    const sub = input("select", "subcategory", { required: "" });
+    sub.append(new Option("Choose…", ""), ...S.SUBCATEGORIES.map(c => new Option(c, c)));
     const srcWrap = el("div", "sources-inputs");
     const addSrc = v => { const i = input("url", "source", { placeholder: "https://…" }); i.value = v || ""; srcWrap.append(i); };
     const more = el("button", "btn-ghost", "+ Add another source"); more.type = "button";
     more.onclick = () => { if (srcWrap.children.length < 6) addSrc(); };
     const body = input("textarea", "body", { required: "", rows: "14", minlength: "300" });
 
+    const catRow = el("div", "cat-row");
+    catRow.append(field("Main Category", sec), field("Subcategory", sub));
+
     f.append(field("Title", input("text", "title", { required: "", minlength: "5", maxlength: "150" })),
-      field("Category", cat), otherField,
+      catRow,
       field("Article", body, "At least 300 characters. Leave a blank line between paragraphs. Keep facts and your opinion clearly separate."),
       el("p", "field-label", "Sources (at least 2 links)"), srcWrap, more,
       el("button", "btn", cur ? "Resubmit for review" : "Submit for review"), m);
 
     if (cur) {
       f.elements.title.value = cur.title; body.value = cur.body;
-      if (S.CATEGORIES.includes(cur.category)) cat.value = cur.category;
-      else { cat.value = "__other"; other.value = cur.category; cat.onchange(); }
+      const parsed = S.parseCategory(cur.category);
+      sec.value = S.SECTIONS.includes(parsed.section) ? parsed.section : "Article";
+      sub.value = S.SUBCATEGORIES.includes(parsed.topic) ? parsed.topic : "Politics";
       cur.sources.forEach(s => addSrc(s.url));
       if (cur.review_note) mount.append(el("p", "notice", "Editor's note: " + cur.review_note));
     }
@@ -460,7 +515,8 @@
 
     f.onsubmit = async e => {
       e.preventDefault();
-      const a = { title: f.elements.title.value, body: body.value, category: cat.value === "__other" ? other.value : cat.value,
+      const a = { title: f.elements.title.value, body: body.value,
+        category: S.formatCategory(sec.value, sub.value),
         sources: [...srcWrap.querySelectorAll("input")].map(i => i.value).filter(Boolean) };
       try { await S.submit(a, cur && cur.id); location.href = "write.html?sent=1"; } catch (err) { m.textContent = err.message; }
     };
@@ -490,7 +546,7 @@
     mount.append(el("p", null, q.length + " article(s) waiting for review."));
     q.forEach(a => {
       const card = el("article", "card review");
-      const top = el("div", "card-top"); top.append(el("span", "chip-static", a.category));
+      const top = el("div", "card-top"); top.append(...categoryBadges(a.category));
       if (a.sample) top.append(sampleBadge());
       const body = el("div", "article-body");
       a.body.split(/\n\s*\n/).forEach(p => body.append(el("p", null, p.trim())));

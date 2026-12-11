@@ -5,9 +5,22 @@
   const cfg = window.TL_CONFIG || {};
   const LIVE = !!(cfg.supabaseUrl && cfg.supabaseAnonKey);
 
-  const CATEGORIES = ["Politics", "Economy", "Society", "Science & Tech", "Environment", "Culture", "Sports", "School Life", "Opinion"];
+  const SECTIONS = ["Article", "Opinion"];
+  const SUBCATEGORIES = ["Politics", "Econ", "Tech", "Environment", "Sports", "Book"];
+  const CATEGORIES = SECTIONS.flatMap(s => SUBCATEGORIES.map(t => `${s} · ${t}`));
   const STATUS = { pending: "Waiting for review", changes_requested: "Changes requested", rejected: "Not accepted", published: "Published" };
   const GRADES = ["6", "7", "8", "9", "10", "11", "12"];
+
+  function parseCategory(raw) {
+    const str = String(raw || "").trim();
+    const parts = str.split(/\s*[·|/>]\s*/);
+    if (parts.length >= 2 && SECTIONS.includes(parts[0])) {
+      return { section: parts[0], topic: parts[1] };
+    }
+    if (str === "Opinion") return { section: "Opinion", topic: "Politics" };
+    return { section: "Article", topic: str || "Politics" };
+  }
+  const formatCategory = (section, topic) => `${section} · ${topic}`;
 
   function safeUrl(u) {
     try { const p = new URL(String(u).trim()); return /^https?:$/.test(p.protocol) ? p.href : null; } catch { return null; }
@@ -64,9 +77,9 @@
       ]);
       const filler = " This is placeholder text for the layout preview. A real article explains what happened, why it matters, and who is affected, and every claim is backed by the sources listed below.";
       save(K.arts, [
-        { id: "a-sample1", author_id: "rp-sample", status: "published", sample: true, category: "School Life", title: "Sample: How phone bans changed our lunch break",
+        { id: "a-sample1", author_id: "rp-sample", status: "published", sample: true, category: "Article · Tech", title: "Sample: How phone bans changed our lunch break",
           body: "Sample article." + filler.repeat(3), sources: [{ url: "https://example.com/a" }, { url: "https://example.org/b" }], created_at: now(), published_at: now() },
-        { id: "a-sample2", author_id: "rp-sample", status: "pending", sample: true, category: "Science & Tech", title: "Sample: Can AI tutors help with homework?",
+        { id: "a-sample2", author_id: "rp-sample", status: "pending", sample: true, category: "Opinion · Tech", title: "Sample: Can AI tutors help with homework?",
           body: "Sample pending article." + filler.repeat(3), sources: [{ url: "https://example.com/c" }, { url: "https://example.org/d" }], created_at: now() }
       ]);
     }
@@ -207,5 +220,5 @@
     };
   }
 
-  window.TL = Object.assign(LIVE ? liveApi() : demoApi(), { LIVE, CATEGORIES, STATUS, GRADES, safeUrl, checkArticle });
+  window.TL = Object.assign(LIVE ? liveApi() : demoApi(), { LIVE, SECTIONS, SUBCATEGORIES, CATEGORIES, STATUS, GRADES, parseCategory, formatCategory, safeUrl, checkArticle });
 })();

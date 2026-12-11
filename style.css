@@ -859,7 +859,35 @@ main.wrap {
 .archive li.muted { padding: 16px 20px; }
 .muted { color: var(--muted); }
 
-/* Community Articles + Chips */
+/* Main Category Tabs (Article / Opinion) + Subcategory Chips */
+.section-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  margin-bottom: 14px;
+  background: var(--surface-alt);
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+}
+.section-tab {
+  font: 600 13.5px/1 var(--sans);
+  padding: 9px 18px;
+  min-height: 36px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  transition: all 160ms var(--ease);
+}
+.section-tab:hover { color: var(--ink); }
+.section-tab[aria-pressed="true"] {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+}
+
 .chips {
   display: flex;
   gap: 8px;
@@ -889,6 +917,24 @@ main.wrap {
 html[data-tod="night"] .chip[aria-pressed="true"] {
   color: #0b1321;
 }
+.chip-section {
+  font: 700 10px/1 var(--sans);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 5px 9px;
+  border-radius: 999px;
+}
+.chip-section-article {
+  background: var(--accent);
+  color: #ffffff;
+}
+html[data-tod="night"] .chip-section-article { color: #0b1321; }
+.chip-section-opinion {
+  background: var(--why-bg);
+  color: var(--why-ink);
+  border: 1px solid var(--why-border);
+  font-style: italic;
+}
 .chip-static {
   font: 700 10.5px/1 var(--sans);
   letter-spacing: 0.12em;
@@ -897,6 +943,14 @@ html[data-tod="night"] .chip[aria-pressed="true"] {
   background: var(--accent-soft);
   padding: 5px 9px;
   border-radius: 999px;
+}
+.cat-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+@media (max-width: 560px) {
+  .cat-row { grid-template-columns: 1fr; }
 }
 
 .cards {

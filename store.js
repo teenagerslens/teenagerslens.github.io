@@ -145,7 +145,7 @@
     });
     const ok = ({ data, error }) => { if (error) throw new Error(error.message); return data; };
     const flat = r => r && ({ ...r, author_name: r.profiles?.display_name, author_grade: r.profiles?.grade, by_editor: r.profiles?.role === "editor" });
-    const JOIN = "*, profiles(display_name, grade, role)";
+    const JOIN = "*, profiles!author_id(display_name, grade, role)";
     async function user() { await ready; return (await sb.auth.getSession()).data.session?.user || null; }
 
     return {

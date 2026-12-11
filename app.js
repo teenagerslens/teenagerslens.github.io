@@ -68,6 +68,21 @@
     setInterval(tick, 30000);
   }
 
+  // ---------- Scroll reveal for story cards ----------
+  const revealObserver = ("IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: reduce)").matches)
+    ? new IntersectionObserver(entries => {
+        entries.forEach(en => {
+          if (en.isIntersecting) { en.target.classList.add("is-visible"); revealObserver.unobserve(en.target); }
+        });
+      }, { threshold: 0.08, rootMargin: "0px 0px -24px 0px" })
+    : null;
+  function attachReveal(node, delayMs) {
+    if (!revealObserver || !node) return;
+    node.classList.add("js-reveal");
+    if (delayMs) node.style.transitionDelay = delayMs + "ms";
+    revealObserver.observe(node);
+  }
+
   // ---------- Editors' Daily 5 ----------
   const briefings = (window.BRIEFINGS || []).slice().sort((a, b) => b.date.localeCompare(a.date));
 
@@ -82,6 +97,7 @@
     const why = el("div", "why");
     why.append(el("span", "label", "Why it matters"), el("p", null, issue.why));
     art.append(fact, why, linkList(issue.sources));
+    attachReveal(art, Math.min(i * 60, 240));
     return art;
   }
 

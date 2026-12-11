@@ -5,36 +5,54 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Review — The Teenagers' Lens</title>
 <meta name="description" content="The Teenagers' Lens — a neutral news platform by teens: five fact-checked global stories a day from the editors, plus articles by teen reporters.">
-<link rel="stylesheet" href="style.css?v=2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=3">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔍</text></svg>">
 </head>
 <body data-page="review">
-<header class="masthead wrap">
-  <p class="kicker">News by teens · fact-checked · no side taken</p>
-  <a class="logo" href="index.html">The Teenagers' <em>Lens</em></a>
-  <p class="tagline">Co-Editors-in-Chief Dohyun Lee &amp; Olivia Han</p>
-</header>
-<nav class="wrap" aria-label="Main">
-  <a href="index.html">Home</a>
-  <a href="articles.html">Community</a>
-  <a href="write.html">Write</a>
-  <a href="about.html">About</a>
-  <span id="who" class="who"></span>
-</nav>
-<main class="wrap">
-  <h2 class="section-label">Editors' review desk</h2>
+<div class="hero-shell">
+  <header class="hero-frame hero-compact">
+    <div class="hero-topbar">
+      <nav class="nav-pill" aria-label="Main">
+        <a class="nav-brand-btn" href="index.html" aria-label="The Teenagers' Lens Home">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/><circle cx="11" cy="11" r="2.2"/></svg>
+        </a>
+        <a href="articles.html">Community</a>
+        <a href="write.html">Write</a>
+        <a href="about.html">About</a>
+        <span id="who" class="who"></span>
+      </nav>
+      <div class="edition-clock" aria-label="Edition time">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+        <span class="edition-clock-time">GLOBAL EDITION</span>
+      </div>
+    </div>
+    <div class="hero-compact-title">
+      <h1>Editors' Review Desk</h1>
+      <p>Fact-check submissions, request revisions, and publish approved reporting.</p>
+    </div>
+  </header>
+</div>
+
+<main class="wrap wrap-narrow">
+  <h2 class="section-label">Pending Submissions</h2>
   <section id="review"></section>
 </main>
+
 <footer class="wrap">
-  <div class="social" aria-label="Social channels">
-    <span>Instagram <small>· coming soon</small></span>
-    <span>YouTube Shorts <small>· coming soon</small></span>
+  <div class="footer-inner">
+    <div class="social" aria-label="Social channels">
+      <span>Instagram <small>· coming soon</small></span>
+      <span>YouTube Shorts <small>· coming soon</small></span>
+    </div>
+    <p>© 2026 The Teenagers' Lens. Every fact is checked against at least two sources. Community articles are reviewed by the Co-Editors before they go public. Reporters are shown by name and grade only.</p>
   </div>
-  <p>© 2026 The Teenagers' Lens. Every fact is checked against at least two sources. Community articles are reviewed by the Co-Editors before they go public. Reporters are shown by name and grade only.</p>
 </footer>
 <script src="config.js"></script>
 <script src="briefings.js"></script>
-<script src="store.js?v=2"></script>
-<script src="app.js?v=2"></script>
+<script src="store.js?v=3"></script>
+<script src="app.js?v=3"></script>
 </body>
 </html>

@@ -44,12 +44,29 @@
   const sessionP = S.session().catch(() => null);
   sessionP.then(me => {
     if (!who) return;
-    if (!me) { const a = el("a", null, "Log in"); a.href = "write.html"; who.append(a); return; }
-    if (!me.needsProfile && me.role === "editor") { const r = el("a", null, "Review"); r.href = "review.html"; if (page === "review") r.setAttribute("aria-current", "page"); who.append(r); }
+    if (!me) { const a = el("a", "nav-cta", "Log in"); a.href = "write.html"; who.append(a); return; }
+    if (!me.needsProfile && me.role === "editor") { const r = el("a", "nav-review", "Review"); r.href = "review.html"; if (page === "review") r.setAttribute("aria-current", "page"); who.append(r); }
     const out = el("button", "linklike", "Log out");
     out.onclick = async () => { await S.signOut(); location.href = "index.html"; };
     who.append(out);
   });
+
+  // Live edition clock in hero top-right
+  const clockEl = document.querySelector(".edition-clock-time");
+  if (clockEl) {
+    const tick = () => {
+      const now = new Date();
+      const t = now.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", hour12: true });
+      let tz = "LOCAL";
+      try {
+        const part = Intl.DateTimeFormat("en-US", { timeZoneName: "short" }).formatToParts(now).find(p => p.type === "timeZoneName");
+        if (part && part.value) tz = part.value.replace(/^GMT\+9$/, "KST");
+      } catch {}
+      clockEl.textContent = t + " " + tz;
+    };
+    tick();
+    setInterval(tick, 30000);
+  }
 
   // ---------- Editors' Daily 5 ----------
   const briefings = (window.BRIEFINGS || []).slice().sort((a, b) => b.date.localeCompare(a.date));

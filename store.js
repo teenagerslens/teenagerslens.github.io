@@ -8,7 +8,7 @@
   const SECTIONS = ["Article", "Opinion"];
   const SUBCATEGORIES = ["Politics", "Econ", "Tech", "Environment", "Sports", "Book"];
   const CATEGORIES = SECTIONS.flatMap(s => SUBCATEGORIES.map(t => `${s} · ${t}`));
-  const STATUS = { pending: "Waiting for review", changes_requested: "Changes requested", rejected: "Not accepted", published: "Published" };
+  const STATUS = { pending: "Waiting for review", changes_requested: "Changes requested", rejected: "Not accepted", published: "Published", removed: "Taken down" };
   const GRADES = ["6", "7", "8", "9", "10", "11", "12"];
 
   function parseCategory(raw) {
@@ -87,7 +87,8 @@
     const users = () => load(K.users) || [];
     const arts = () => load(K.arts) || [];
     const me = () => { const id = load(K.me); return users().find(u => u.id === id) || null; };
-    const pub = u => u && { id: u.id, display_name: u.display_name, grade: u.grade, role: u.role };
+    const pub = u => u && { id: u.id, display_name: u.display_name, grade: u.grade, role: u.role, suspended: !!u.suspended };
+    const editor = () => { const m = me(); if (!m || m.role !== "editor") throw new Error("Editors only."); return m; };
     const withAuthor = a => {
       const u = users().find(x => x.id === a.author_id) || {};
       return { ...a, author_name: u.display_name, author_grade: u.grade, by_editor: u.role === "editor" };
@@ -126,6 +127,7 @@
       },
       async submit(a, id) {
         const m = me(); if (!m) throw new Error("Please log in first.");
+        if (m.suspended) throw new Error("Your account is paused. Contact the editors.");
         const errs = checkArticle(a); if (errs.length) throw new Error(errs.join(" "));
         const list = arts();
         if (id) {
@@ -149,6 +151,37 @@
         a.review_note = note || null; a.reviewed_by = m.id; a.reviewed_at = now();
         if (action === "approve") a.published_at = now();
         save(K.arts, list);
+      },
+      async members() {
+        editor(); const as = arts();
+        return users().map(u => {
+          const mine = as.filter(a => a.author_id === u.id);
+          return { id: u.id, email: u.email, display_name: u.display_name, grade: u.grade, role: u.role, suspended: !!u.suspended,
+            under14: !!u.under14, guardian_consent: !!u.guardian_consent, created_at: u.rules_agreed_at || "",
+            total: mine.length, published: mine.filter(a => a.status === "published").length, pending: mine.filter(a => a.status === "pending").length };
+        });
+      },
+      async member(id, action) {
+        const m = editor(); if (id === m.id) throw new Error("You can't change your own account here.");
+        const list = users(), u = list.find(x => x.id === id); if (!u) throw new Error("Member not found.");
+        if (action === "suspend" && u.role === "editor") throw new Error("Editors can't be suspended. Make them a reporter first.");
+        const change = { make_editor: { role: "editor", suspended: false }, make_reporter: { role: "reporter" }, suspend: { suspended: true }, restore: { suspended: false } }[action];
+        if (!change) throw new Error("Unknown action");
+        Object.assign(u, change);
+        save(K.users, list);
+      },
+      async managed() {
+        editor();
+        return arts().filter(a => ["published", "removed"].includes(a.status)).map(withAuthor).sort((a, b) => (b.published_at || "").localeCompare(a.published_at || ""));
+      },
+      async manage(id, action, note) {
+        const m = editor(); note = (note || "").trim();
+        let list = arts(); const a = list.find(x => x.id === id);
+        if (!a) throw new Error("This article changed in the meantime. Refresh the page.");
+        if (action === "remove") { if (!note) throw new Error("Write a note so the reporter knows why."); Object.assign(a, { status: "removed", review_note: note, reviewed_by: m.id, reviewed_at: now() }); }
+        else if (action === "restore") Object.assign(a, { status: "published", review_note: null, reviewed_by: m.id, reviewed_at: now() });
+        else if (action === "delete") list = list.filter(x => x.id !== id);
+        save(K.arts, list);
       }
     };
   }
@@ -171,7 +204,7 @@
     return {
       async session() {
         const u = await user(); if (!u) return null;
-        const p = ok(await sb.from("profiles").select("id, display_name, grade, role").eq("id", u.id).maybeSingle());
+        const p = ok(await sb.from("profiles").select("id, display_name, grade, role, suspended").eq("id", u.id).maybeSingle());
         return p || { id: u.id, needsProfile: true };
       },
       async signUp(p) {
@@ -216,7 +249,11 @@
         else ok(await sb.from("articles").insert(row));
       },
       async queue() { await ready; return ok(await sb.from("articles").select(JOIN).eq("status", "pending").order("created_at")).map(flat); },
-      async review(id, action, note) { await ready; ok(await sb.rpc("review_article", { p_id: id, p_action: action, p_note: note || null })); }
+      async review(id, action, note) { await ready; ok(await sb.rpc("review_article", { p_id: id, p_action: action, p_note: note || null })); },
+      async members() { await ready; return ok(await sb.rpc("admin_members")); },
+      async member(id, action) { await ready; ok(await sb.rpc("admin_member", { p_id: id, p_action: action })); },
+      async managed() { await ready; return ok(await sb.from("articles").select(JOIN).in("status", ["published", "removed"]).order("published_at", { ascending: false })).map(flat); },
+      async manage(id, action, note) { await ready; ok(await sb.rpc("admin_article", { p_id: id, p_action: action, p_note: note || null })); }
     };
   }
 

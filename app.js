@@ -45,7 +45,7 @@
   sessionP.then(me => {
     if (!who) return;
     if (!me) { const a = el("a", "nav-cta", "Log in"); a.href = "write.html"; who.append(a); return; }
-    if (!me.needsProfile && me.role === "editor") { const r = el("a", "nav-review", "Review"); r.href = "review.html"; if (page === "review") r.setAttribute("aria-current", "page"); who.append(r); }
+    if (!me.needsProfile && me.role === "editor") { const r = el("a", "nav-review", "Admin"); r.href = "review.html"; if (page === "review") r.setAttribute("aria-current", "page"); who.append(r); }
     const out = el("button", "linklike", "Log out");
     out.onclick = async () => { await S.signOut(); location.href = "index.html"; };
     who.append(out);
@@ -527,8 +527,9 @@
     const me = await sessionP;
     if (!me) return authForms(mount);
     if (me.needsProfile) return profileSetupForm(mount);
+    if (me.suspended) mount.append(el("p", "notice", "Your account is paused, so you can't submit articles right now. Contact the editors if you think this is a mistake."));
     if (new URLSearchParams(location.search).get("sent")) mount.append(el("p", "notice ok", "Sent! Your article is waiting for review by the editors."));
-    await articleForm(mount, me);
+    if (!me.suspended) await articleForm(mount, me);
     const mine = await S.mine();
     mount.append(el("h2", "section-label", "My articles"));
     const list = el("div", "cards");
@@ -537,12 +538,19 @@
     mount.append(list);
   }
 
-  // ---------- Review (editors only; RLS enforces this in live mode) ----------
-  async function reviewPage(mount) {
-    const me = await sessionP;
-    if (!me || me.needsProfile || me.role !== "editor") return mount.append(el("p", "muted", "This page is for the Co-Editors only."));
-    let q;
-    try { q = await S.queue(); } catch (e) { return fail(mount, e); }
+  // ---------- Admin (editors only; RLS + editor-only SQL functions enforce this in live mode) ----------
+  const act = (label, cls, fn, msg, ask) => {
+    const b = el("button", cls, label); b.type = "button";
+    b.onclick = async () => {
+      if (ask && !confirm(ask)) return;
+      b.disabled = true;
+      try { await fn(); } catch (e) { msg.textContent = e.message; b.disabled = false; }
+    };
+    return b;
+  };
+
+  async function reviewTab(mount) {
+    const q = await S.queue();
     mount.append(el("p", null, q.length + " article(s) waiting for review."));
     q.forEach(a => {
       const card = el("article", "card review");
@@ -553,18 +561,89 @@
       const note = input("textarea", "note", { rows: "3", placeholder: "Note to the reporter (required for changes / decline)" });
       const m = msgBox();
       const actions = el("div", "actions");
-      [["approve", "Approve & publish", "btn"], ["changes", "Request changes", "btn-ghost"], ["reject", "Decline", "btn-ghost danger"]].forEach(([act, label, cls]) => {
-        const b = el("button", cls, label); b.type = "button";
-        b.onclick = async () => {
-          try { await S.review(a.id, act, note.value); card.replaceChildren(el("p", "notice ok", "Done: " + label + " — “" + a.title + "”")); }
-          catch (e) { m.textContent = e.message; }
-        };
-        actions.append(b);
-      });
+      [["approve", "Approve & publish", "btn"], ["changes", "Request changes", "btn-ghost"], ["reject", "Decline", "btn-ghost danger"]].forEach(([op, label, cls]) =>
+        actions.append(act(label, cls, async () => { await S.review(a.id, op, note.value); card.replaceChildren(el("p", "notice ok", "Done: " + label + " — “" + a.title + "”")); }, m)));
       card.append(top, el("h3", "card-title", a.title), el("p", "byline", byline(a) + " · submitted " + niceDate(a.created_at)),
         body, linkList(a.sources), field("Note", note), actions, m);
       mount.append(card);
     });
+  }
+
+  async function publishedTab(mount, redraw) {
+    const list = await S.managed();
+    mount.append(el("p", null, list.filter(a => a.status === "published").length + " live, " + list.filter(a => a.status === "removed").length + " taken down."));
+    list.forEach(a => {
+      const card = articleCard(a, { status: true });
+      const m = msgBox(), actions = el("div", "actions");
+      if (a.status === "published") {
+        const note = input("textarea", "note", { rows: "2", placeholder: "Why it's being taken down (the reporter sees this)" });
+        actions.append(act("Take down", "btn-ghost", async () => { await S.manage(a.id, "remove", note.value); redraw(); }, m));
+        card.append(field("Note", note));
+      } else actions.append(act("Put back online", "btn-ghost", async () => { await S.manage(a.id, "restore"); redraw(); }, m));
+      actions.append(act("Delete for good", "btn-ghost danger", async () => { await S.manage(a.id, "delete"); redraw(); }, m,
+        "Delete “" + a.title + "” for good? This can't be undone."));
+      card.append(actions, m);
+      mount.append(card);
+    });
+    if (!list.length) mount.append(el("p", "muted", "No published articles yet."));
+  }
+
+  async function membersTab(mount, me, redraw) {
+    const all = await S.members();
+    const search = input("text", "q", { placeholder: "Search name or email" });
+    const list = el("div", "cards");
+    mount.append(el("p", null, all.length + " member(s) · " + all.filter(u => u.role === "editor").length + " editor(s) · " +
+      all.filter(u => u.suspended).length + " paused."), field("Search", search), list);
+    const draw = () => {
+      const t = search.value.trim().toLowerCase();
+      list.replaceChildren(...all.filter(u => !t || (u.display_name + " " + (u.email || "")).toLowerCase().includes(t)).map(u => {
+        const card = el("article", "card member");
+        const top = el("div", "card-top");
+        top.append(el("span", "status " + (u.role === "editor" ? "status-published" : "status-pending"), u.role === "editor" ? "Editor" : "Reporter"));
+        if (u.suspended) top.append(el("span", "status status-rejected", "Paused"));
+        if (u.under14) top.append(el("span", "status " + (u.guardian_consent ? "status-changes_requested" : "status-rejected"), "Under 14 · guardian " + (u.guardian_consent ? "agreed" : "missing")));
+        const m = msgBox(), actions = el("div", "actions");
+        if (u.id === me.id) actions.append(el("span", "muted", "This is you."));
+        else {
+          const run = (label, cls, op, ask) => actions.append(act(label, cls, async () => { await S.member(u.id, op); redraw(); }, m, ask));
+          if (u.role === "reporter") run("Make editor", "btn-ghost", "make_editor", "Give " + u.display_name + " full editor rights (review, publish, manage members)?");
+          else run("Make reporter", "btn-ghost", "make_reporter", "Remove editor rights from " + u.display_name + "?");
+          if (u.suspended) run("Restore", "btn-ghost", "restore");
+          else if (u.role === "reporter") run("Pause account", "btn-ghost danger", "suspend", "Pause " + u.display_name + "? They won't be able to submit or resubmit articles.");
+        }
+        card.append(top, el("h3", "card-title", u.display_name + " · Grade " + u.grade),
+          el("p", "byline", (u.email || "") + (u.created_at ? " · joined " + niceDate(u.created_at) : "")),
+          el("p", "muted", u.total + " article(s) · " + u.published + " published · " + u.pending + " waiting"), actions, m);
+        return card;
+      }));
+      if (!list.children.length) list.append(el("p", "muted", "No members match."));
+    };
+    search.oninput = draw; draw();
+  }
+
+  async function adminPage(mount) {
+    const me = await sessionP;
+    if (!me || me.needsProfile || me.role !== "editor") return mount.append(el("p", "muted", "This page is for the Co-Editors only."));
+    const TABS = [["review", "Review queue"], ["published", "Published"], ["members", "Members"]];
+    let cur = TABS.find(t => t[0] === location.hash.slice(1)) ? location.hash.slice(1) : "review";
+    const bar = el("div", "section-tabs"); bar.setAttribute("role", "group"); bar.setAttribute("aria-label", "Admin sections");
+    const body = el("div");
+    async function draw() {
+      bar.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.val === cur)));
+      body.replaceChildren();
+      try {
+        if (cur === "review") await reviewTab(body);
+        else if (cur === "published") await publishedTab(body, draw);
+        else await membersTab(body, me, draw);
+      } catch (e) { fail(body, e); }
+    }
+    TABS.forEach(([val, label]) => {
+      const b = el("button", "section-tab", label); b.type = "button"; b.dataset.val = val;
+      b.onclick = () => { cur = val; history.replaceState(null, "", "#" + val); draw(); };
+      bar.append(b);
+    });
+    mount.append(bar, body);
+    draw();
   }
 
   // ---------- Page router ----------
@@ -588,5 +667,5 @@
   if (page === "articles") community($("community"));
   if (page === "article") articlePage($("article"));
   if (page === "write") writePage($("write"));
-  if (page === "review") reviewPage($("review"));
+  if (page === "review") adminPage($("review"));
 })();

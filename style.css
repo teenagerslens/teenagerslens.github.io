@@ -1062,7 +1062,7 @@ html[data-tod="night"] .chip-section-article { color: #0b1321; }
 }
 .status-published { background: var(--ok-bg); color: var(--ok-ink); }
 .status-changes_requested { background: var(--why-bg); color: var(--why-ink); }
-.status-rejected { background: var(--danger-bg); color: var(--danger); }
+.status-rejected, .status-removed { background: var(--danger-bg); color: var(--danger); }
 .review-note {
   font-size: 14px;
   background: var(--why-bg);

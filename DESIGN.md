@@ -1,28 +1,17 @@
-# The Teenagers' Lens — Design System (Monotone Ink & Silver)
+# The Teenagers' Lens — Living Time-of-Day Editorial Design System
 
 Grounded in `frontend-design-direction` and `design-system` skills.
 
-## 1. Direction
-- **Purpose:** Daily 5 fact-checked global news briefings + teen reporter submissions & editor review desk.
-- **Tone:** Timeless editorial monochrome — silver-print grayscale skyline hero, obsidian carbon ink, warm alabaster paper canvas, and tactile frosted glass.
-- **Memorable Detail:** Rounded full-bleed grayscale architectural hero framing a floating dark-glass pill nav, live edition clock, classic white `Newsreader` serif masthead, and bottom-left frosted glass manifesto card.
+## 1. Living Atmosphere (Automatic Time-of-Day Themes)
+The entire site adapts automatically to the reader's local clock (`html[data-tod]`), while clicking the top-right edition clock lets any reader cycle through all four moods (`Morning → Day → Sunset → Night → Auto`):
 
-## 2. Color Tokens
-| Token | Value | Role |
-|---|---|---|
-| `--canvas` | `#f4f4f2` | Warm alabaster page background |
-| `--surface` | `#ffffff` | Primary card & form surface |
-| `--ink` | `#111111` | Primary carbon ink text & accents |
-| `--ink-soft` | `#3a3a3a` | Secondary editorial copy |
-| `--muted` | `#6e6e6e` | Metadata, dates, hints |
-| `--rule` / `--rule-strong` | `#e4e4e0` / `#c9c9c3` | Hairlines & borders |
-| `--fact-bg` / `--fact-ink` | `#f1f1ef` / `#171717` | Verified Fact callout (deep carbon border) |
-| `--why-bg` / `--why-border` | `#f9f9f8` / `#8a8a86` | Why-it-matters callout (stone gray counterbalance) |
-| `--glass-dark` | `rgba(14, 14, 16, 0.62)` | Floating top pill navigation |
-| `--glass-light` | `rgba(255,255,255,0.20) → rgba(14,14,16,0.54)` | Hero manifesto frosted card |
-| `--danger` | `#a32424` | Muted crimson for Decline / form errors |
+| Window | `data-tod` | Mood & Palette | Hero Lighting |
+|---|---|---|---|
+| 05:00 – 10:59 | `morning` | Crisp morning sky blue (`#2558b8`) + warm paper ivory (`#faf8f4`) | Luminous sunrise watercolor |
+| 11:00 – 16:59 | `day` | Vibrant royal cobalt (`#1d45b8`) + airy cool white (`#f6f8fc`) | Clear daylight cobalt |
+| 17:00 – 20:59 | `sunset` | Golden hour terracotta (`#b84a27`) + warm cream (`#fbf6f0`) | Warm amber & rose dusk |
+| 21:00 – 04:59 | `night` | Midnight indigo (`#0d1321`) + soft ivory & champagne gold (`#7da8ff` / `#e4b15d`) | Calm moonlit indigo |
 
-## 3. Typography & Layout
-- **Display & Editorial Serif:** `Newsreader`
-- **UI & Body Sans:** `Plus Jakarta Sans`
-- **Hero Artwork Filter:** `grayscale(100%) contrast(1.16) brightness(0.9)` over `hero-skyline.jpg` via `::before` pseudo-element.
+## 2. Full-Screen Shuffled World Hero
+- Home hero fills `100svh` edge-to-edge and randomly shuffles five matching watercolor/ink cityscapes (`hero-skyline.jpg` New York, `hero-seoul.jpg` Seoul, `hero-london.jpg` London, `hero-tokyo.jpg` Tokyo, `hero-paris.jpg` Paris) with a 6.5s crossfade.
+- Scrolling down reveals **Editors' Daily 5** and **Community Articles** with subtle IntersectionObserver fade-up transitions.

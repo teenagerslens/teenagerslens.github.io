@@ -51,21 +51,54 @@
     who.append(out);
   });
 
-  // Live edition clock in hero top-right
+  // Live edition clock + automatic time-of-day theme (morning / day / sunset / night)
+  const TOD_META = {
+    morning: { label: "Morning", icon: "🌅" },
+    day: { label: "Day", icon: "☀️" },
+    sunset: { label: "Sunset", icon: "🌇" },
+    night: { label: "Night", icon: "🌙" }
+  };
+  const TOD_ORDER = ["morning", "day", "sunset", "night"];
+  const detectTod = h => (h >= 5 && h < 11) ? "morning" : (h >= 11 && h < 17) ? "day" : (h >= 17 && h < 21) ? "sunset" : "night";
+  let todOverride = null;
+  try { const saved = sessionStorage.getItem("tl_tod"); if (TOD_ORDER.includes(saved)) todOverride = saved; } catch {}
+
+  const clockBtn = document.querySelector(".edition-clock");
   const clockEl = document.querySelector(".edition-clock-time");
-  if (clockEl) {
-    const tick = () => {
-      const now = new Date();
+  const applyTod = () => {
+    const now = new Date();
+    const tod = todOverride || detectTod(now.getHours());
+    document.documentElement.dataset.tod = tod;
+    if (clockEl) {
       const t = now.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", hour12: true });
       let tz = "LOCAL";
       try {
         const part = Intl.DateTimeFormat("en-US", { timeZoneName: "short" }).formatToParts(now).find(p => p.type === "timeZoneName");
         if (part && part.value) tz = part.value.replace(/^GMT\+9$/, "KST");
       } catch {}
-      clockEl.textContent = t + " " + tz;
+      const meta = TOD_META[tod];
+      clockEl.textContent = `${t} ${tz} · ${meta.label.toUpperCase()}${todOverride ? " (PREVIEW)" : ""}`;
+    }
+  };
+  applyTod();
+  setInterval(applyTod, 30000);
+  if (clockBtn) {
+    clockBtn.setAttribute("role", "button");
+    clockBtn.setAttribute("tabindex", "0");
+    clockBtn.title = "Click to preview Morning / Day / Sunset / Night themes";
+    const cycleTod = () => {
+      const current = document.documentElement.dataset.tod || detectTod(new Date().getHours());
+      if (!todOverride) {
+        todOverride = TOD_ORDER[(TOD_ORDER.indexOf(current) + 1) % TOD_ORDER.length];
+      } else {
+        const nextIdx = TOD_ORDER.indexOf(todOverride) + 1;
+        todOverride = nextIdx >= TOD_ORDER.length ? null : TOD_ORDER[nextIdx];
+      }
+      try { if (todOverride) sessionStorage.setItem("tl_tod", todOverride); else sessionStorage.removeItem("tl_tod"); } catch {}
+      applyTod();
     };
-    tick();
-    setInterval(tick, 30000);
+    clockBtn.onclick = cycleTod;
+    clockBtn.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); cycleTod(); } };
   }
 
   // Shuffled world-scene hero slideshow with smooth crossfade

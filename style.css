@@ -238,7 +238,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   content: "";
   position: absolute;
   inset: 0;
-  background-image: url("hero-skyline.jpg");
+  background-image: var(--banner-img, url("hero-skyline.jpg"));
   background-size: cover;
   background-position: center 46%;
   filter: var(--hero-filter);

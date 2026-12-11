@@ -101,45 +101,68 @@
     clockBtn.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); cycleTod(); } };
   }
 
-  // Shuffled world-scene hero slideshow with smooth crossfade
+  // Shuffled multi-city world-scene hero slideshow (7 cities, 10 scenes)
+  const WORLD_SCENES = [
+    { src: "hero-skyline.jpg", city: "New York", place: "Library Skyline" },
+    { src: "hero-newyork-bridge.jpg", city: "New York", place: "Brooklyn Bridge" },
+    { src: "hero-seoul.jpg", city: "Seoul", place: "Bukchon & Namsan" },
+    { src: "hero-seoul-hanriver.jpg", city: "Seoul", place: "Han River" },
+    { src: "hero-london.jpg", city: "London", place: "St. Paul's & Thames" },
+    { src: "hero-london-tower.jpg", city: "London", place: "Tower Bridge" },
+    { src: "hero-tokyo.jpg", city: "Tokyo", place: "Tokyo Tower & Fuji" },
+    { src: "hero-paris.jpg", city: "Paris", place: "Seine & Eiffel" },
+    { src: "hero-sydney.jpg", city: "Sydney", place: "Harbour & Opera" },
+    { src: "hero-rome.jpg", city: "Rome", place: "Tiber & St. Peter's" }
+  ];
+
+  // Shuffle while avoiding back-to-back scenes from the same city
+  function smartShuffle(arr, avoidFirstCity) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    for (let i = 0; i < a.length; i++) {
+      const prevCity = i === 0 ? avoidFirstCity : a[i - 1].city;
+      if (prevCity && a[i].city === prevCity) {
+        const swap = a.findIndex((x, k) => k > i && x.city !== prevCity);
+        if (swap !== -1) [a[i], a[swap]] = [a[swap], a[i]];
+      }
+    }
+    return a;
+  }
+
   const slideEls = [...document.querySelectorAll(".hero-slides .hero-slide")];
   if (slideEls.length === 2) {
-    const baseScenes = [
-      { src: "hero-skyline.jpg", city: "New York" },
-      { src: "hero-seoul.jpg", city: "Seoul" },
-      { src: "hero-london.jpg", city: "London" },
-      { src: "hero-tokyo.jpg", city: "Tokyo" },
-      { src: "hero-paris.jpg", city: "Paris" }
-    ];
-    const shuffle = arr => {
-      const a = arr.slice();
-      for (let i = a.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [a[i], a[j]] = [a[j], a[i]];
-      }
-      return a;
-    };
-    let deck = shuffle(baseScenes);
+    let deck = smartShuffle(WORLD_SCENES);
     let idx = 0, front = 0, timer = null;
+    const preloaded = new Set();
     const labelEl = $("scene-label");
     const pillBtn = $("scene-pill");
-    const setLabel = () => { if (labelEl) labelEl.textContent = `${deck[idx].city.toUpperCase()} · ${idx + 1}/${deck.length}`; };
+    const setLabel = () => {
+      if (labelEl) labelEl.textContent = `${deck[idx].city.toUpperCase()} · ${deck[idx].place.toUpperCase()} · ${idx + 1}/${deck.length}`;
+    };
+    const preloadScene = s => {
+      if (!s || preloaded.has(s.src)) return;
+      preloaded.add(s.src);
+      const img = new Image();
+      img.src = s.src;
+    };
+    const preloadAhead = () => {
+      preloadScene(deck[(idx + 1) % deck.length]);
+      preloadScene(deck[(idx + 2) % deck.length]);
+    };
 
     slideEls[0].style.backgroundImage = `url("${deck[0].src}")`;
     slideEls[0].classList.add("is-active");
+    preloaded.add(deck[0].src);
     setLabel();
-
-    // Preload remaining scenes quietly in background
-    const preload = () => deck.slice(1).forEach(s => { const img = new Image(); img.src = s.src; });
-    if ("requestIdleCallback" in window) requestIdleCallback(preload); else setTimeout(preload, 600);
+    if ("requestIdleCallback" in window) requestIdleCallback(preloadAhead); else setTimeout(preloadAhead, 400);
 
     const advance = () => {
-      const prevSrc = deck[idx].src;
+      const prevCity = deck[idx].city;
       idx = (idx + 1) % deck.length;
-      if (idx === 0) {
-        deck = shuffle(baseScenes);
-        if (deck[0].src === prevSrc && deck.length > 1) [deck[0], deck[1]] = [deck[1], deck[0]];
-      }
+      if (idx === 0) deck = smartShuffle(WORLD_SCENES, prevCity);
       const next = 1 - front;
       slideEls[next].style.backgroundImage = `url("${deck[idx].src}")`;
       void slideEls[next].offsetWidth;
@@ -147,12 +170,13 @@
       slideEls[front].classList.remove("is-active");
       front = next;
       setLabel();
+      preloadAhead();
     };
 
     const startAuto = () => {
       if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
       clearInterval(timer);
-      timer = setInterval(advance, 6500);
+      timer = setInterval(advance, 5500);
     };
     startAuto();
 
@@ -160,6 +184,13 @@
     document.addEventListener("visibilitychange", () => {
       if (document.hidden) clearInterval(timer); else startAuto();
     });
+  } else {
+    // Subpages: pick a random world scene for the compact banner
+    const compactHero = document.querySelector(".hero-frame.hero-compact");
+    if (compactHero) {
+      const pick = WORLD_SCENES[Math.floor(Math.random() * WORLD_SCENES.length)];
+      compactHero.style.setProperty("--banner-img", `url("${pick.src}")`);
+    }
   }
 
   // ---------- Scroll reveal for story cards ----------

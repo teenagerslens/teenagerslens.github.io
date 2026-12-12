@@ -8,6 +8,8 @@ window.BRIEFINGS = [
     issues: [
       {
         topic: "Economy",
+        image: "briefing-1.jpg",
+        imageCaption: "Federal Reserve Eccles Building, Washington",
         headline: "Fed Hikes Rates to 4–4.25% and Signals It Isn't Done",
         fact: "The US Federal Reserve raised its benchmark rate by 0.25 percentage points to 4.00–4.25% on Dec 9 and signaled possible hikes in 2027, despite White House calls for cuts.",
         why: "Higher rates aim to cool inflation, though they also raise borrowing costs for families, students and businesses — and central banks in Europe now face similar trade-offs.",
@@ -19,6 +21,8 @@ window.BRIEFINGS = [
       },
       {
         topic: "World",
+        image: "briefing-2.jpg",
+        imageCaption: "Winter dusk across residential neighborhoods and closed schoolyards",
         headline: "Iran Shuts Offices, Sends Schools Online as Fuel Runs Short",
         fact: "Iran closed government offices on Dec 9 and shifted schools and universities online across multiple provinces, citing gas shortages and a flu outbreak amid damaged energy sites and US oil sanctions.",
         why: "Supporters of sanctions say pressure limits military funding, while critics warn energy and vaccine shortages hit students and ordinary households hardest during winter.",
@@ -30,6 +34,8 @@ window.BRIEFINGS = [
       },
       {
         topic: "Education",
+        image: "briefing-3.jpg",
+        imageCaption: "Classroom in West Africa",
         headline: "Gunmen Kill Teacher, Abduct 25 Students in Central Nigeria",
         fact: "Police said gunmen raided a secondary school in Nigeria's north-central Kogi State on Dec 8, killing one teacher and abducting 25 students as security forces search the area.",
         why: "Repeated school kidnappings keep thousands of rural teenagers out of class and have renewed debate over balancing tighter security with long-term investment in local jobs and schools.",
@@ -41,6 +47,8 @@ window.BRIEFINGS = [
       },
       {
         topic: "Health",
+        image: "briefing-4.jpg",
+        imageCaption: "Medical field tents in eastern DR Congo",
         headline: "WHO Urges Six-Month Truce in Congo to Stop Ebola",
         fact: "WHO chief Tedros Adhanom Ghebreyesus asked the UN Security Council on Dec 9 to back a six-month humanitarian truce across eastern DR Congo so health workers can contain Ebola safely.",
         why: "Fighting and attacks on clinics make outbreak tracking nearly impossible — and UN officials warn an unchecked epidemic can quickly spill beyond national borders.",
@@ -52,6 +60,8 @@ window.BRIEFINGS = [
       },
       {
         topic: "Global Affairs",
+        image: "briefing-5.jpg",
+        imageCaption: "Oslo City Hall ceremony hall",
         headline: "Navi Pillay Accepts Nobel Peace Prize in Oslo",
         fact: "South African jurist and former UN human rights chief Navi Pillay received the 2026 Nobel Peace Prize in Oslo on Dec 10 for her work advancing international law and human rights.",
         why: "The prize spotlights the role of international courts at a time when countries remain sharply divided over how — and how evenly — global legal rules are enforced.",

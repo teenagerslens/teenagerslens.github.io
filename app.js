@@ -624,17 +624,64 @@
   // ---------- Editors' Daily 5 ----------
   const briefings = (window.BRIEFINGS || []).slice().sort((a, b) => b.date.localeCompare(a.date));
 
+  function safeImgSrc(src) {
+    const raw = String(src || "").trim();
+    if (!raw) return null;
+    if (/^[a-zA-Z0-9._-]+$/.test(raw)) return raw;
+    return S.safeUrl(raw);
+  }
+
+  function extractArticleMedia(a) {
+    const raw = String((a && a.body) || "").trim();
+    const m = raw.match(/^!\[[^\]]*\]\((https?:\/\/[^\s)]+)\)\s*(?:\n\s*\n|\n|$)/);
+    const bodyImg = m ? S.safeUrl(m[1]) : null;
+    const cleanBody = m ? raw.slice(m[0].length).trim() : raw;
+    const image = safeImgSrc(a && (a.image_url || a.image)) || bodyImg;
+    return { image, cleanBody };
+  }
+
+  function storyMetaLine(text, sourceCount) {
+    const words = String(text || "").trim().split(/\s+/).filter(Boolean).length;
+    const mins = Math.max(1, Math.round(words / 180));
+    const parts = [`${mins} MIN READ`];
+    if (sourceCount > 0) parts.push(`${sourceCount} ${sourceCount === 1 ? "SOURCE" : "SOURCES"}`);
+    return parts.join(" · ");
+  }
+
+  function mediaFigure(src, alt, caption, cls, eager) {
+    const fig = el("figure", cls);
+    const img = document.createElement("img");
+    img.src = src;
+    img.alt = alt || "";
+    img.loading = eager ? "eager" : "lazy";
+    img.decoding = "async";
+    fig.append(img);
+    if (caption) fig.append(el("figcaption", "media-caption", caption));
+    return fig;
+  }
+
   function issueCard(issue, i) {
-    const art = el("article", "issue");
+    const art = el("article", i === 0 ? "issue issue-lead" : "issue issue-story");
+    const copy = el("div", "issue-copy");
     const head = el("header", "issue-head");
     head.append(el("span", "issue-num", String(i + 1).padStart(2, "0")));
     if (issue.topic) head.append(el("span", "issue-topic", issue.topic));
-    art.append(head, el("h3", "issue-headline", issue.headline));
+    copy.append(head, el("h3", "issue-headline", issue.headline));
     const fact = el("div", "fact");
     fact.append(el("span", "label", "Fact"), el("p", null, issue.fact));
     const why = el("div", "why");
     why.append(el("span", "label", "Why it matters"), el("p", null, issue.why));
-    art.append(fact, why, linkList(issue.sources));
+    const meta = el("p", "story-meta", storyMetaLine(issue.fact + " " + issue.why, (issue.sources || []).length));
+    copy.append(fact, why, meta, linkList(issue.sources));
+
+    const imgSrc = safeImgSrc(issue.image);
+    if (imgSrc) {
+      const fig = mediaFigure(imgSrc, issue.headline, issue.imageCaption, "issue-media", i === 0);
+      if (i === 0) art.append(copy, fig);
+      else art.append(fig, copy);
+    } else {
+      art.append(copy);
+    }
     attachReveal(art, Math.min(i * 60, 240));
     return art;
   }
@@ -692,6 +739,10 @@
 
   function articleCard(a, opts = {}) {
     const card = el("article", "card");
+    const { image, cleanBody } = extractArticleMedia(a);
+    if (image && !opts.status) {
+      card.append(mediaFigure(image, a.title, null, "card-media", false));
+    }
     const top = el("div", "card-top");
     top.append(...categoryBadges(a.category));
     if (a.by_editor) top.append(igBadge());
@@ -702,7 +753,10 @@
     link.href = (opts.edit ? "write.html?id=" : "article.html?id=") + encodeURIComponent(a.id);
     h.append(link);
     card.append(top, h, el("p", "byline", byline(a) + (a.published_at ? " · " + niceDate(a.published_at) : "")));
-    if (!opts.status) card.append(el("p", "excerpt", a.body.slice(0, 160).trim() + (a.body.length > 160 ? "…" : "")));
+    if (!opts.status) {
+      card.append(el("p", "excerpt", cleanBody.slice(0, 155).trim() + (cleanBody.length > 155 ? "…" : "")));
+      card.append(el("p", "story-meta", storyMetaLine(cleanBody, (a.sources || []).length)));
+    }
     if (opts.status && a.review_note) {
       const n = el("p", "review-note"); n.append(el("strong", null, "Editor's note: "), a.review_note); card.append(n);
     }
@@ -764,9 +818,11 @@
     top.append(...categoryBadges(a.category));
     if (a.by_editor) top.append(igBadge());
     if (a.sample) top.append(sampleBadge());
+    const { image, cleanBody } = extractArticleMedia(a);
     mount.append(top, el("h2", "briefing-title", a.title), el("p", "byline", byline(a) + (a.published_at ? " · " + niceDate(a.published_at) : "")));
+    if (image) mount.append(mediaFigure(image, a.title, null, "article-hero-media", true));
     const body = el("div", "article-body");
-    a.body.split(/\n\s*\n/).forEach(p => body.append(el("p", null, p.trim())));
+    cleanBody.split(/\n\s*\n/).forEach(p => body.append(el("p", null, p.trim())));
     mount.append(body, linkList(a.sources));
   }
 
@@ -906,18 +962,22 @@
     const more = el("button", "btn-ghost", "+ Add another source"); more.type = "button";
     more.onclick = () => { if (srcWrap.children.length < 6) addSrc(); };
     const body = input("textarea", "body", { required: "", rows: "14", minlength: "300" });
+    const coverInput = input("url", "image_url", { placeholder: "https://… (optional editorial image URL)" });
 
     const catRow = el("div", "cat-row");
     catRow.append(field("Main Category", sec), field("Subcategory", sub));
 
     f.append(field("Title", input("text", "title", { required: "", minlength: "5", maxlength: "150" })),
       catRow,
+      field("Cover image (optional)", coverInput, "Direct link to a photo or illustration that fits your story."),
       field("Article", body, "At least 300 characters. Leave a blank line between paragraphs. Keep facts and your opinion clearly separate."),
       el("p", "field-label", "Sources (at least 2 links)"), srcWrap, more,
       el("button", "btn", cur ? "Resubmit for review" : "Submit for review"), m);
 
     if (cur) {
-      f.elements.title.value = cur.title; body.value = cur.body;
+      const { image, cleanBody } = extractArticleMedia(cur);
+      f.elements.title.value = cur.title; body.value = cleanBody;
+      if (image) coverInput.value = image;
       const parsed = S.parseCategory(cur.category);
       sec.value = S.SECTIONS.includes(parsed.section) ? parsed.section : "Article";
       sub.value = S.SUBCATEGORIES.includes(parsed.topic) ? parsed.topic : "Politics";
@@ -929,6 +989,7 @@
     f.onsubmit = async e => {
       e.preventDefault();
       const a = { title: f.elements.title.value, body: body.value,
+        image_url: coverInput.value,
         category: S.formatCategory(sec.value, sub.value),
         sources: [...srcWrap.querySelectorAll("input")].map(i => i.value).filter(Boolean) };
       try { await S.submit(a, cur && cur.id); location.href = "write.html?sent=1"; } catch (err) { m.textContent = err.message; }
@@ -969,15 +1030,17 @@
       const card = el("article", "card review");
       const top = el("div", "card-top"); top.append(...categoryBadges(a.category));
       if (a.sample) top.append(sampleBadge());
+      const { image, cleanBody } = extractArticleMedia(a);
       const body = el("div", "article-body");
-      a.body.split(/\n\s*\n/).forEach(p => body.append(el("p", null, p.trim())));
+      cleanBody.split(/\n\s*\n/).forEach(p => body.append(el("p", null, p.trim())));
       const note = input("textarea", "note", { rows: "3", placeholder: "Note to the reporter (required for changes / decline)" });
       const m = msgBox();
       const actions = el("div", "actions");
       [["approve", "Approve & publish", "btn"], ["changes", "Request changes", "btn-ghost"], ["reject", "Decline", "btn-ghost danger"]].forEach(([op, label, cls]) =>
         actions.append(act(label, cls, async () => { await S.review(a.id, op, note.value); card.replaceChildren(el("p", "notice ok", "Done: " + label + " — “" + a.title + "”")); }, m)));
-      card.append(top, el("h3", "card-title", a.title), el("p", "byline", byline(a) + " · submitted " + niceDate(a.created_at)),
-        body, linkList(a.sources), field("Note", note), actions, m);
+      const headNodes = [top, el("h3", "card-title", a.title), el("p", "byline", byline(a) + " · submitted " + niceDate(a.created_at))];
+      if (image) headNodes.push(mediaFigure(image, a.title, null, "article-hero-media", false));
+      card.append(...headNodes, body, linkList(a.sources), field("Note", note), actions, m);
       mount.append(card);
     });
   }

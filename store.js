@@ -26,13 +26,21 @@
     try { const p = new URL(String(u).trim()); return /^https?:$/.test(p.protocol) ? p.href : null; } catch { return null; }
   }
 
+  function splitCover(raw) {
+    const text = String(raw || "").trim();
+    const m = text.match(/^!\[cover\]\((https?:\/\/[^\s)]+)\)\s*(?:\n\s*\n|\n|$)/);
+    return m ? { image: safeUrl(m[1]), body: text.slice(m[0].length).trim() } : { image: null, body: text };
+  }
+
   // Shared checks (the database repeats the important ones).
   function checkArticle(a) {
     const errs = [];
-    const title = (a.title || "").trim(), body = (a.body || "").trim(), cat = (a.category || "").trim();
+    const title = (a.title || "").trim(), body = splitCover(a.body || "").body, cat = (a.category || "").trim();
+    const coverRaw = (a.image_url || "").trim();
     if (title.length < 5 || title.length > 150) errs.push("Title must be 5–150 characters.");
     if (body.length < 300) errs.push("Body must be at least 300 characters.");
     if (!cat || cat.length > 40) errs.push("Pick a category (or type your own, max 40 characters).");
+    if (coverRaw && !safeUrl(coverRaw)) errs.push("Cover image URL must start with https:// or http://.");
     const urls = (a.sources || []).map(safeUrl).filter(Boolean);
     if (new Set(urls).size < 2) errs.push("Add at least 2 different source links (starting with https://).");
     return errs;
@@ -55,10 +63,16 @@
     return errs.concat(checkProfile(p));
   }
 
-  const clean = a => ({
-    title: a.title.trim(), body: a.body.trim(), category: a.category.trim(),
-    sources: [...new Set(a.sources.map(safeUrl).filter(Boolean))].map(url => ({ url }))
-  });
+  const clean = a => {
+    const pureBody = splitCover(a.body || "").body;
+    const img = safeUrl(a.image_url || "");
+    return {
+      title: a.title.trim(),
+      body: img ? `![cover](${img})\n\n${pureBody}` : pureBody,
+      category: a.category.trim(),
+      sources: [...new Set(a.sources.map(safeUrl).filter(Boolean))].map(url => ({ url }))
+    };
+  };
 
   // ---------- DEMO (localStorage) ----------
   // ponytail: demo stores passwords in plain localStorage — preview only, never real accounts.

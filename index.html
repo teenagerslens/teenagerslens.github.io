@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=10">
+<link rel="stylesheet" href="style.css?v=11">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔍</text></svg>">
 </head>
 <body data-page="home">
@@ -17,6 +17,14 @@
     <div class="hero-slides" aria-hidden="true">
       <div class="hero-slide is-active" style="background-image:url('hero-skyline.jpg')"></div>
       <div class="hero-slide"></div>
+    </div>
+    <div class="hero-atmosphere" aria-hidden="true">
+      <div class="atmo-sky"></div>
+      <div class="atmo-celestial"></div>
+      <div class="atmo-clouds"></div>
+      <div class="atmo-fog"></div>
+      <canvas class="atmo-weather-canvas" id="weather-canvas"></canvas>
+      <div class="atmo-lightning"></div>
     </div>
 
     <div class="hero-topbar">
@@ -54,9 +62,10 @@
       <a class="scroll-cue" href="#daily-five" aria-label="Scroll down to read today's stories">Scroll for stories <span aria-hidden="true">↓</span></a>
 
       <div class="hero-meta-right">
-        <button type="button" class="hero-scene-pill" id="scene-pill" title="Shuffle world view">
+        <button type="button" class="hero-scene-pill" id="scene-pill" title="Click for next city · live local time &amp; weather">
           <span class="scene-dot" aria-hidden="true"></span>
-          <span id="scene-label">NEW YORK · 1/5</span>
+          <span id="scene-label">NEW YORK · 1/10</span>
+          <span class="scene-live" id="scene-live"></span>
         </button>
         <div class="hero-editors-pill">Co-Editors-in-Chief · Dohyun Lee &amp; Olivia Han</div>
       </div>
@@ -92,6 +101,6 @@
 <script src="config.js"></script>
 <script src="briefings.js?v=6"></script>
 <script src="store.js?v=10"></script>
-<script src="app.js?v=10"></script>
+<script src="app.js?v=11"></script>
 </body>
 </html>

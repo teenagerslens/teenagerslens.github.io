@@ -101,6 +101,17 @@
     clockBtn.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); cycleTod(); } };
   }
 
+  // Live world cities (timezone + coordinates for real-time local clock, sunrise/sunset, and weather)
+  const WORLD_CITIES = {
+    "New York": { tz: "America/New_York", lat: 40.7128, lon: -74.0060 },
+    "Seoul":    { tz: "Asia/Seoul",       lat: 37.5665, lon: 126.9780 },
+    "London":   { tz: "Europe/London",    lat: 51.5072, lon: -0.1276 },
+    "Tokyo":    { tz: "Asia/Tokyo",       lat: 35.6762, lon: 139.6503 },
+    "Paris":    { tz: "Europe/Paris",     lat: 48.8566, lon: 2.3522 },
+    "Sydney":   { tz: "Australia/Sydney", lat: -33.8688, lon: 151.2093 },
+    "Rome":     { tz: "Europe/Rome",      lat: 41.9028, lon: 12.4964 }
+  };
+
   // Shuffled multi-city world-scene hero slideshow (7 cities, 10 scenes)
   const WORLD_SCENES = [
     { src: "hero-skyline.jpg", city: "New York", place: "Library Skyline" },
@@ -114,6 +125,344 @@
     { src: "hero-sydney.jpg", city: "Sydney", place: "Harbour & Opera" },
     { src: "hero-rome.jpg", city: "Rome", place: "Tiber & St. Peter's" }
   ];
+
+  // Classify Open-Meteo WMO weather codes into visual atmosphere states
+  function classifyWmo(code, precip) {
+    const c = Number(code);
+    if (c === 0) return { kind: "clear", label: "Clear", iconDay: "☀️", iconNight: "🌙", intensity: 0 };
+    if (c === 1) return { kind: "clear", label: "Mainly Clear", iconDay: "🌤️", iconNight: "🌙", intensity: 0 };
+    if (c === 2) return { kind: "partly-cloudy", label: "Partly Cloudy", iconDay: "⛅", iconNight: "☁️", intensity: 0 };
+    if (c === 3) return { kind: "overcast", label: "Cloudy", iconDay: "☁️", iconNight: "☁️", intensity: 0 };
+    if (c === 45 || c === 48) return { kind: "fog", label: "Foggy", iconDay: "🌫️", iconNight: "🌫️", intensity: 0 };
+    if (c >= 51 && c <= 57) return { kind: "drizzle", label: "Drizzle", iconDay: "🌦️", iconNight: "🌧️", intensity: c >= 55 ? 0.55 : 0.35 };
+    if (c === 61 || c === 80) return { kind: "rain", label: "Light Rain", iconDay: "🌧️", iconNight: "🌧️", intensity: 0.6 };
+    if (c === 63 || c === 66 || c === 81) return { kind: "rain", label: "Rain", iconDay: "🌧️", iconNight: "🌧️", intensity: 0.85 };
+    if (c === 65 || c === 67 || c === 82) return { kind: "rain", label: "Heavy Rain", iconDay: "🌧️", iconNight: "🌧️", intensity: 1.15 };
+    if (c === 71 || c === 77 || c === 85) return { kind: "snow", label: "Light Snow", iconDay: "❄️", iconNight: "❄️", intensity: 0.6 };
+    if (c === 73 || c === 75 || c === 86) return { kind: "snow", label: "Snow", iconDay: "❄️", iconNight: "❄️", intensity: 1.0 };
+    if (c >= 95) return { kind: "storm", label: "Storm", iconDay: "⛈️", iconNight: "⛈️", intensity: 1.3 };
+    if (precip > 0.2) return { kind: "rain", label: "Rain", iconDay: "🌧️", iconNight: "🌧️", intensity: 0.75 };
+    return { kind: "clear", label: "Clear", iconDay: "☀️", iconNight: "🌙", intensity: 0 };
+  }
+
+  function parseIsoMinutes(isoStr) {
+    if (!isoStr || typeof isoStr !== "string") return null;
+    const m = isoStr.match(/T(\d{2}):(\d{2})/);
+    return m ? (parseInt(m[1], 10) * 60 + parseInt(m[2], 10)) : null;
+  }
+
+  function getCityClock(cityName, weatherData) {
+    const info = WORLD_CITIES[cityName];
+    const now = new Date();
+    let hour = now.getHours(), minute = now.getMinutes(), timeText = "";
+    if (info) {
+      try {
+        const parts = new Intl.DateTimeFormat("en-US", {
+          timeZone: info.tz, hour: "2-digit", minute: "2-digit", hour12: false
+        }).formatToParts(now);
+        const hPart = parts.find(p => p.type === "hour");
+        const mPart = parts.find(p => p.type === "minute");
+        if (hPart && mPart) {
+          hour = parseInt(hPart.value, 10) % 24;
+          minute = parseInt(mPart.value, 10);
+        }
+        timeText = new Intl.DateTimeFormat("en-US", {
+          timeZone: info.tz, hour: "numeric", minute: "2-digit", hour12: true
+        }).format(now);
+      } catch {
+        timeText = now.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", hour12: true });
+      }
+    }
+    const nowMin = hour * 60 + minute;
+    const riseMin = (weatherData && weatherData.sunriseMin != null) ? weatherData.sunriseMin : 390; // 06:30 fallback
+    const setMin = (weatherData && weatherData.sunsetMin != null) ? weatherData.sunsetMin : 1110;  // 18:30 fallback
+    let tod = "night";
+    if (nowMin >= riseMin - 45 && nowMin < riseMin + 45) tod = "dawn";
+    else if (nowMin >= riseMin + 45 && nowMin < Math.min(riseMin + 210, 720)) tod = "morning";
+    else if (nowMin >= Math.min(riseMin + 210, 720) && nowMin < setMin - 75) tod = "day";
+    else if (nowMin >= setMin - 75 && nowMin < setMin + 40) tod = "sunset";
+    else tod = "night";
+    return { hour, minute, nowMin, timeText, tod };
+  }
+
+  const WEATHER_CACHE_KEY = "tl_world_weather_v1";
+  const WEATHER_TTL_MS = 10 * 60 * 1000;
+  const worldWeather = {};
+
+  function loadCachedWeather() {
+    try {
+      const raw = sessionStorage.getItem(WEATHER_CACHE_KEY);
+      if (!raw) return false;
+      const parsed = JSON.parse(raw);
+      if (!parsed || !parsed.ts || (Date.now() - parsed.ts) > WEATHER_TTL_MS || !parsed.cities) return false;
+      Object.assign(worldWeather, parsed.cities);
+      return Object.keys(parsed.cities).length > 0;
+    } catch { return false; }
+  }
+
+  async function fetchWorldWeather(onUpdate) {
+    const cityNames = Object.keys(WORLD_CITIES);
+    const lats = cityNames.map(c => WORLD_CITIES[c].lat).join(",");
+    const lons = cityNames.map(c => WORLD_CITIES[c].lon).join(",");
+    const url = `https://api.open-meteo.com/v1/forecast?latitude=${lats}&longitude=${lons}&current=temperature_2m,weather_code,is_day,cloud_cover,precipitation,wind_speed_10m&daily=sunrise,sunset&timezone=auto&forecast_days=1`;
+    const ctrl = ("AbortController" in window) ? new AbortController() : null;
+    const to = ctrl ? setTimeout(() => ctrl.abort(), 7000) : null;
+    try {
+      const res = await fetch(url, ctrl ? { signal: ctrl.signal } : undefined);
+      if (!res.ok) return;
+      const data = await res.json();
+      const list = Array.isArray(data) ? data : [data];
+      cityNames.forEach((name, i) => {
+        const item = list[i];
+        if (!item || !item.current) return;
+        const cur = item.current;
+        const w = classifyWmo(cur.weather_code, cur.precipitation);
+        worldWeather[name] = {
+          temp: Math.round(Number(cur.temperature_2m)),
+          code: cur.weather_code,
+          isDay: cur.is_day === 1,
+          cloudCover: Number(cur.cloud_cover || 0),
+          precip: Number(cur.precipitation || 0),
+          wind: Number(cur.wind_speed_10m || 0),
+          sunriseMin: item.daily && item.daily.sunrise ? parseIsoMinutes(item.daily.sunrise[0]) : null,
+          sunsetMin: item.daily && item.daily.sunset ? parseIsoMinutes(item.daily.sunset[0]) : null,
+          kind: w.kind,
+          label: w.label,
+          iconDay: w.iconDay,
+          iconNight: w.iconNight,
+          intensity: w.intensity
+        };
+      });
+      try { sessionStorage.setItem(WEATHER_CACHE_KEY, JSON.stringify({ ts: Date.now(), cities: worldWeather })); } catch {}
+      if (onUpdate) onUpdate();
+    } catch {
+      // Network offline or blocked: local time-of-day still runs seamlessly
+    } finally {
+      if (to) clearTimeout(to);
+    }
+  }
+
+  // Lightweight HTML5 canvas renderer for live rain, storm lightning, snow, and night stars
+  function createWeatherCanvas(canvas, lightningEl) {
+    if (!canvas) return { setState() {}, setPaused() {} };
+    const ctx = canvas.getContext("2d");
+    const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let width = 0, height = 0, dpr = 1;
+    let rafId = null, flashTimer = null, paused = false;
+    let state = { tod: "day", kind: "clear", intensity: 0, wind: 0, cloudCover: 0 };
+    let particles = [], splashes = [], stars = [];
+
+    const resize = () => {
+      const rect = canvas.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      width = rect.width;
+      height = rect.height;
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      rebuildParticles();
+      if (reducedMotion) drawStatic();
+    };
+
+    const rebuildParticles = () => {
+      particles = [];
+      splashes = [];
+      stars = [];
+      if (!width || !height) return;
+      const areaScale = Math.min(1.35, Math.max(0.55, (width * height) / (1280 * 720)));
+
+      // Stars on clear or partly-cloudy nights (sky area only, fading softly toward horizon)
+      if (state.tod === "night" && (state.kind === "clear" || state.kind === "partly-cloudy")) {
+        const starFactor = state.kind === "partly-cloudy" ? 0.5 : 1;
+        const count = Math.round(105 * areaScale * starFactor);
+        const skyLimit = height * 0.46;
+        for (let i = 0; i < count; i++) {
+          const y = Math.pow(Math.random(), 1.15) * skyLimit;
+          const horizonFade = Math.max(0.18, 1 - (y / skyLimit) * 0.78);
+          stars.push({
+            x: Math.random() * width,
+            y,
+            r: 0.5 + Math.random() * 1.25,
+            baseAlpha: (0.28 + Math.random() * 0.62) * horizonFade,
+            phase: Math.random() * Math.PI * 2,
+            speed: 0.008 + Math.random() * 0.022
+          });
+        }
+      }
+
+      if (state.kind === "drizzle" || state.kind === "rain" || state.kind === "storm") {
+        const base = state.kind === "drizzle" ? 95 : state.kind === "storm" ? 280 : 200;
+        const count = Math.round(base * Math.max(0.5, state.intensity || 0.75) * areaScale);
+        const windDrift = Math.min(6.2, Math.max(1.8, (state.wind || 10) / 6.5)) * (state.kind === "storm" ? 1.45 : 1);
+        for (let i = 0; i < count; i++) {
+          const depth = 0.4 + Math.random() * 0.8;
+          particles.push({
+            x: Math.random() * (width + 200) - 80,
+            y: Math.random() * height,
+            len: (state.kind === "drizzle" ? 12 : 20) * depth + Math.random() * 14,
+            vy: (state.kind === "drizzle" ? 10 : 16) * depth + Math.random() * 6,
+            vx: -windDrift * depth,
+            alpha: (state.kind === "drizzle" ? 0.24 : 0.36) * depth,
+            w: depth > 0.92 ? 1.35 : 0.9
+          });
+        }
+      } else if (state.kind === "snow") {
+        const count = Math.round(115 * Math.max(0.55, state.intensity || 0.8) * areaScale);
+        const windDrift = Math.min(1.8, (state.wind || 6) / 14);
+        for (let i = 0; i < count; i++) {
+          const depth = 0.4 + Math.random() * 0.85;
+          particles.push({
+            x: Math.random() * width,
+            y: Math.random() * height,
+            r: 1.1 + depth * 2.4,
+            vy: (0.65 + depth * 1.35) * (0.85 + Math.random() * 0.35),
+            vx: windDrift * depth,
+            phase: Math.random() * Math.PI * 2,
+            sway: 0.4 + Math.random() * 0.9,
+            alpha: 0.42 + depth * 0.48
+          });
+        }
+      }
+    };
+
+    const stopLoop = () => {
+      if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+      clearTimeout(flashTimer);
+      flashTimer = null;
+      if (lightningEl) lightningEl.classList.remove("is-flash");
+    };
+
+    const scheduleLightning = () => {
+      clearTimeout(flashTimer);
+      if (paused || reducedMotion || state.kind !== "storm" || !lightningEl) return;
+      const delay = 3600 + Math.random() * 5200;
+      flashTimer = setTimeout(() => {
+        if (paused || state.kind !== "storm") return;
+        lightningEl.classList.add("is-flash");
+        setTimeout(() => lightningEl.classList.remove("is-flash"), 95);
+        if (Math.random() < 0.55) {
+          setTimeout(() => {
+            if (paused || state.kind !== "storm") return;
+            lightningEl.classList.add("is-flash");
+            setTimeout(() => lightningEl.classList.remove("is-flash"), 120);
+          }, 170);
+        }
+        scheduleLightning();
+      }, delay);
+    };
+
+    const drawStatic = () => {
+      ctx.clearRect(0, 0, width, height);
+      if (!stars.length) return;
+      for (const s of stars) {
+        ctx.fillStyle = `rgba(240, 246, 255, ${s.baseAlpha.toFixed(2)})`;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    };
+
+    const tick = () => {
+      if (paused) { rafId = null; return; }
+      ctx.clearRect(0, 0, width, height);
+
+      // Draw twinkling night stars
+      if (stars.length) {
+        for (const s of stars) {
+          s.phase += s.speed;
+          const a = s.baseAlpha * (0.55 + 0.45 * Math.sin(s.phase));
+          ctx.fillStyle = `rgba(240, 246, 255, ${a.toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // Draw rain / storm streaks
+      if (state.kind === "drizzle" || state.kind === "rain" || state.kind === "storm") {
+        const isDark = state.tod === "night" || state.kind === "storm";
+        ctx.lineCap = "round";
+        for (const p of particles) {
+          p.x += p.vx;
+          p.y += p.vy;
+          if (p.y > height + 20) {
+            if (splashes.length < 28 && Math.random() < 0.25) {
+              splashes.push({ x: p.x, y: height - 4 - Math.random() * 24, r: 1, maxR: 5 + Math.random() * 6, alpha: 0.35 });
+            }
+            p.y = -p.len - Math.random() * 40;
+            p.x = Math.random() * (width + 180) - 60;
+          }
+          if (p.x < -80) p.x = width + 60;
+          ctx.strokeStyle = isDark
+            ? `rgba(205, 224, 255, ${p.alpha.toFixed(2)})`
+            : `rgba(232, 242, 255, ${(p.alpha * 1.15).toFixed(2)})`;
+          ctx.lineWidth = p.w;
+          ctx.beginPath();
+          ctx.moveTo(p.x, p.y);
+          ctx.lineTo(p.x + p.vx * 1.4, p.y + p.len);
+          ctx.stroke();
+        }
+        // Subtle raindrop splash ripples near bottom
+        for (let i = splashes.length - 1; i >= 0; i--) {
+          const sp = splashes[i];
+          sp.r += 0.45;
+          sp.alpha -= 0.025;
+          if (sp.alpha <= 0 || sp.r >= sp.maxR) { splashes.splice(i, 1); continue; }
+          ctx.strokeStyle = `rgba(220, 236, 255, ${sp.alpha.toFixed(2)})`;
+          ctx.lineWidth = 0.8;
+          ctx.beginPath();
+          ctx.ellipse(sp.x, sp.y, sp.r * 1.8, sp.r * 0.45, 0, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+      } else if (state.kind === "snow") {
+        for (const p of particles) {
+          p.phase += 0.02;
+          p.x += p.vx + Math.sin(p.phase) * p.sway;
+          p.y += p.vy;
+          if (p.y > height + 10) { p.y = -10; p.x = Math.random() * width; }
+          if (p.x > width + 10) p.x = -10;
+          if (p.x < -10) p.x = width + 10;
+          ctx.fillStyle = `rgba(248, 252, 255, ${p.alpha.toFixed(2)})`;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      rafId = requestAnimationFrame(tick);
+    };
+
+    const syncLoop = () => {
+      stopLoop();
+      const needsAnim = !paused && !reducedMotion && (particles.length > 0 || stars.length > 0);
+      if (needsAnim) {
+        rafId = requestAnimationFrame(tick);
+        if (state.kind === "storm") scheduleLightning();
+      } else {
+        drawStatic();
+      }
+    };
+
+    if ("ResizeObserver" in window) {
+      new ResizeObserver(resize).observe(canvas);
+    } else {
+      window.addEventListener("resize", resize);
+    }
+    resize();
+
+    return {
+      setState(next) {
+        state = Object.assign({ tod: "day", kind: "clear", intensity: 0, wind: 0, cloudCover: 0 }, next);
+        rebuildParticles();
+        syncLoop();
+      },
+      setPaused(isPaused) {
+        paused = !!isPaused;
+        syncLoop();
+      }
+    };
+  }
 
   // Shuffle while avoiding back-to-back scenes from the same city
   function smartShuffle(arr, avoidFirstCity) {
@@ -134,14 +483,65 @@
 
   const slideEls = [...document.querySelectorAll(".hero-slides .hero-slide")];
   if (slideEls.length === 2) {
+    const heroFrame = document.querySelector(".hero-frame.hero-fullscreen");
+    const weatherCanvas = createWeatherCanvas($("weather-canvas"), document.querySelector(".atmo-lightning"));
+    const urlParams = new URLSearchParams(location.search);
+    const previewTod = urlParams.get("preview_tod");
+    const previewWeather = urlParams.get("preview_weather");
+
     let deck = smartShuffle(WORLD_SCENES);
     let idx = 0, front = 0, timer = null;
     const preloaded = new Set();
     const labelEl = $("scene-label");
+    const liveEl = $("scene-live");
     const pillBtn = $("scene-pill");
-    const setLabel = () => {
-      if (labelEl) labelEl.textContent = `${deck[idx].city.toUpperCase()} · ${deck[idx].place.toUpperCase()} · ${idx + 1}/${deck.length}`;
+
+    const PREVIEW_W_META = {
+      clear: { label: "Clear", iconDay: "☀️", iconNight: "🌙", intensity: 0 },
+      "partly-cloudy": { label: "Partly Cloudy", iconDay: "⛅", iconNight: "☁️", intensity: 0 },
+      overcast: { label: "Cloudy", iconDay: "☁️", iconNight: "☁️", intensity: 0 },
+      fog: { label: "Foggy", iconDay: "🌫️", iconNight: "🌫️", intensity: 0 },
+      drizzle: { label: "Drizzle", iconDay: "🌦️", iconNight: "🌧️", intensity: 0.45 },
+      rain: { label: "Rain", iconDay: "🌧️", iconNight: "🌧️", intensity: 0.9 },
+      storm: { label: "Storm", iconDay: "⛈️", iconNight: "⛈️", intensity: 1.3 },
+      snow: { label: "Snow", iconDay: "❄️", iconNight: "❄️", intensity: 0.95 }
     };
+
+    const applySceneAtmosphere = () => {
+      const scene = deck[idx];
+      const w = worldWeather[scene.city] || null;
+      const clock = getCityClock(scene.city, w);
+      const tod = (previewTod && ["dawn", "morning", "day", "sunset", "night"].includes(previewTod)) ? previewTod : clock.tod;
+      const wOverride = (previewWeather && PREVIEW_W_META[previewWeather]) ? PREVIEW_W_META[previewWeather] : null;
+      const kind = wOverride ? previewWeather : (w ? w.kind : "clear");
+      const intensity = wOverride ? wOverride.intensity : (w ? w.intensity : 0);
+      const wind = w ? w.wind : 8;
+      const cloudCover = w ? w.cloudCover : 0;
+
+      if (heroFrame) {
+        heroFrame.dataset.sceneTod = tod;
+        heroFrame.dataset.sceneWeather = kind;
+      }
+      weatherCanvas.setState({ tod, kind, intensity, wind, cloudCover });
+
+      if (labelEl) {
+        labelEl.textContent = `${scene.city.toUpperCase()} · ${scene.place.toUpperCase()} · ${idx + 1}/${deck.length}`;
+      }
+      if (liveEl) {
+        const isNight = tod === "night";
+        if (wOverride) {
+          const icon = isNight ? wOverride.iconNight : wOverride.iconDay;
+          liveEl.textContent = `${clock.timeText} · ${icon} ${wOverride.label}`;
+        } else if (w) {
+          const icon = isNight ? w.iconNight : w.iconDay;
+          liveEl.textContent = `${clock.timeText} · ${icon} ${w.temp}°C ${w.label}`;
+        } else {
+          const todIcon = isNight ? "🌙" : tod === "sunset" ? "🌇" : tod === "dawn" ? "🌅" : "☀️";
+          liveEl.textContent = `${clock.timeText} · ${todIcon}`;
+        }
+      }
+    };
+
     const preloadScene = s => {
       if (!s || preloaded.has(s.src)) return;
       preloaded.add(s.src);
@@ -153,11 +553,17 @@
       preloadScene(deck[(idx + 2) % deck.length]);
     };
 
+    loadCachedWeather();
     slideEls[0].style.backgroundImage = `url("${deck[0].src}")`;
     slideEls[0].classList.add("is-active");
     preloaded.add(deck[0].src);
-    setLabel();
+    applySceneAtmosphere();
     if ("requestIdleCallback" in window) requestIdleCallback(preloadAhead); else setTimeout(preloadAhead, 400);
+
+    // Fetch real-time weather for all 7 cities (and refresh every 10 minutes)
+    fetchWorldWeather(applySceneAtmosphere);
+    setInterval(() => fetchWorldWeather(applySceneAtmosphere), WEATHER_TTL_MS);
+    setInterval(applySceneAtmosphere, 60000);
 
     const advance = () => {
       const prevCity = deck[idx].city;
@@ -169,7 +575,7 @@
       slideEls[next].classList.add("is-active");
       slideEls[front].classList.remove("is-active");
       front = next;
-      setLabel();
+      applySceneAtmosphere();
       preloadAhead();
     };
 
@@ -182,7 +588,14 @@
 
     if (pillBtn) pillBtn.onclick = () => { advance(); startAuto(); };
     document.addEventListener("visibilitychange", () => {
-      if (document.hidden) clearInterval(timer); else startAuto();
+      if (document.hidden) {
+        clearInterval(timer);
+        weatherCanvas.setPaused(true);
+      } else {
+        weatherCanvas.setPaused(false);
+        applySceneAtmosphere();
+        startAuto();
+      }
     });
   } else {
     // Subpages: pick a random world scene for the compact banner

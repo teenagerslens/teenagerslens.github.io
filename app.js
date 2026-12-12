@@ -1515,7 +1515,7 @@
     aiSec.append(el("h2", "section-label", "8. AI Editorial Feedback"));
     const aiFeedbackInput = input("textarea", "aiFeedback", { rows: "5", placeholder: "Paste neutral-tone checks, grammar fixes, or AI-cliche review notes here (internal only)…" });
     const aiFeedbackBtn = el("button", "btn", "✨ Get AI Feedback"); aiFeedbackBtn.type = "button";
-    const aiFeedbackMsg = el("p", "muted studio-help", "Reads your draft and adds notes on balance, English, AI-sounding phrases and facts to verify. It never rewrites your body.");
+    const aiFeedbackMsg = el("p", "muted studio-help", "Reads your draft and adds notes on English, AI-sounding phrases and facts to verify. It never rewrites your body.");
     aiSec.append(aiFeedbackBtn, aiFeedbackMsg, field("Editorial Feedback Notes", aiFeedbackInput));
     aiFeedbackBtn.onclick = async () => {
       const s = getSlot();

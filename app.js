@@ -660,23 +660,51 @@
     return fig;
   }
 
-  function issueCard(issue, i) {
+  function issueCard(issue, i, briefingDate) {
     const art = el("article", i === 0 ? "issue issue-lead" : "issue issue-story");
+    const storyHref = briefingDate ? `briefing.html?d=${encodeURIComponent(briefingDate)}&issue=${i + 1}` : null;
     const copy = el("div", "issue-copy");
     const head = el("header", "issue-head");
     head.append(el("span", "issue-num", String(i + 1).padStart(2, "0")));
     if (issue.topic) head.append(el("span", "issue-topic", issue.topic));
-    copy.append(head, el("h3", "issue-headline", issue.headline));
-    const fact = el("div", "fact");
-    fact.append(el("span", "label", "Fact"), el("p", null, issue.fact));
-    const why = el("div", "why");
-    why.append(el("span", "label", "Why it matters"), el("p", null, issue.why));
-    const meta = el("p", "story-meta", storyMetaLine(issue.fact + " " + issue.why, (issue.sources || []).length));
-    copy.append(fact, why, meta, linkList(issue.sources));
+    const h3 = el("h3", "issue-headline");
+    if (storyHref) {
+      const a = el("a", null, issue.headline);
+      a.href = storyHref;
+      h3.append(a);
+    } else {
+      h3.textContent = issue.headline;
+    }
+    copy.append(head, h3);
+
+    const bullets = Array.isArray(issue.bullets) && issue.bullets.length
+      ? issue.bullets
+      : [issue.fact, issue.why].filter(Boolean);
+    const ul = el("ul", "issue-bullets");
+    bullets.slice(0, 3).forEach(pt => ul.append(el("li", null, pt)));
+    copy.append(ul);
+
+    const storyText = (issue.story || []).join(" ") || (issue.fact + " " + issue.why);
+    const foot = el("div", "story-read-row");
+    foot.append(el("span", "story-meta", storyMetaLine(storyText, (issue.sources || []).length)));
+    if (storyHref) {
+      const readMore = el("a", "story-read-link", "Read story →");
+      readMore.href = storyHref;
+      foot.append(readMore);
+    }
+    copy.append(foot);
 
     const imgSrc = safeImgSrc(issue.image);
     if (imgSrc) {
-      const fig = mediaFigure(imgSrc, issue.headline, issue.imageCaption, "issue-media", i === 0);
+      const fig = mediaFigure(imgSrc, issue.headline, issue.imageCaption, "issue-media", i < 2);
+      if (storyHref) {
+        const imgEl = fig.querySelector("img");
+        const imgLink = el("a", "issue-media-link");
+        imgLink.href = storyHref;
+        imgLink.setAttribute("aria-label", issue.headline);
+        imgEl.replaceWith(imgLink);
+        imgLink.append(imgEl);
+      }
       if (i === 0) art.append(copy, fig);
       else art.append(fig, copy);
     } else {
@@ -686,12 +714,73 @@
     return art;
   }
 
+  function briefingSingleView(b, issueNum, mount) {
+    const idx = issueNum - 1;
+    const issue = (b.issues || [])[idx];
+    if (!issue) return mount.append(el("p", "muted", "Story not found."));
+    document.title = issue.headline + " — The Teenagers' Lens";
+    const backRow = el("div", "inline-links story-top-links");
+    const allLink = el("a", "permalink", "All 5 stories from " + niceDate(b.date) + " →");
+    allLink.href = "briefing.html?d=" + encodeURIComponent(b.date);
+    backRow.append(allLink);
+
+    const top = el("div", "card-top");
+    top.append(el("span", "issue-num", String(issueNum).padStart(2, "0")));
+    if (issue.topic) top.append(el("span", "issue-topic", issue.topic));
+    top.append(el("span", "dateline", niceDate(b.date) + " · Editors' Daily 5"));
+    if (b.sample) top.append(sampleBadge());
+
+    const shell = el("article", "article-shell");
+    shell.append(top, el("h2", "briefing-title", issue.headline),
+      el("p", "byline", "By Dohyun Lee & Olivia Han · Co-Editors-in-Chief · " + storyMetaLine((issue.story || []).join(" ") || issue.fact, (issue.sources || []).length)));
+
+    const imgSrc = safeImgSrc(issue.image);
+    if (imgSrc) shell.append(mediaFigure(imgSrc, issue.headline, issue.imageCaption, "article-hero-media", true));
+
+    if (Array.isArray(issue.bullets) && issue.bullets.length) {
+      const box = el("div", "story-facts-box");
+      box.append(el("span", "label", "Key verified facts"));
+      const ul = el("ul", "issue-bullets");
+      issue.bullets.forEach(pt => ul.append(el("li", null, pt)));
+      box.append(ul);
+      shell.append(box);
+    }
+
+    const body = el("div", "article-body");
+    const paras = Array.isArray(issue.story) && issue.story.length ? issue.story : [issue.fact];
+    paras.forEach(p => body.append(el("p", null, p)));
+    shell.append(body);
+
+    if (issue.why) {
+      const why = el("div", "why");
+      why.append(el("span", "label", "Why it matters"), el("p", null, issue.why));
+      shell.append(why);
+    }
+
+    shell.append(linkList(issue.sources));
+
+    const pager = el("nav", "story-pager");
+    pager.setAttribute("aria-label", "Daily 5 story navigation");
+    if (idx > 0) {
+      const prev = el("a", "permalink", "← Previous: " + b.issues[idx - 1].headline);
+      prev.href = `briefing.html?d=${encodeURIComponent(b.date)}&issue=${idx}`;
+      pager.append(prev);
+    }
+    if (idx + 1 < (b.issues || []).length) {
+      const next = el("a", "permalink", "Next: " + b.issues[idx + 1].headline + " →");
+      next.href = `briefing.html?d=${encodeURIComponent(b.date)}&issue=${idx + 2}`;
+      pager.append(next);
+    }
+
+    mount.append(shell, pager, backRow);
+  }
+
   function briefingBlock(b, mount) {
     const top = el("div", "briefing-top");
     top.append(el("p", "dateline", niceDate(b.date) + " · by the Co-Editors"), igBadge());
     if (b.sample) top.append(sampleBadge());
     const issues = el("div", "issues");
-    (b.issues || []).forEach((it, i) => issues.append(issueCard(it, i)));
+    (b.issues || []).forEach((it, i) => issues.append(issueCard(it, i, b.date)));
     mount.append(top, el("h2", "briefing-title", b.title || "Today's Five"), issues);
   }
 
@@ -1135,10 +1224,16 @@
     community($("community"), 6);
   }
   if (page === "briefing") {
-    const d = new URLSearchParams(location.search).get("d");
+    const sp = new URLSearchParams(location.search);
+    const d = sp.get("d");
+    const issueIdx = parseInt(sp.get("issue"), 10);
     const b = briefings.find(x => x.date === d) || briefings[0];
-    if (b) { briefingBlock(b, $("briefing")); document.title = (b.title || b.date) + " — The Teenagers' Lens"; }
-    else $("briefing").append(el("p", "muted", "Briefing not found."));
+    if (b && issueIdx >= 1 && issueIdx <= (b.issues || []).length) {
+      briefingSingleView(b, issueIdx, $("briefing"));
+    } else if (b) {
+      briefingBlock(b, $("briefing"));
+      document.title = (b.title || b.date) + " — The Teenagers' Lens";
+    } else $("briefing").append(el("p", "muted", "Briefing not found."));
   }
   if (page === "articles") community($("community"));
   if (page === "article") articlePage($("article"));

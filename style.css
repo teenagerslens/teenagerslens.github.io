@@ -2138,3 +2138,5 @@ body[data-page="studio"] .studio-collab-bar { position: sticky; top: 0; z-index:
 .studio-ai-pick .studio-photo-pick { width: 100%; }
 .studio-ai-reason { font: 400 12.5px/1.4 var(--sans); color: var(--muted); margin: 0; }
 .studio-photo-grid:has(.studio-ai-pick) { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
+/* AI feedback box grows with its text (browsers without field-sizing fall back to rows="20") */
+#studio textarea[name="aiFeedback"] { field-sizing: content; min-height: 16rem; max-height: none; resize: vertical; }

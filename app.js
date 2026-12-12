@@ -1423,7 +1423,9 @@
     [writeTabBtn, igTabBtn].forEach(b => { b.type = "button"; b.setAttribute("role", "tab"); });
     tabBar.append(writeTabBtn, igTabBtn);
     writePane.append(logSec, workspaceGrid);
-    mount.append(tabBar, writePane, igPane);
+    // Instagram desk removed from the site (2026-12-13): carousels are now made and approved in the editor chat.
+    // ponytail: the IG builder code below is detached, not deleted; remove it if the tab never comes back.
+    mount.append(writePane);
     const showTab = name => {
       const ig = name === "instagram";
       writePane.hidden = ig; igPane.hidden = !ig;
@@ -1433,7 +1435,7 @@
     };
     writeTabBtn.onclick = () => showTab("write");
     igTabBtn.onclick = () => showTab("instagram");
-    showTab(location.hash === "#instagram" ? "instagram" : "write");
+    showTab("write");
 
     // 2. Co-Editors & Revision Notes
     const coSec = el("section", "studio-panel");

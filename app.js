@@ -1409,7 +1409,28 @@
     const mainCol = el("div", "studio-col");
     const sideCol = el("div", "studio-col");
     workspaceGrid.append(mainCol, sideCol);
-    mount.append(logSec, workspaceGrid);
+
+    // Studio tabs: Write desk | Instagram desk (remembered in the URL hash so links can open either one)
+    const tabBar = el("div", "studio-tabs");
+    tabBar.setAttribute("role", "tablist");
+    const writeTabBtn = el("button", "studio-tab", "✍️ Write");
+    const igTabBtn = el("button", "studio-tab", "📸 Instagram");
+    const writePane = el("div", "studio-pane");
+    const igPane = el("div", "studio-pane");
+    [writeTabBtn, igTabBtn].forEach(b => { b.type = "button"; b.setAttribute("role", "tab"); });
+    tabBar.append(writeTabBtn, igTabBtn);
+    writePane.append(logSec, workspaceGrid);
+    mount.append(tabBar, writePane, igPane);
+    const showTab = name => {
+      const ig = name === "instagram";
+      writePane.hidden = ig; igPane.hidden = !ig;
+      writeTabBtn.setAttribute("aria-selected", String(!ig));
+      igTabBtn.setAttribute("aria-selected", String(ig));
+      history.replaceState(null, "", ig ? "#instagram" : location.pathname + location.search);
+    };
+    writeTabBtn.onclick = () => showTab("write");
+    igTabBtn.onclick = () => showTab("instagram");
+    showTab(location.hash === "#instagram" ? "instagram" : "write");
 
     // 2. Co-Editors & Revision Notes
     const coSec = el("section", "studio-panel");
@@ -1498,7 +1519,7 @@
     // 9. Instagram (@teenagerslens) 6-7 Slide Carousel Copy + Live 4:5 Post Demo Viewer + Upload to Instagram
     const igSec = el("section", "studio-panel");
     const igSecHead = el("div", "studio-panel-head");
-    igSecHead.append(el("h2", "section-label", "9. Instagram (@teenagerslens) 6–7 Slide Carousel"));
+    igSecHead.append(el("h2", "section-label", "Instagram Carousel · @teenagerslens (6–7 slides)"));
     const syncIgBtn = el("button", "btn-ghost", "Auto-Fill from Draft"); syncIgBtn.type = "button";
     igSecHead.append(syncIgBtn);
 
@@ -1520,8 +1541,21 @@
     const uploadIgBtn = el("button", "btn", "Upload to Instagram"); uploadIgBtn.type = "button";
     igCopyRow.append(copyIgAllBtn, uploadIgBtn);
     const igMsg = msgBox();
-    igEditorCol.append(slideTabs, slide7Toggle, field("Slide Kicker", slideKicker), field("Slide Headline", slideTitle),
-      field("Slide Body Copy", slideBody), field("Slide Background Photo (URL or Upload)", slideBgUrl), bgFileRow,
+    // Photo finder: searches openly licensed photos (Openverse) with keywords pulled from the slide text
+    const finderBox = el("div", "studio-photo-finder");
+    const finderRow = el("div", "studio-inline-add");
+    const finderQuery = input("text", "photoQuery", { placeholder: "Keywords, e.g. supreme court korea" });
+    const finderBtn = el("button", "btn", "🔎 Find Photos"); finderBtn.type = "button";
+    const finderSuggestBtn = el("button", "btn-ghost", "Suggest from slide"); finderSuggestBtn.type = "button";
+    finderRow.append(finderQuery, finderSuggestBtn, finderBtn);
+    const finderGrid = el("div", "studio-photo-grid");
+    const finderNote = el("p", "muted studio-help", "Openly licensed photos (Creative Commons, editing allowed). Picking one sets it as this slide's background and adds a photo credit to the caption.");
+    finderBox.append(el("p", "field-label", "AI Photo Finder"), finderRow, finderNote, finderGrid);
+
+    const textRow = el("div", "studio-row-2");
+    textRow.append(field("Slide Kicker", slideKicker), field("Slide Headline", slideTitle));
+    igEditorCol.append(slideTabs, slide7Toggle, textRow,
+      field("Slide Body Copy", slideBody), finderBox, field("Slide Background Photo (URL or Upload)", slideBgUrl), bgFileRow,
       field("Instagram Post Caption", igCaptionInput), igCopyRow, igMsg);
 
     // Live 4:5 Instagram Post Demo Viewer
@@ -1562,7 +1596,8 @@
     igLayout.append(igEditorCol, igPreviewCol);
     igSec.append(igSecHead, igLayout);
 
-    sideCol.append(phraseSec, aiSec, igSec);
+    sideCol.append(phraseSec, aiSec);
+    igPane.append(igSec); // own tab, full width: slide editor beside the 4:5 preview
 
     // Helpers
     function composeBodyForSubmit(slot) {
@@ -1890,6 +1925,61 @@
       renderIgPreview();
       persist(false);
     };
+    // ---- Photo finder ----
+    // ponytail: keyword extraction is a stopword filter, not an LLM; swap in a real model call if a server/API key is added later.
+    const STOP = new Set("the a an and or of to in on for at by with from is are was were be as it its this that these those what how why who when where will would can could should about into over after before than then their there our your his her they them we you i not no yes new swipe read more full story here goes".split(" "));
+    const suggestKeywords = () => {
+      const s = getSlot();
+      const cur = activeSlideList(s)[activeSlideIdx] || {};
+      const text = [cur.title, cur.body, s.headline].filter(Boolean).join(" ");
+      const words = (text.toLowerCase().match(/[a-z][a-z'-]{2,}/g) || []).filter(w => !STOP.has(w));
+      return [...new Set(words)].slice(0, 4).join(" ");
+    };
+    async function findPhotos() {
+      const q = (finderQuery.value || "").trim() || suggestKeywords();
+      if (!q) { igMsg.textContent = "Type a few keywords or write the slide headline first."; return; }
+      finderQuery.value = q;
+      finderBtn.disabled = true;
+      finderGrid.replaceChildren(el("p", "muted", "Searching openly licensed photos…"));
+      try {
+        const url = "https://api.openverse.org/v1/images/?page_size=12&license_type=modification&mature=false&q=" + encodeURIComponent(q);
+        const res = await fetch(url);
+        if (!res.ok) throw new Error("Photo search is busy (HTTP " + res.status + "). Try again in a minute.");
+        const data = await res.json();
+        const items = (data.results || []).filter(r => S.safeUrl(r.url) && S.safeUrl(r.thumbnail || r.url));
+        finderGrid.replaceChildren();
+        if (!items.length) { finderGrid.append(el("p", "muted", "No photos found — try broader keywords.")); return; }
+        items.forEach(r => {
+          const b = el("button", "studio-photo-pick"); b.type = "button";
+          b.title = (r.title || "Photo") + " — " + (r.creator || "unknown") + " · CC " + String(r.license || "").toUpperCase();
+          const img = document.createElement("img");
+          img.src = S.safeUrl(r.thumbnail || r.url); img.alt = r.title || "Photo option"; img.loading = "lazy";
+          b.append(img);
+          b.onclick = () => pickPhoto(r);
+          finderGrid.append(b);
+        });
+      } catch (err) {
+        finderGrid.replaceChildren(el("p", "muted", err.message || "Photo search failed."));
+      } finally { finderBtn.disabled = false; }
+    }
+    function pickPhoto(r) {
+      const s = getSlot();
+      const cur = s.igSlides[activeSlideIdx];
+      if (!cur) return;
+      cur.bgImage = S.safeUrl(r.url);
+      const lic = "CC " + String(r.license || "").toUpperCase() + (r.license_version ? " " + r.license_version : "");
+      const credit = "📷 " + (r.creator || "Unknown") + " / " + lic + " via Openverse";
+      if (!(s.igCaption || "").includes(credit)) s.igCaption = ((s.igCaption || "").trim() + "\n" + credit).trim();
+      igCaptionInput.value = s.igCaption;
+      slideBgUrl.value = cur.bgImage;
+      renderIgPreview();
+      persist(false);
+      igMsg.textContent = "Photo set for slide " + (activeSlideIdx + 1) + ". Credit added to caption: " + credit;
+    }
+    finderSuggestBtn.onclick = () => { finderQuery.value = suggestKeywords(); findPhotos(); };
+    finderBtn.onclick = findPhotos;
+    finderQuery.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); findPhotos(); } });
+
     igCaptionInput.oninput = () => {
       const s = getSlot();
       s.igCaption = igCaptionInput.value;

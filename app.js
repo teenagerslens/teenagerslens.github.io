@@ -1545,11 +1545,12 @@
     const finderBox = el("div", "studio-photo-finder");
     const finderRow = el("div", "studio-inline-add");
     const finderQuery = input("text", "photoQuery", { placeholder: "Keywords, e.g. supreme court korea" });
-    const finderBtn = el("button", "btn", "🔎 Find Photos"); finderBtn.type = "button";
-    const finderSuggestBtn = el("button", "btn-ghost", "Suggest from slide"); finderSuggestBtn.type = "button";
-    finderRow.append(finderQuery, finderSuggestBtn, finderBtn);
+    const finderBtn = el("button", "btn-ghost", "🔎 Search"); finderBtn.type = "button";
+    const finderSuggestBtn = el("button", "btn-ghost", "Keywords from slide"); finderSuggestBtn.type = "button";
+    const aiPickBtn = el("button", "btn", "✨ AI Pick for this slide"); aiPickBtn.type = "button";
+    finderRow.append(finderQuery, finderSuggestBtn, finderBtn, aiPickBtn);
     const finderGrid = el("div", "studio-photo-grid");
-    const finderNote = el("p", "muted studio-help", "Openly licensed photos (Creative Commons, editing allowed). Picking one sets it as this slide's background and adds a photo credit to the caption.");
+    const finderNote = el("p", "muted studio-help", "✨ AI Pick reads the slide and article, searches openly licensed photos and looks at them to choose the best fits (with reasons). 🔎 Search is a plain keyword search. Picking a photo sets this slide's background and adds a photo credit to the caption.");
     finderBox.append(el("p", "field-label", "AI Photo Finder"), finderRow, finderNote, finderGrid);
 
     const textRow = el("div", "studio-row-2");
@@ -1976,6 +1977,36 @@
       persist(false);
       igMsg.textContent = "Photo set for slide " + (activeSlideIdx + 1) + ". Credit added to caption: " + credit;
     }
+    async function aiPick() {
+      const s = getSlot();
+      const cur = activeSlideList(s)[activeSlideIdx] || {};
+      aiPickBtn.disabled = true;
+      finderGrid.replaceChildren(el("p", "muted", "AI is reading the slide and looking at photos… (about 10–20 seconds)"));
+      try {
+        const data = await S.aiPhotoPick({
+          headline: s.headline || "", kicker: cur.kicker || "", slideTitle: cur.title || "",
+          slideBody: cur.body || "", article: [s.hook, s.body].filter(Boolean).join("\n\n").slice(0, 3000)
+        });
+        finderGrid.replaceChildren();
+        if (data && data.queries) finderQuery.value = data.queries[0] || finderQuery.value;
+        const picks = (data && data.picks) || [];
+        if (!picks.length) { finderGrid.append(el("p", "muted", "AI found no good fit — try 🔎 Search with your own keywords.")); return; }
+        picks.forEach(r => {
+          const card = el("div", "studio-ai-pick");
+          const b = el("button", "studio-photo-pick"); b.type = "button";
+          b.title = (r.title || "Photo") + " — " + (r.creator || "unknown");
+          const img = document.createElement("img");
+          img.src = S.safeUrl(r.thumbnail || r.url); img.alt = r.title || "AI photo pick"; img.loading = "lazy";
+          b.append(img);
+          b.onclick = () => pickPhoto(r);
+          card.append(b, el("p", "studio-ai-reason", r.reason || ""));
+          finderGrid.append(card);
+        });
+      } catch (err) {
+        finderGrid.replaceChildren(el("p", "muted", err.message || "AI Photo Pick failed."));
+      } finally { aiPickBtn.disabled = false; }
+    }
+    aiPickBtn.onclick = aiPick;
     finderSuggestBtn.onclick = () => { finderQuery.value = suggestKeywords(); findPhotos(); };
     finderBtn.onclick = findPhotos;
     finderQuery.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); findPhotos(); } });

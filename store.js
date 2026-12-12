@@ -229,7 +229,8 @@
         else if (action === "restore") Object.assign(a, { status: "published", review_note: null, reviewed_by: m.id, reviewed_at: now() });
         else if (action === "delete") list = list.filter(x => x.id !== id);
         save(K.arts, list);
-      }
+      },
+      async aiPhotoPick() { throw new Error("AI Photo Pick works on the live site only (demo mode has no AI server)."); }
     };
   }
 
@@ -363,7 +364,18 @@
       async members() { await ready; return ok(await sb.rpc("admin_members")); },
       async member(id, action) { await ready; ok(await sb.rpc("admin_member", { p_id: id, p_action: action })); },
       async managed() { await ready; return ok(await sb.from("articles").select(JOIN).in("status", ["published", "removed"]).order("published_at", { ascending: false })).map(flat); },
-      async manage(id, action, note) { await ready; ok(await sb.rpc("admin_article", { p_id: id, p_action: action, p_note: note || null })); }
+      async manage(id, action, note) { await ready; ok(await sb.rpc("admin_article", { p_id: id, p_action: action, p_note: note || null })); },
+      // AI Photo Pick runs in the ai-photo-pick Edge Function (the Anthropic key stays server-side).
+      async aiPhotoPick(payload) {
+        await ready;
+        const { data, error } = await sb.functions.invoke("ai-photo-pick", { body: payload });
+        if (error) {
+          let msg = error.message || "AI Photo Pick failed.";
+          try { const j = await error.context.json(); if (j && j.error) msg = j.error; } catch {}
+          throw new Error(msg);
+        }
+        return data;
+      }
     };
   }
 

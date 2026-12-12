@@ -1526,10 +1526,10 @@
           section: s.section, headline: s.headline || "", hook: s.hook || "", body: s.body || "",
           sources: s.sources || []
         });
-        s.aiFeedback = data.feedback + (s.aiFeedback ? "\n\n— earlier notes —\n" + s.aiFeedback : "");
+        s.aiFeedback = data.feedback; // each run replaces the old notes
         aiFeedbackInput.value = s.aiFeedback;
         persist(true);
-        aiFeedbackMsg.textContent = "Done. New notes are at the top.";
+        aiFeedbackMsg.textContent = "Done. Previous notes were replaced.";
       } catch (err) {
         aiFeedbackMsg.textContent = err.message || "AI Feedback failed.";
       } finally { aiFeedbackBtn.disabled = false; }

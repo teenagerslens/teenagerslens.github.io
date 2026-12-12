@@ -1539,7 +1539,7 @@
     const igSec = el("section", "studio-panel");
     const igSecHead = el("div", "studio-panel-head");
     igSecHead.append(el("h2", "section-label", "Instagram Carousel · @teenagerslens (6–7 slides)"));
-    const syncIgBtn = el("button", "btn-ghost", "Auto-Fill from Draft"); syncIgBtn.type = "button";
+    const syncIgBtn = el("button", "btn", "✨ Build post from Write draft"); syncIgBtn.type = "button";
     igSecHead.append(syncIgBtn);
 
     const igLayout = el("div", "studio-ig-layout");
@@ -2042,22 +2042,45 @@
       if (activeSlideIdx < max) { activeSlideIdx++; renderIgEditorFields(); renderIgPreview(); }
     };
 
-    syncIgBtn.onclick = () => {
+    // AI turns the Write-tab draft into slides 1-6 + caption. Photos and slide 7 stay as they are.
+    const draftKey = s => [s.section, s.headline, s.hook, s.body].map(v => v || "").join("\u0000");
+    async function buildIgFromDraft() {
       const s = getSlot();
-      const paras = (s.body || "").split(/\n\s*\n/).map(p => p.trim()).filter(Boolean);
-      s.igSlides[0].title = s.headline || s.igSlides[0].title;
-      s.igSlides[0].body = s.hook || paras[0] || "";
-      s.igSlides[0].bgImage = s.igSlides[0].bgImage || safeImgSrc(s.imageUrl) || "";
-      for (let idx = 1; idx < 6; idx++) {
-        if (paras[idx - 1]) {
-          s.igSlides[idx].body = paras[idx - 1].slice(0, 220);
-        }
+      if (!(s.headline || s.hook || s.body || "").trim()) { igMsg.textContent = "Write a headline, hook or body in the Write tab first."; return; }
+      syncIgBtn.disabled = true;
+      igMsg.textContent = "AI is turning your Write draft into a carousel… (about 20–40 seconds)";
+      try {
+        const data = await S.aiIgDraft({
+          section: s.section, headline: s.headline || "", hook: s.hook || "", body: s.body || "", sources: s.sources || []
+        });
+        (data.slides || []).forEach((sl, i) => {
+          if (!s.igSlides[i]) return;
+          Object.assign(s.igSlides[i], { kicker: sl.kicker, title: sl.title, body: sl.body });
+        });
+        if (!s.igSlides[0].bgImage) s.igSlides[0].bgImage = safeImgSrc(s.imageUrl) || "";
+        // keep photo credits that were added by the photo finder
+        const credits = (s.igCaption || "").split("\n").filter(l => l.startsWith("📷")).join("\n");
+        s.igCaption = [data.caption || "", credits].filter(Boolean).join("\n\n");
+        s.igDraftKey = draftKey(s);
+        renderIgEditorFields();
+        renderIgPreview();
+        persist(true);
+        igMsg.textContent = "Built slides 1–6 and the caption from your Write draft. Edit anything you like.";
+      } catch (err) {
+        igMsg.textContent = err.message || "AI post drafting failed.";
+      } finally { syncIgBtn.disabled = false; }
+    }
+    syncIgBtn.onclick = buildIgFromDraft;
+    // Opening the Instagram tab rebuilds the post when the Write draft changed since the last build.
+    igTabBtn.addEventListener("click", () => {
+      const s = getSlot();
+      if (syncIgBtn.disabled || !(s.headline || s.hook || s.body || "").trim() || s.igDraftKey === draftKey(s)) return;
+      const hasText = activeSlideList(s).slice(1, 6).some(sl => (sl.body || "").trim());
+      if (hasText && !confirm("Your Write draft changed. Rebuild the Instagram slides and caption from it? (Photos stay.)")) {
+        s.igDraftKey = draftKey(s); persist(false); return;
       }
-      renderIgEditorFields();
-      renderIgPreview();
-      persist(true);
-      igMsg.textContent = "Populated carousel slides from your active draft.";
-    };
+      buildIgFromDraft();
+    });
 
     copyIgAllBtn.onclick = async () => {
       const s = getSlot();

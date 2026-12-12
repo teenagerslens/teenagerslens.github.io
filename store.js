@@ -231,7 +231,8 @@
         save(K.arts, list);
       },
       async aiPhotoPick() { throw new Error("AI Photo Pick works on the live site only (demo mode has no AI server)."); },
-      async aiFeedback() { throw new Error("AI Feedback works on the live site only (demo mode has no AI server)."); }
+      async aiFeedback() { throw new Error("AI Feedback works on the live site only (demo mode has no AI server)."); },
+      async aiIgDraft() { throw new Error("AI post drafting works on the live site only (demo mode has no AI server)."); }
     };
   }
 
@@ -379,7 +380,8 @@
       async manage(id, action, note) { await ready; ok(await sb.rpc("admin_article", { p_id: id, p_action: action, p_note: note || null })); },
       // AI Photo Pick runs in the ai-photo-pick Edge Function (the Anthropic key stays server-side).
       aiPhotoPick(payload) { return invokeFn("ai-photo-pick", payload); },
-      aiFeedback(payload) { return invokeFn("ai-feedback", payload); }
+      aiFeedback(payload) { return invokeFn("ai-feedback", payload); },
+      aiIgDraft(payload) { return invokeFn("ai-ig-draft", payload); }
     };
   }
 

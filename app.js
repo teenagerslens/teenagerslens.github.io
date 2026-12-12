@@ -1328,6 +1328,7 @@
     let activeSlideIdx = 0;
     let saveTimer = null;
     let remoteChannel = null;
+    const TAB_ID = Math.random().toString(36).slice(2, 10);
 
     const getSlot = () => state.slots.find(s => s.id === state.activeSlotId) || state.slots[0];
     const normalizeSlot = s => {
@@ -1371,6 +1372,8 @@
 
     async function persist(immediate) {
       syncBadge.textContent = "Saving…";
+      // Tag every local change so this tab can ignore its own save echoing back from the database.
+      state._tab = TAB_ID; state._rev = Date.now();
       if (remoteChannel) remoteChannel.sendPatch({ fullData: state, by: me.display_name });
       const run = async () => {
         try {
@@ -2163,9 +2166,23 @@
     try {
       remoteChannel = await S.studioConnect(me, patch => {
         if (patch && patch.fullData && Array.isArray(patch.fullData.slots)) {
-          state = patch.fullData;
+          const incoming = patch.fullData;
+          if (incoming._tab === TAB_ID) return;                          // our own save echoing back
+          if ((incoming._rev || 0) < (state._rev || 0)) return;          // older than what we already have
+          // Keep whatever is in the box being typed in right now (value + cursor).
+          const ae = document.activeElement;
+          const keep = ae && mount.contains(ae) && (ae.tagName === "TEXTAREA" || (ae.tagName === "INPUT" && /^(text|url|search)$/.test(ae.type)))
+            ? { node: ae, v: ae.value, s: ae.selectionStart, e: ae.selectionEnd } : null;
+          state = incoming;
           state.slots.forEach(normalizeSlot);
           renderAll();
+          if (keep && document.contains(keep.node)) {
+            if (keep.node.value !== keep.v) {
+              keep.node.value = keep.v;
+              keep.node.dispatchEvent(new Event("input", { bubbles: true }));
+            }
+            try { keep.node.setSelectionRange(keep.s, keep.e); } catch {}
+          }
           syncBadge.textContent = "Updated by " + (patch.by || "Co-Editor");
         }
       }, list => renderPresence(list));

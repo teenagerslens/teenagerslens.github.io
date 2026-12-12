@@ -9,7 +9,7 @@ window.BRIEFINGS = [
       {
         topic: "Economy",
         image: "briefing-1.jpg",
-        imageCaption: "Federal Reserve Eccles Building, Washington",
+        imageCaption: "Federal Reserve Eccles Building, Washington · Public domain",
         headline: "Fed Hikes Rates to 4–4.25% and Signals It Isn't Done",
         bullets: [
           "US Federal Reserve raised its benchmark rate by 0.25 percentage points to 4.00–4.25% on Dec 9.",
@@ -32,7 +32,7 @@ window.BRIEFINGS = [
       {
         topic: "World",
         image: "briefing-2.jpg",
-        imageCaption: "Winter dusk across residential neighborhoods and closed schoolyards",
+        imageCaption: "Tehran in winter (file photo) · Asadi s / CC BY-SA 4.0",
         headline: "Iran Shuts Offices, Sends Schools Online as Fuel Runs Short",
         bullets: [
           "Iran closed government offices on Dec 9 and moved schools and universities online.",
@@ -55,7 +55,7 @@ window.BRIEFINGS = [
       {
         topic: "Education",
         image: "briefing-3.jpg",
-        imageCaption: "Classroom in West Africa",
+        imageCaption: "Secondary school in Nigeria (file photo) · Musaddam Idriss / CC BY-SA 4.0",
         headline: "Gunmen Kill Teacher, Abduct 25 Students in Central Nigeria",
         bullets: [
           "Gunmen raided a secondary school in Nigeria's north-central Kogi State on Dec 8.",
@@ -78,7 +78,7 @@ window.BRIEFINGS = [
       {
         topic: "Health",
         image: "briefing-4.jpg",
-        imageCaption: "Medical field tents in eastern DR Congo",
+        imageCaption: "Ebola treatment unit responder (file photo) · CDC Global / CC BY 2.0",
         headline: "WHO Urges Six-Month Truce in Congo to Stop Ebola",
         bullets: [
           "WHO chief Tedros urged the UN Security Council on Dec 9 to back a six-month truce.",
@@ -101,7 +101,7 @@ window.BRIEFINGS = [
       {
         topic: "Global Affairs",
         image: "briefing-5.jpg",
-        imageCaption: "Oslo City Hall ceremony hall",
+        imageCaption: "Navi Pillay at 2026 Nobel Peace Prize · Jonathan Mazin / CC BY-SA 4.0",
         headline: "Navi Pillay Accepts Nobel Peace Prize in Oslo",
         bullets: [
           "South African jurist Navi Pillay received the 2026 Nobel Peace Prize in Oslo on Dec 10.",

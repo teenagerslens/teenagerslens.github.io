@@ -1514,7 +1514,26 @@
     const aiSec = el("section", "studio-panel");
     aiSec.append(el("h2", "section-label", "8. AI Editorial Feedback"));
     const aiFeedbackInput = input("textarea", "aiFeedback", { rows: "5", placeholder: "Paste neutral-tone checks, grammar fixes, or AI-cliche review notes here (internal only)…" });
-    aiSec.append(field("Editorial Feedback Notes", aiFeedbackInput));
+    const aiFeedbackBtn = el("button", "btn", "✨ Get AI Feedback"); aiFeedbackBtn.type = "button";
+    const aiFeedbackMsg = el("p", "muted studio-help", "Reads your draft and adds notes on balance, English, AI-sounding phrases and facts to verify. It never rewrites your body.");
+    aiSec.append(aiFeedbackBtn, aiFeedbackMsg, field("Editorial Feedback Notes", aiFeedbackInput));
+    aiFeedbackBtn.onclick = async () => {
+      const s = getSlot();
+      aiFeedbackBtn.disabled = true;
+      aiFeedbackMsg.textContent = "AI is reading your draft… (about 20–40 seconds)";
+      try {
+        const data = await S.aiFeedback({
+          section: s.section, headline: s.headline || "", hook: s.hook || "", body: s.body || "",
+          sources: s.sources || []
+        });
+        s.aiFeedback = data.feedback + (s.aiFeedback ? "\n\n— earlier notes —\n" + s.aiFeedback : "");
+        aiFeedbackInput.value = s.aiFeedback;
+        persist(true);
+        aiFeedbackMsg.textContent = "Done. New notes are at the top.";
+      } catch (err) {
+        aiFeedbackMsg.textContent = err.message || "AI Feedback failed.";
+      } finally { aiFeedbackBtn.disabled = false; }
+    };
 
     // 9. Instagram (@teenagerslens) 6-7 Slide Carousel Copy + Live 4:5 Post Demo Viewer + Upload to Instagram
     const igSec = el("section", "studio-panel");

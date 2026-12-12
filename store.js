@@ -230,7 +230,8 @@
         else if (action === "delete") list = list.filter(x => x.id !== id);
         save(K.arts, list);
       },
-      async aiPhotoPick() { throw new Error("AI Photo Pick works on the live site only (demo mode has no AI server)."); }
+      async aiPhotoPick() { throw new Error("AI Photo Pick works on the live site only (demo mode has no AI server)."); },
+      async aiFeedback() { throw new Error("AI Feedback works on the live site only (demo mode has no AI server)."); }
     };
   }
 
@@ -248,6 +249,17 @@
     const flat = r => r && ({ ...r, author_name: r.profiles?.display_name, author_grade: r.profiles?.grade, by_editor: r.profiles?.role === "editor" });
     const JOIN = "*, profiles!author_id(display_name, grade, role)";
     async function user() { await ready; return (await sb.auth.getSession()).data.session?.user || null; }
+    // AI features run in Edge Functions (the Anthropic key stays server-side); surface the server's error text.
+    async function invokeFn(name, body) {
+      await ready;
+      const { data, error } = await sb.functions.invoke(name, { body });
+      if (error) {
+        let msg = error.message || "AI request failed.";
+        try { const j = await error.context.json(); if (j && j.error) msg = j.error; } catch {}
+        throw new Error(msg);
+      }
+      return data;
+    }
 
     return {
       async session() {
@@ -366,16 +378,8 @@
       async managed() { await ready; return ok(await sb.from("articles").select(JOIN).in("status", ["published", "removed"]).order("published_at", { ascending: false })).map(flat); },
       async manage(id, action, note) { await ready; ok(await sb.rpc("admin_article", { p_id: id, p_action: action, p_note: note || null })); },
       // AI Photo Pick runs in the ai-photo-pick Edge Function (the Anthropic key stays server-side).
-      async aiPhotoPick(payload) {
-        await ready;
-        const { data, error } = await sb.functions.invoke("ai-photo-pick", { body: payload });
-        if (error) {
-          let msg = error.message || "AI Photo Pick failed.";
-          try { const j = await error.context.json(); if (j && j.error) msg = j.error; } catch {}
-          throw new Error(msg);
-        }
-        return data;
-      }
+      aiPhotoPick(payload) { return invokeFn("ai-photo-pick", payload); },
+      aiFeedback(payload) { return invokeFn("ai-feedback", payload); }
     };
   }
 

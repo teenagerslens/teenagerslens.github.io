@@ -45,7 +45,10 @@
   sessionP.then(me => {
     if (!who) return;
     if (!me) { const a = el("a", "nav-cta", "Log in"); a.href = "write.html"; who.append(a); return; }
-    if (!me.needsProfile && me.role === "editor") { const r = el("a", "nav-review", "Admin"); r.href = "review.html"; if (page === "review") r.setAttribute("aria-current", "page"); who.append(r); }
+    if (!me.needsProfile && me.role === "editor") {
+      const st = el("a", "nav-review", "Studio"); st.href = "studio.html"; if (page === "studio") st.setAttribute("aria-current", "page"); who.append(st);
+      const r = el("a", "nav-review", "Admin"); r.href = "review.html"; if (page === "review") r.setAttribute("aria-current", "page"); who.append(r);
+    }
     const out = el("button", "linklike", "Log out");
     out.onclick = async () => { await S.signOut(); location.href = "index.html"; };
     who.append(out);
@@ -1211,6 +1214,801 @@
     draw();
   }
 
+  // ---------- Co-Editors' Real-Time Studio ----------
+  const PHRASE_BANK = [
+    { group: "Attribution & Evidence", items: [
+      "According to official records reviewed by…",
+      "Data published by… indicates that…",
+      "Officials confirmed in a statement that…",
+      "Two independent reports verified that…"
+    ]},
+    { group: "Balanced Contrast", items: [
+      "Supporters argue…, while critics warn…",
+      "Proponents point to…, yet opponents counter that…",
+      "Analysts remain divided over whether…",
+      "The policy highlights a central trade-off between…"
+    ]},
+    { group: "Analysis & Transitions", items: [
+      "The shift comes amid broader debate over…",
+      "For students and families, the immediate impact is…",
+      "Crucially, the figures do not yet reflect…",
+      "Looking ahead, attention turns to…"
+    ]},
+    { group: "Opinion Framing", items: [
+      "The stronger case rests on…",
+      "Even accounting for…, the evidence suggests…",
+      "Rather than treating this as isolated, we should ask…",
+      "A fairer standard would balance…"
+    ]}
+  ];
+
+  function defaultIgSlides(headline) {
+    return [
+      { kicker: "THE TEENAGERS' LENS", title: headline || "Headline goes here", body: "Fact-checked global reporting · No side taken", bgImage: "" },
+      { kicker: "01 · WHAT HAPPENED", title: "Core verified facts", body: "", bgImage: "" },
+      { kicker: "02 · BACKGROUND", title: "How we got here", body: "", bgImage: "" },
+      { kicker: "03 · KEY DATA", title: "Verified numbers & context", body: "", bgImage: "" },
+      { kicker: "04 · PERSPECTIVES", title: "Two sides of the debate", body: "", bgImage: "" },
+      { kicker: "05 · WHY IT MATTERS", title: "What this means for teens", body: "", bgImage: "" },
+      { kicker: "READ FULL STORY", title: "Full report & 2+ sources at teenagerslens.github.io", body: "Written by Co-Editors · Follow @teenagerslens", bgImage: "" }
+    ];
+  }
+
+  function defaultStudioState() {
+    const today = new Date().toISOString().slice(0, 10);
+    const tomorrow = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
+    return {
+      activeSlotId: "slot-1",
+      slots: [
+        {
+          id: "slot-1", date: today, section: "Article", topic: "Politics",
+          leadEditor: "Dohyun Lee", reviewer: "Olivia Han", status: "Drafting",
+          headline: "", imageUrl: "", hook: "", prependHook: true, body: "",
+          sources: ["", ""], revisionNotes: "", aiFeedback: "",
+          useSlide7: true,
+          igSlides: defaultIgSlides(""),
+          igCaption: "New story on The Teenagers' Lens — read the full verified piece via the link in bio.\n\n#TheTeenagersLens #YouthJournalism #GlobalNews #FactChecked",
+          articleId: ""
+        },
+        {
+          id: "slot-2", date: tomorrow, section: "Opinion", topic: "Politics",
+          leadEditor: "Olivia Han", reviewer: "Dohyun Lee", status: "Planned",
+          headline: "", imageUrl: "", hook: "", prependHook: true, body: "",
+          sources: ["", ""], revisionNotes: "", aiFeedback: "",
+          useSlide7: true,
+          igSlides: defaultIgSlides(""),
+          igCaption: "New opinion piece on The Teenagers' Lens — join the conversation at teenagerslens.github.io.\n\n#TheTeenagersLens #TeenOpinion #GlobalAffairs",
+          articleId: ""
+        }
+      ],
+      customPhrases: [],
+      igQueue: []
+    };
+  }
+
+  function compressImageFile(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error("Could not read image file."));
+      reader.onload = () => {
+        const img = new Image();
+        img.onerror = () => reject(new Error("Invalid image file."));
+        img.onload = () => {
+          const max = 960;
+          const scale = Math.min(1, max / Math.max(img.width, img.height));
+          const c = document.createElement("canvas");
+          c.width = Math.round(img.width * scale);
+          c.height = Math.round(img.height * scale);
+          c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+          resolve(c.toDataURL("image/jpeg", 0.78));
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  async function studioPage(mount) {
+    const me = await sessionP;
+    if (!me) {
+      mount.append(el("p", "notice", "Sign in with a Co-Editor account (role=editor) to open the shared Studio."));
+      authForms(mount);
+      return;
+    }
+    if (me.needsProfile || me.role !== "editor") {
+      mount.append(el("p", "notice", "Access restricted: Co-Editors' Studio is reserved for editors (Dohyun Lee & Olivia Han)."));
+      return;
+    }
+
+    let loaded;
+    try { loaded = await S.studioLoad(); } catch (e) { return fail(mount, e); }
+    let state = (loaded && loaded.data && Array.isArray(loaded.data.slots) && loaded.data.slots.length)
+      ? loaded.data : defaultStudioState();
+    let cloudReady = !!(loaded && loaded.cloudReady);
+    let activeSlideIdx = 0;
+    let saveTimer = null;
+    let remoteChannel = null;
+
+    const getSlot = () => state.slots.find(s => s.id === state.activeSlotId) || state.slots[0];
+    const normalizeSlot = s => {
+      if (!Array.isArray(s.sources) || s.sources.length < 2) s.sources = (s.sources || []).concat(["", ""]).slice(0, Math.max(2, (s.sources || []).length));
+      if (!Array.isArray(s.igSlides) || s.igSlides.length < 7) s.igSlides = defaultIgSlides(s.headline);
+      if (typeof s.prependHook !== "boolean") s.prependHook = true;
+      if (typeof s.useSlide7 !== "boolean") s.useSlide7 = true;
+      return s;
+    };
+    state.slots.forEach(normalizeSlot);
+
+    // Top Collaboration Bar
+    const collabBar = el("div", "studio-collab-bar");
+    const presenceWrap = el("div", "studio-presence");
+    const syncBadge = el("span", "studio-sync-badge", cloudReady ? "Cloud Sync Ready" : "Live Broadcast + Local");
+    const setupNotice = el("p", "notice studio-setup-notice");
+    setupNotice.textContent = "Cloud draft table (studio_workspace) is not active yet — live Presence & Broadcast sync work across open browsers now. Run site/studio.sql once in Supabase SQL Editor for persistent cloud drafts.";
+    if (cloudReady) setupNotice.hidden = true;
+
+    const barActions = el("div", "studio-top-actions");
+    const copyLinkBtn = el("button", "btn-ghost", "Copy Studio Link"); copyLinkBtn.type = "button";
+    const saveNowBtn = el("button", "btn-ghost", "Save Sync"); saveNowBtn.type = "button";
+    barActions.append(copyLinkBtn, saveNowBtn);
+    collabBar.append(presenceWrap, syncBadge, barActions);
+
+    const statusMsg = msgBox();
+    mount.append(collabBar, setupNotice, statusMsg);
+
+    const renderPresence = list => {
+      presenceWrap.replaceChildren(el("span", "studio-meta-label", "Active now:"));
+      const seen = new Map();
+      (list || []).forEach(u => { if (u && u.name) seen.set(u.id || u.name, u); });
+      if (!seen.size) seen.set(me.id, { name: me.display_name });
+      seen.forEach(u => {
+        const pill = el("span", "presence-pill");
+        pill.append(el("span", "presence-dot"), el("span", null, u.name));
+        presenceWrap.append(pill);
+      });
+    };
+    renderPresence([{ id: me.id, name: me.display_name }]);
+
+    async function persist(immediate) {
+      syncBadge.textContent = "Saving…";
+      if (remoteChannel) remoteChannel.sendPatch({ fullData: state, by: me.display_name });
+      const run = async () => {
+        try {
+          const res = await S.studioSave(state, me.display_name);
+          cloudReady = !!res.cloudReady;
+          setupNotice.hidden = cloudReady;
+          const t = new Date(res.updated_at || Date.now()).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+          syncBadge.textContent = (cloudReady ? "Synced · " : "Broadcast · ") + t;
+        } catch (err) {
+          syncBadge.textContent = "Sync error";
+          statusMsg.textContent = err.message;
+        }
+      };
+      if (saveTimer) clearTimeout(saveTimer);
+      if (immediate) return run();
+      saveTimer = setTimeout(run, 750);
+    }
+
+    copyLinkBtn.onclick = async () => {
+      try { await navigator.clipboard.writeText(location.href); statusMsg.textContent = "Copied Studio URL for your co-editor."; }
+      catch { statusMsg.textContent = location.href; }
+    };
+    saveNowBtn.onclick = () => persist(true);
+
+    // 1. Bi-Daily Publishing Log
+    const logSec = el("section", "studio-panel");
+    const logHead = el("div", "studio-panel-head");
+    logHead.append(el("h2", "section-label", "1. Bi-Daily Publishing Log (Article ↔ Opinion)"));
+    const addSlotBtn = el("button", "btn-ghost", "+ Next Bi-Daily Slot"); addSlotBtn.type = "button";
+    logHead.append(addSlotBtn);
+    const logGrid = el("div", "studio-log-grid");
+    logSec.append(logHead, logGrid);
+
+    // Editor Two-Column Grid (Workspace Left / Tools & IG Right)
+    const workspaceGrid = el("div", "studio-grid");
+    const mainCol = el("div", "studio-col");
+    const sideCol = el("div", "studio-col");
+    workspaceGrid.append(mainCol, sideCol);
+    mount.append(logSec, workspaceGrid);
+
+    // 2. Co-Editors & Revision Notes
+    const coSec = el("section", "studio-panel");
+    coSec.append(el("h2", "section-label", "2. Co-Editors & Revision Notes"));
+    const metaRow = el("div", "studio-row-4");
+    const slotDate = input("date", "slotDate");
+    const slotSection = input("select", "slotSection");
+    slotSection.append(new Option("Article", "Article"), new Option("Opinion", "Opinion"));
+    const slotTopic = input("select", "slotTopic");
+    S.SUBCATEGORIES.forEach(t => slotTopic.append(new Option(t, t)));
+    const slotStatus = input("select", "slotStatus");
+    ["Planned", "Drafting", "Ready", "Submitted", "Published"].forEach(st => slotStatus.append(new Option(st, st)));
+    metaRow.append(field("Target Date", slotDate), field("Format", slotSection), field("Topic", slotTopic), field("Slot Status", slotStatus));
+
+    const editorRow = el("div", "studio-row-2");
+    const leadSel = input("select", "leadEditor");
+    ["Dohyun Lee", "Olivia Han"].forEach(n => leadSel.append(new Option(n, n)));
+    const revSel = input("select", "reviewer");
+    ["Olivia Han", "Dohyun Lee"].forEach(n => revSel.append(new Option(n, n)));
+    editorRow.append(field("Lead Writer", leadSel), field("Reviewing Co-Editor", revSel));
+
+    const revNotes = input("textarea", "revisionNotes", { rows: "3", placeholder: "Leave edit requests, angle checks, or handoff notes for your co-editor…" });
+    const stampBtn = el("button", "btn-ghost", "+ Stamp My Initials & Time"); stampBtn.type = "button";
+    coSec.append(metaRow, editorRow, field("Shared Revision Notes", revNotes), stampBtn);
+
+    // 3. Headline & Cover Media
+    const headSec = el("section", "studio-panel");
+    headSec.append(el("h2", "section-label", "3. Headline"));
+    const headlineInput = input("text", "headline", { maxlength: "150", placeholder: "Write a clear, neutral English headline (5–150 chars)…" });
+    const headlineCount = el("span", "studio-counter", "0 / 150 chars");
+    const coverInput = input("url", "imageUrl", { placeholder: "https://… (optional cover photo URL for article card)" });
+    headSec.append(field("Headline", headlineInput), headlineCount, field("Article Cover Image URL (optional)", coverInput));
+
+    // 4. Hook & Intro
+    const hookSec = el("section", "studio-panel");
+    hookSec.append(el("h2", "section-label", "4. Hook & Intro"));
+    const hookInput = input("textarea", "hook", { rows: "3", placeholder: "Opening 1–3 sentences that draw the reader in without spin…" });
+    const prependCheck = check("prependHook", "Prepend Hook & Intro above Body when submitting to Articles");
+    hookSec.append(field("Opening Hook & Lead Paragraph", hookInput), prependCheck);
+
+    // 5. Article / Opinion Body + Live Counters + Direct Articles Table Actions
+    const bodySec = el("section", "studio-panel");
+    bodySec.append(el("h2", "section-label", "5. Article / Opinion Body"));
+    const bodyInput = input("textarea", "body", { rows: "15", placeholder: "Draft your Article or Opinion here. Separate paragraphs with a blank line…" });
+    const badgeBar = el("div", "studio-live-badges");
+    const charBadge = el("span", "live-badge");
+    const wordBadge = el("span", "live-badge");
+    const srcBadge = el("span", "live-badge");
+    const catBadge = el("span", "live-badge");
+    badgeBar.append(charBadge, wordBadge, srcBadge, catBadge);
+
+    const submitRow = el("div", "studio-submit-row");
+    const submitQueueBtn = el("button", "btn-ghost", "Submit to Articles Queue"); submitQueueBtn.type = "button";
+    const publishLiveBtn = el("button", "btn", "Approve & Publish Live"); publishLiveBtn.type = "button";
+    const publishedLinkWrap = el("span", "studio-pub-link");
+    const articleMsg = msgBox();
+    submitRow.append(submitQueueBtn, publishLiveBtn, publishedLinkWrap);
+    bodySec.append(field("Full Draft (English)", bodyInput, "Must reach 300+ characters and include 2+ verified https:// sources before submitting to site."), badgeBar, submitRow, articleMsg);
+
+    // 7. Cross-Verified Sources (2+ URLs)
+    const srcSec = el("section", "studio-panel");
+    srcSec.append(el("h2", "section-label", "7. Cross-Verified Sources (2+ URLs)"));
+    const srcListWrap = el("div", "studio-src-list");
+    const addSrcBtn = el("button", "btn-ghost", "+ Add Source URL"); addSrcBtn.type = "button";
+    srcSec.append(srcListWrap, addSrcBtn);
+
+    mainCol.append(coSec, headSec, hookSec, bodySec, srcSec);
+
+    // 6. English Expression Phrase Bank
+    const phraseSec = el("section", "studio-panel");
+    phraseSec.append(el("h2", "section-label", "6. English Expression Phrase Bank"));
+    phraseSec.append(el("p", "muted studio-help", "Click any phrase to insert it at your cursor in the Article / Opinion Body."));
+    const phraseGroupsWrap = el("div", "phrase-groups");
+    const customPhraseRow = el("div", "studio-inline-add");
+    const customPhraseInput = input("text", "customPhrase", { placeholder: "Add custom editorial phrase…" });
+    const customPhraseBtn = el("button", "btn-ghost", "+ Save"); customPhraseBtn.type = "button";
+    customPhraseRow.append(customPhraseInput, customPhraseBtn);
+    phraseSec.append(phraseGroupsWrap, customPhraseRow);
+
+    // 8. AI Editorial Feedback Notes
+    const aiSec = el("section", "studio-panel");
+    aiSec.append(el("h2", "section-label", "8. AI Editorial Feedback"));
+    const aiFeedbackInput = input("textarea", "aiFeedback", { rows: "5", placeholder: "Paste neutral-tone checks, grammar fixes, or AI-cliche review notes here (internal only)…" });
+    aiSec.append(field("Editorial Feedback Notes", aiFeedbackInput));
+
+    // 9. Instagram (@teenagerslens) 6-7 Slide Carousel Copy + Live 4:5 Post Demo Viewer + Upload to Instagram
+    const igSec = el("section", "studio-panel");
+    const igSecHead = el("div", "studio-panel-head");
+    igSecHead.append(el("h2", "section-label", "9. Instagram (@teenagerslens) 6–7 Slide Carousel"));
+    const syncIgBtn = el("button", "btn-ghost", "Auto-Fill from Draft"); syncIgBtn.type = "button";
+    igSecHead.append(syncIgBtn);
+
+    const igLayout = el("div", "studio-ig-layout");
+    const igEditorCol = el("div", "studio-ig-editor");
+    const slideTabs = el("div", "studio-slide-tabs");
+    const slide7Toggle = check("useSlide7", "Include Slide 7 (CTA slide)");
+    const slideKicker = input("text", "slideKicker", { placeholder: "Slide top kicker (e.g. 01 · WHAT HAPPENED)" });
+    const slideTitle = input("text", "slideTitle", { placeholder: "Slide bold headline…" });
+    const slideBody = input("textarea", "slideBody", { rows: "3", placeholder: "Short, crisp card text (1–2 sentences)…" });
+    const slideBgUrl = input("url", "slideBgUrl", { placeholder: "https://… or attach photo below" });
+    const slideBgFile = input("file", "slideBgFile", { accept: "image/*" });
+    const clearBgBtn = el("button", "btn-ghost", "Clear Slide Photo"); clearBgBtn.type = "button";
+    const bgFileRow = el("div", "studio-bg-row");
+    bgFileRow.append(slideBgFile, clearBgBtn);
+    const igCaptionInput = input("textarea", "igCaption", { rows: "4", placeholder: "Instagram caption & hashtags…" });
+    const igCopyRow = el("div", "studio-submit-row");
+    const copyIgAllBtn = el("button", "btn-ghost", "Copy All Slides & Caption"); copyIgAllBtn.type = "button";
+    const uploadIgBtn = el("button", "btn", "Upload to Instagram"); uploadIgBtn.type = "button";
+    igCopyRow.append(copyIgAllBtn, uploadIgBtn);
+    const igMsg = msgBox();
+    igEditorCol.append(slideTabs, slide7Toggle, field("Slide Kicker", slideKicker), field("Slide Headline", slideTitle),
+      field("Slide Body Copy", slideBody), field("Slide Background Photo (URL or Upload)", slideBgUrl), bgFileRow,
+      field("Instagram Post Caption", igCaptionInput), igCopyRow, igMsg);
+
+    // Live 4:5 Instagram Post Demo Viewer
+    const igPreviewCol = el("div", "studio-ig-preview-wrap");
+    const igPhone = el("div", "ig-mock");
+    const igTopBar = el("div", "ig-mock-head");
+    const igAvatar = el("div", "ig-mock-avatar", "TL");
+    const igMeta = el("div", "ig-mock-user");
+    igMeta.append(el("strong", null, "teenagerslens"), el("span", null, "The Teenagers' Lens · Daily Edition"));
+    igTopBar.append(igAvatar, igMeta, el("span", "ig-mock-dots", "•••"));
+
+    const igStage = el("div", "ig-mock-stage");
+    const igBgImg = document.createElement("img"); igBgImg.className = "ig-mock-bg"; igBgImg.alt = "";
+    const igScrim = el("div", "ig-mock-scrim");
+    const igContent = el("div", "ig-mock-content");
+    const igPvKicker = el("span", "ig-mock-kicker");
+    const igPvTitle = el("h3", "ig-mock-title");
+    const igPvBody = el("p", "ig-mock-body");
+    const igPvFoot = el("div", "ig-mock-foot");
+    const igPvBrand = el("span", null, "@teenagerslens");
+    const igPvNum = el("span", null, "1 / 7");
+    igPvFoot.append(igPvBrand, igPvNum);
+    igContent.append(igPvKicker, igPvTitle, igPvBody, igPvFoot);
+
+    const igPrevBtn = el("button", "ig-nav ig-nav-prev", "‹"); igPrevBtn.type = "button"; igPrevBtn.setAttribute("aria-label", "Previous slide");
+    const igNextBtn = el("button", "ig-nav ig-nav-next", "›"); igNextBtn.type = "button"; igNextBtn.setAttribute("aria-label", "Next slide");
+    const igCountPill = el("span", "ig-count-pill", "1/7");
+    igStage.append(igBgImg, igScrim, igContent, igPrevBtn, igNextBtn, igCountPill);
+
+    const igActionBar = el("div", "ig-mock-actions", "♡   💬   ↗");
+    const igDotRow = el("div", "ig-mock-dots-row");
+    const igCapPreview = el("p", "ig-mock-caption");
+    igPhone.append(igTopBar, igStage, igActionBar, igDotRow, igCapPreview);
+
+    const igQueueBox = el("div", "ig-queue-box");
+    igPreviewCol.append(el("p", "field-label", "Live 4:5 Instagram Feed Preview"), igPhone, igQueueBox);
+
+    igLayout.append(igEditorCol, igPreviewCol);
+    igSec.append(igSecHead, igLayout);
+
+    sideCol.append(phraseSec, aiSec, igSec);
+
+    // Helpers
+    function composeBodyForSubmit(slot) {
+      const hook = (slot.hook || "").trim();
+      const body = (slot.body || "").trim();
+      if (slot.prependHook && hook) return body ? hook + "\n\n" + body : hook;
+      return body;
+    }
+
+    function insertAtCursor(txt) {
+      const s = getSlot();
+      const start = bodyInput.selectionStart ?? bodyInput.value.length;
+      const end = bodyInput.selectionEnd ?? bodyInput.value.length;
+      const before = bodyInput.value.slice(0, start);
+      const after = bodyInput.value.slice(end);
+      const spacer = before && !/\s$/.test(before) ? " " : "";
+      bodyInput.value = before + spacer + txt + after;
+      s.body = bodyInput.value;
+      const pos = start + spacer.length + txt.length;
+      bodyInput.focus();
+      bodyInput.setSelectionRange(pos, pos);
+      updateCounters();
+      persist(false);
+    }
+
+    function updateCounters() {
+      const s = getSlot();
+      const combined = composeBodyForSubmit(s);
+      const chars = combined.length;
+      const words = combined ? combined.trim().split(/\s+/).filter(Boolean).length : 0;
+      const mins = Math.max(1, Math.round(words / 180));
+      const validSrcs = new Set((s.sources || []).map(S.safeUrl).filter(Boolean)).size;
+      const hLen = (s.headline || "").trim().length;
+
+      headlineCount.textContent = `${hLen} / 150 chars` + (hLen > 0 && hLen < 5 ? " (min 5)" : "");
+      charBadge.textContent = chars >= 300 ? `✓ ${chars} chars (300+ met)` : `${chars} / 300 chars`;
+      charBadge.className = "live-badge " + (chars >= 300 ? "is-ok" : "is-warn");
+      wordBadge.textContent = `${words} words · ~${mins} min read`;
+      wordBadge.className = "live-badge";
+      srcBadge.textContent = validSrcs >= 2 ? `✓ ${validSrcs} sources (2+ met)` : `${validSrcs} / 2+ sources`;
+      srcBadge.className = "live-badge " + (validSrcs >= 2 ? "is-ok" : "is-warn");
+      catBadge.textContent = S.formatCategory(s.section, s.topic);
+      catBadge.className = "live-badge";
+    }
+
+    function renderLog() {
+      logGrid.replaceChildren();
+      state.slots.forEach(s => {
+        const card = el("button", "studio-slot-card" + (s.id === state.activeSlotId ? " is-active" : ""));
+        card.type = "button";
+        const top = el("div", "studio-slot-top");
+        top.append(el("span", "issue-topic", s.section + " · " + s.topic), el("span", "slot-status-pill", s.status || "Drafting"));
+        const title = el("strong", "slot-title", (s.headline || "").trim() || "(Untitled " + s.section + " draft)");
+        const meta = el("span", "slot-meta", `${s.date} · ${s.leadEditor}`);
+        card.append(top, title, meta);
+        card.onclick = () => { state.activeSlotId = s.id; activeSlideIdx = 0; renderAll(); persist(false); };
+        logGrid.append(card);
+      });
+    }
+
+    function renderSources() {
+      const s = getSlot();
+      srcListWrap.replaceChildren();
+      s.sources.forEach((val, idx) => {
+        const row = el("div", "studio-src-row");
+        const inp = input("url", "src_" + idx, { placeholder: "https://… (verified outlet #" + (idx + 1) + ")" });
+        inp.value = val || "";
+        const st = el("span", "src-valid-dot " + (S.safeUrl(val) ? "is-ok" : ""), S.safeUrl(val) ? "✓" : "·");
+        inp.oninput = () => {
+          s.sources[idx] = inp.value;
+          const okUrl = !!S.safeUrl(inp.value);
+          st.textContent = okUrl ? "✓" : "·";
+          st.className = "src-valid-dot " + (okUrl ? "is-ok" : "");
+          updateCounters();
+          persist(false);
+        };
+        row.append(inp, st);
+        if (s.sources.length > 2) {
+          const rm = el("button", "btn-ghost studio-mini-btn", "×"); rm.type = "button";
+          rm.onclick = () => { s.sources.splice(idx, 1); renderSources(); updateCounters(); persist(false); };
+          row.append(rm);
+        }
+        srcListWrap.append(row);
+      });
+    }
+
+    function renderPhraseBank() {
+      phraseGroupsWrap.replaceChildren();
+      const groups = state.customPhrases && state.customPhrases.length
+        ? [...PHRASE_BANK, { group: "Saved Team Phrases", items: state.customPhrases }]
+        : PHRASE_BANK;
+      groups.forEach(g => {
+        const box = el("div", "phrase-group");
+        box.append(el("span", "phrase-group-title", g.group));
+        const chips = el("div", "phrase-chips");
+        g.items.forEach(txt => {
+          const b = el("button", "chip phrase-chip", txt); b.type = "button";
+          b.onclick = () => insertAtCursor(txt);
+          chips.append(b);
+        });
+        box.append(chips);
+        phraseGroupsWrap.append(box);
+      });
+    }
+
+    function activeSlideList(s) {
+      return s.useSlide7 ? s.igSlides.slice(0, 7) : s.igSlides.slice(0, 6);
+    }
+
+    function renderIgPreview() {
+      const s = getSlot();
+      const slides = activeSlideList(s);
+      if (activeSlideIdx >= slides.length) activeSlideIdx = slides.length - 1;
+      if (activeSlideIdx < 0) activeSlideIdx = 0;
+      const cur = slides[activeSlideIdx] || { kicker: "", title: "", body: "", bgImage: "" };
+
+      slideTabs.replaceChildren();
+      slides.forEach((_, idx) => {
+        const b = el("button", "chip" + (idx === activeSlideIdx ? " is-selected" : ""), "S" + (idx + 1));
+        b.type = "button";
+        b.setAttribute("aria-pressed", String(idx === activeSlideIdx));
+        b.onclick = () => { activeSlideIdx = idx; renderIgEditorFields(); renderIgPreview(); };
+        slideTabs.append(b);
+      });
+
+      const bg = cur.bgImage || safeImgSrc(s.imageUrl) || "";
+      if (bg) {
+        igBgImg.src = bg;
+        igBgImg.hidden = false;
+        igStage.classList.add("has-photo");
+      } else {
+        igBgImg.removeAttribute("src");
+        igBgImg.hidden = true;
+        igStage.classList.remove("has-photo");
+      }
+
+      igPvKicker.textContent = cur.kicker || (activeSlideIdx === 0 ? "THE TEENAGERS' LENS" : `SLIDE ${activeSlideIdx + 1}`);
+      igPvTitle.textContent = cur.title || s.headline || "Slide headline";
+      igPvBody.textContent = cur.body || (activeSlideIdx === 0 ? (s.hook || "Draft preview copy appears live here.") : "");
+      igPvNum.textContent = `${activeSlideIdx + 1} / ${slides.length}`;
+      igCountPill.textContent = `${activeSlideIdx + 1}/${slides.length}`;
+      igPrevBtn.disabled = activeSlideIdx === 0;
+      igNextBtn.disabled = activeSlideIdx === slides.length - 1;
+
+      igDotRow.replaceChildren();
+      slides.forEach((_, idx) => {
+        const d = el("span", "ig-dot" + (idx === activeSlideIdx ? " is-active" : ""));
+        igDotRow.append(d);
+      });
+
+      igCapPreview.replaceChildren();
+      igCapPreview.append(el("strong", null, "teenagerslens "), document.createTextNode(s.igCaption || ""));
+    }
+
+    function renderIgEditorFields() {
+      const s = getSlot();
+      const slides = activeSlideList(s);
+      const cur = slides[activeSlideIdx] || s.igSlides[0];
+      slide7Toggle.querySelector("input").checked = !!s.useSlide7;
+      slideKicker.value = cur.kicker || "";
+      slideTitle.value = cur.title || "";
+      slideBody.value = cur.body || "";
+      slideBgUrl.value = (cur.bgImage && !cur.bgImage.startsWith("data:")) ? cur.bgImage : "";
+      igCaptionInput.value = s.igCaption || "";
+    }
+
+    function renderIgQueue() {
+      igQueueBox.replaceChildren();
+      const q = state.igQueue || [];
+      if (!q.length) return;
+      igQueueBox.append(el("p", "field-label", `Instagram Upload Queue (${q.length})`));
+      q.slice(0, 4).forEach(item => {
+        const row = el("div", "ig-queue-item");
+        const top = el("div", "studio-slot-top");
+        top.append(el("strong", null, item.headline || "Carousel Draft"), el("span", "slot-status-pill", item.status));
+        const meta = el("p", "byline", `${item.slideCount} slides · queued by ${item.queuedBy} · ${niceDate(item.queuedAt)}`);
+        const copyBtn = el("button", "btn-ghost studio-mini-btn", "Copy IG Bundle JSON"); copyBtn.type = "button";
+        copyBtn.onclick = async () => {
+          try { await navigator.clipboard.writeText(JSON.stringify(item, null, 2)); igMsg.textContent = "Copied queued Instagram JSON bundle."; }
+          catch { igMsg.textContent = "Clipboard unavailable."; }
+        };
+        row.append(top, meta, copyBtn);
+        igQueueBox.append(row);
+      });
+    }
+
+    function renderAll() {
+      const s = normalizeSlot(getSlot());
+      renderLog();
+      slotDate.value = s.date || "";
+      slotSection.value = s.section || "Article";
+      slotTopic.value = s.topic || "Politics";
+      slotStatus.value = s.status || "Drafting";
+      leadSel.value = s.leadEditor || "Dohyun Lee";
+      revSel.value = s.reviewer || "Olivia Han";
+      revNotes.value = s.revisionNotes || "";
+      headlineInput.value = s.headline || "";
+      coverInput.value = s.imageUrl || "";
+      hookInput.value = s.hook || "";
+      prependCheck.querySelector("input").checked = !!s.prependHook;
+      bodyInput.value = s.body || "";
+      aiFeedbackInput.value = s.aiFeedback || "";
+      publishedLinkWrap.replaceChildren();
+      if (s.articleId) {
+        const lnk = el("a", "permalink", "View Article →");
+        lnk.href = "article.html?id=" + encodeURIComponent(s.articleId);
+        publishedLinkWrap.append(lnk);
+      }
+      renderSources();
+      renderPhraseBank();
+      renderIgEditorFields();
+      renderIgPreview();
+      renderIgQueue();
+      updateCounters();
+    }
+
+    // Bindings
+    addSlotBtn.onclick = () => {
+      const last = state.slots[state.slots.length - 1];
+      const baseMs = last && last.date ? new Date(last.date + "T00:00:00Z").getTime() : Date.now();
+      const nextDate = new Date(baseMs + 86400000).toISOString().slice(0, 10);
+      const nextSec = last && last.section === "Article" ? "Opinion" : "Article";
+      const nextLead = last && last.leadEditor === "Dohyun Lee" ? "Olivia Han" : "Dohyun Lee";
+      const id = "slot-" + Date.now().toString(36);
+      state.slots.push(normalizeSlot({
+        id, date: nextDate, section: nextSec, topic: "Politics",
+        leadEditor: nextLead, reviewer: nextLead === "Dohyun Lee" ? "Olivia Han" : "Dohyun Lee",
+        status: "Planned", headline: "", imageUrl: "", hook: "", prependHook: true, body: "",
+        sources: ["", ""], revisionNotes: "", aiFeedback: "", useSlide7: true, igSlides: defaultIgSlides(""),
+        igCaption: defaultStudioState().slots[0].igCaption, articleId: ""
+      }));
+      state.activeSlotId = id;
+      activeSlideIdx = 0;
+      renderAll();
+      persist(true);
+    };
+
+    const bindSlotField = (node, key, opts = {}) => {
+      const ev = node.tagName === "SELECT" || node.type === "checkbox" || node.type === "date" ? "change" : "input";
+      node.addEventListener(ev, () => {
+        const s = getSlot();
+        s[key] = node.type === "checkbox" ? node.checked : node.value;
+        if (opts.refreshLog) renderLog();
+        if (opts.refreshCounters) updateCounters();
+        if (opts.refreshPreview) renderIgPreview();
+        persist(false);
+      });
+    };
+    bindSlotField(slotDate, "date", { refreshLog: true });
+    bindSlotField(slotSection, "section", { refreshLog: true, refreshCounters: true });
+    bindSlotField(slotTopic, "topic", { refreshLog: true, refreshCounters: true });
+    bindSlotField(slotStatus, "status", { refreshLog: true });
+    bindSlotField(leadSel, "leadEditor", { refreshLog: true });
+    bindSlotField(revSel, "reviewer");
+    bindSlotField(revNotes, "revisionNotes");
+    bindSlotField(headlineInput, "headline", { refreshLog: true, refreshCounters: true, refreshPreview: true });
+    bindSlotField(coverInput, "imageUrl", { refreshPreview: true });
+    bindSlotField(hookInput, "hook", { refreshCounters: true, refreshPreview: true });
+    bindSlotField(prependCheck.querySelector("input"), "prependHook", { refreshCounters: true });
+    bindSlotField(bodyInput, "body", { refreshCounters: true });
+    bindSlotField(aiFeedbackInput, "aiFeedback");
+
+    stampBtn.onclick = () => {
+      const s = getSlot();
+      const stamp = `[${me.display_name} · ${new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}] `;
+      revNotes.value = revNotes.value ? revNotes.value.trimEnd() + "\n" + stamp : stamp;
+      s.revisionNotes = revNotes.value;
+      revNotes.focus();
+      persist(false);
+    };
+
+    addSrcBtn.onclick = () => {
+      const s = getSlot();
+      if (s.sources.length < 6) { s.sources.push(""); renderSources(); persist(false); }
+    };
+
+    customPhraseBtn.onclick = () => {
+      const v = customPhraseInput.value.trim();
+      if (!v) return;
+      state.customPhrases = state.customPhrases || [];
+      if (!state.customPhrases.includes(v)) state.customPhrases.push(v);
+      customPhraseInput.value = "";
+      renderPhraseBank();
+      persist(true);
+    };
+
+    // IG Bindings
+    slide7Toggle.querySelector("input").onchange = e => {
+      const s = getSlot();
+      s.useSlide7 = e.target.checked;
+      renderIgPreview();
+      persist(false);
+    };
+    const bindSlideField = (node, key) => {
+      node.addEventListener("input", () => {
+        const s = getSlot();
+        const cur = s.igSlides[activeSlideIdx];
+        if (!cur) return;
+        cur[key] = node.value;
+        renderIgPreview();
+        persist(false);
+      });
+    };
+    bindSlideField(slideKicker, "kicker");
+    bindSlideField(slideTitle, "title");
+    bindSlideField(slideBody, "body");
+    bindSlideField(slideBgUrl, "bgImage");
+
+    slideBgFile.onchange = async () => {
+      const f = slideBgFile.files && slideBgFile.files[0];
+      if (!f) return;
+      try {
+        const dataUrl = await compressImageFile(f);
+        const s = getSlot();
+        s.igSlides[activeSlideIdx].bgImage = dataUrl;
+        renderIgPreview();
+        persist(false);
+      } catch (err) { igMsg.textContent = err.message; }
+      slideBgFile.value = "";
+    };
+    clearBgBtn.onclick = () => {
+      const s = getSlot();
+      s.igSlides[activeSlideIdx].bgImage = "";
+      slideBgUrl.value = "";
+      renderIgPreview();
+      persist(false);
+    };
+    igCaptionInput.oninput = () => {
+      const s = getSlot();
+      s.igCaption = igCaptionInput.value;
+      renderIgPreview();
+      persist(false);
+    };
+    igPrevBtn.onclick = () => { if (activeSlideIdx > 0) { activeSlideIdx--; renderIgEditorFields(); renderIgPreview(); } };
+    igNextBtn.onclick = () => {
+      const max = activeSlideList(getSlot()).length - 1;
+      if (activeSlideIdx < max) { activeSlideIdx++; renderIgEditorFields(); renderIgPreview(); }
+    };
+
+    syncIgBtn.onclick = () => {
+      const s = getSlot();
+      const paras = (s.body || "").split(/\n\s*\n/).map(p => p.trim()).filter(Boolean);
+      s.igSlides[0].title = s.headline || s.igSlides[0].title;
+      s.igSlides[0].body = s.hook || paras[0] || "";
+      s.igSlides[0].bgImage = s.igSlides[0].bgImage || safeImgSrc(s.imageUrl) || "";
+      for (let idx = 1; idx < 6; idx++) {
+        if (paras[idx - 1]) {
+          s.igSlides[idx].body = paras[idx - 1].slice(0, 220);
+        }
+      }
+      renderIgEditorFields();
+      renderIgPreview();
+      persist(true);
+      igMsg.textContent = "Populated carousel slides from your active draft.";
+    };
+
+    copyIgAllBtn.onclick = async () => {
+      const s = getSlot();
+      const text = activeSlideList(s).map((sl, idx) => `Slide ${idx + 1} [${sl.kicker}]\n${sl.title}\n${sl.body}`).join("\n\n---\n\n")
+        + "\n\n=== CAPTION ===\n" + (s.igCaption || "");
+      try { await navigator.clipboard.writeText(text); igMsg.textContent = "Copied all carousel slides + caption!"; }
+      catch { igMsg.textContent = "Clipboard blocked by browser."; }
+    };
+
+    uploadIgBtn.onclick = async () => {
+      const s = getSlot();
+      const slides = activeSlideList(s);
+      const filledCount = slides.filter(sl => (sl.title || sl.body || "").trim()).length;
+      if (filledCount < 3) {
+        igMsg.textContent = "Fill in at least 3 carousel slides before queuing an Instagram upload.";
+        return;
+      }
+      if (!(s.igCaption || "").trim()) {
+        igMsg.textContent = "Add an Instagram caption before queuing upload.";
+        return;
+      }
+      const entry = {
+        id: "igq-" + Date.now().toString(36),
+        slotId: s.id,
+        headline: (s.headline || slides[0].title || "Untitled Carousel").trim(),
+        slideCount: slides.length,
+        slides: slides.map(sl => ({ kicker: sl.kicker, title: sl.title, body: sl.body, hasCustomPhoto: !!sl.bgImage })),
+        caption: s.igCaption.trim(),
+        sources: (s.sources || []).map(S.safeUrl).filter(Boolean),
+        queuedBy: me.display_name,
+        queuedAt: new Date().toISOString(),
+        status: "Pending Editor Approval"
+      };
+      state.igQueue = [entry, ...(state.igQueue || [])].slice(0, 12);
+      renderIgQueue();
+      await persist(true);
+      igMsg.textContent = "Queued for @teenagerslens upload! Final live Instagram posting runs only after Co-Editor approval (never exposes API tokens in browser).";
+    };
+
+    // Direct Articles Table Integration
+    async function submitArticleFlow(publishNow) {
+      const s = getSlot();
+      articleMsg.textContent = "";
+      const payload = {
+        title: s.headline || "",
+        image_url: s.imageUrl || "",
+        body: composeBodyForSubmit(s),
+        category: S.formatCategory(s.section, s.topic),
+        sources: (s.sources || []).filter(Boolean)
+      };
+      const errs = S.checkArticle(payload);
+      if (errs.length) { articleMsg.textContent = errs.join(" "); return; }
+      if (publishNow && !confirm("Publish this " + s.section + " live on The Teenagers' Lens now?")) return;
+      submitQueueBtn.disabled = true; publishLiveBtn.disabled = true;
+      try {
+        if (publishNow) {
+          const res = await S.publishDirect(payload);
+          s.status = "Published";
+          if (res && res.id) s.articleId = res.id;
+          articleMsg.textContent = "Published live to The Teenagers' Lens!";
+        } else {
+          const newId = await S.submit(payload);
+          s.status = "Submitted";
+          if (newId) s.articleId = newId;
+          articleMsg.textContent = "Submitted to Review Queue! Visible in Admin -> Review queue.";
+        }
+        renderAll();
+        await persist(true);
+      } catch (err) {
+        articleMsg.textContent = err.message;
+      } finally {
+        submitQueueBtn.disabled = false; publishLiveBtn.disabled = false;
+      }
+    }
+    submitQueueBtn.onclick = () => submitArticleFlow(false);
+    publishLiveBtn.onclick = () => submitArticleFlow(true);
+
+    // Connect live Realtime Presence & Broadcast
+    renderAll();
+    try {
+      remoteChannel = await S.studioConnect(me, patch => {
+        if (patch && patch.fullData && Array.isArray(patch.fullData.slots)) {
+          state = patch.fullData;
+          state.slots.forEach(normalizeSlot);
+          renderAll();
+          syncBadge.textContent = "Updated by " + (patch.by || "Co-Editor");
+        }
+      }, list => renderPresence(list));
+    } catch {}
+  }
+
   // ---------- Page router ----------
   if (page === "home") {
     const latest = $("latest");
@@ -1239,4 +2037,5 @@
   if (page === "article") articlePage($("article"));
   if (page === "write") writePage($("write"));
   if (page === "review") adminPage($("review"));
+  if (page === "studio") studioPage($("studio"));
 })();

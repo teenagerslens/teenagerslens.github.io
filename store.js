@@ -148,8 +148,41 @@
           const cur = list.find(x => x.id === id);
           if (!cur || cur.author_id !== m.id || !["pending", "changes_requested"].includes(cur.status)) throw new Error("You can't edit this article.");
           Object.assign(cur, clean(a), { status: "pending" });
-        } else list.push({ id: uid(), author_id: m.id, status: "pending", created_at: now(), ...clean(a) });
+          save(K.arts, list);
+          return cur.id;
+        }
+        const row = { id: uid(), author_id: m.id, status: "pending", created_at: now(), ...clean(a) };
+        list.push(row);
         save(K.arts, list);
+        return row.id;
+      },
+      async publishDirect(a) {
+        const id = await this.submit(a);
+        await this.review(id, "approve", null);
+        return { id };
+      },
+      async studioLoad() {
+        editor();
+        const saved = load("tl_studio");
+        return { cloudReady: true, data: saved, updated_at: saved?.updated_at || null, updated_by: saved?.updated_by || null };
+      },
+      async studioSave(data, updatedBy) {
+        editor();
+        const wrapped = { ...data, updated_at: now(), updated_by: updatedBy || "Co-Editor" };
+        save("tl_studio", wrapped);
+        return { cloudReady: true, updated_at: wrapped.updated_at, updated_by: wrapped.updated_by };
+      },
+      async studioConnect(meUser, onRemote, onPresence) {
+        if (onPresence) onPresence([{ id: meUser.id, name: meUser.display_name, role: meUser.role }]);
+        let bc = null;
+        if (typeof BroadcastChannel !== "undefined") {
+          bc = new BroadcastChannel("tl_studio_demo");
+          bc.onmessage = ev => { if (ev.data && onRemote) onRemote(ev.data); };
+        }
+        return {
+          sendPatch(payload) { if (bc) bc.postMessage(payload); },
+          close() { if (bc) bc.close(); }
+        };
       },
       async queue() {
         const m = me(); if (!m || m.role !== "editor") return [];
@@ -259,8 +292,71 @@
         const u = await user(); if (!u) throw new Error("Please log in first.");
         const errs = checkArticle(a); if (errs.length) throw new Error(errs.join(" "));
         const row = clean(a);
-        if (id) ok(await sb.from("articles").update({ ...row, status: "pending" }).eq("id", id).select("id").single());
-        else ok(await sb.from("articles").insert(row));
+        if (id) {
+          const res = ok(await sb.from("articles").update({ ...row, status: "pending" }).eq("id", id).select("id").single());
+          return res && res.id;
+        }
+        const res = ok(await sb.from("articles").insert(row).select("id").single());
+        return res && res.id;
+      },
+      async publishDirect(a) {
+        const id = await this.submit(a);
+        if (id) await this.review(id, "approve", null);
+        return { id };
+      },
+      async studioLoad() {
+        await ready;
+        const res = await sb.from("studio_workspace").select("data, updated_by, updated_at").eq("id", "main").maybeSingle();
+        if (res.error) {
+          const msg = res.error.message || "";
+          if (/studio_workspace|42P01|schema cache/i.test(msg)) {
+            let local = null;
+            try { local = JSON.parse(localStorage.getItem("tl_studio_backup") || "null"); } catch {}
+            return { cloudReady: false, data: local, error: msg };
+          }
+          throw new Error(msg);
+        }
+        return { cloudReady: true, data: res.data ? res.data.data : null, updated_by: res.data?.updated_by, updated_at: res.data?.updated_at };
+      },
+      async studioSave(data, updatedBy) {
+        try { localStorage.setItem("tl_studio_backup", JSON.stringify(data)); } catch {}
+        await ready;
+        const payload = { id: "main", data, updated_by: updatedBy || "Co-Editor", updated_at: new Date().toISOString() };
+        const res = await sb.from("studio_workspace").upsert(payload, { onConflict: "id" }).select("updated_at, updated_by").single();
+        if (res.error) {
+          const msg = res.error.message || "";
+          if (/studio_workspace|42P01|schema cache/i.test(msg)) {
+            return { cloudReady: false, updated_at: payload.updated_at, updated_by: payload.updated_by };
+          }
+          throw new Error(msg);
+        }
+        return { cloudReady: true, updated_at: res.data.updated_at, updated_by: res.data.updated_by };
+      },
+      async studioConnect(meUser, onRemote, onPresence) {
+        await ready;
+        const tabId = Math.random().toString(36).slice(2, 10);
+        const ch = sb.channel("tl-coeditor-studio", { config: { presence: { key: meUser.id } } });
+        ch.on("broadcast", { event: "studio_patch" }, msg => {
+          if (msg.payload && msg.payload._tab !== tabId && onRemote) onRemote(msg.payload);
+        });
+        ch.on("postgres_changes", { event: "*", schema: "public", table: "studio_workspace", filter: "id=eq.main" }, payload => {
+          if (payload.new && payload.new.data && onRemote) onRemote({ fullData: payload.new.data, fromDb: true });
+        });
+        ch.on("presence", { event: "sync" }, () => {
+          const state = ch.presenceState();
+          const list = [];
+          Object.values(state).forEach(arr => { if (arr && arr[0]) list.push(arr[0]); });
+          if (onPresence) onPresence(list);
+        });
+        ch.subscribe(status => {
+          if (status === "SUBSCRIBED") {
+            ch.track({ id: meUser.id, name: meUser.display_name, role: meUser.role, online_at: new Date().toISOString() });
+          }
+        });
+        return {
+          sendPatch(payload) { ch.send({ type: "broadcast", event: "studio_patch", payload: { ...payload, _tab: tabId } }); },
+          close() { sb.removeChannel(ch); }
+        };
       },
       async queue() { await ready; return ok(await sb.from("articles").select(JOIN).eq("status", "pending").order("created_at")).map(flat); },
       async review(id, action, note) { await ready; ok(await sb.rpc("review_article", { p_id: id, p_action: action, p_note: note || null })); },

@@ -6,7 +6,7 @@
   const LIVE = !!(cfg.supabaseUrl && cfg.supabaseAnonKey);
 
   const SECTIONS = ["Article", "Opinion"];
-  const SUBCATEGORIES = ["Politics", "Econ", "Tech", "Environment", "Sports", "Book"];
+  const SUBCATEGORIES = ["Politics", "Econ", "Tech", "Environment", "Culture", "Sports", "Book"];
   const CATEGORIES = SECTIONS.flatMap(s => SUBCATEGORIES.map(t => `${s} · ${t}`));
   const STATUS = { pending: "Waiting for review", changes_requested: "Changes requested", rejected: "Not accepted", published: "Published", removed: "Taken down" };
   const GRADES = ["6", "7", "8", "9", "10", "11", "12"];

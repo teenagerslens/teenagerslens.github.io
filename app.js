@@ -813,11 +813,11 @@
     if (titleEl && activeType && activeType.toLowerCase() === "opinion") {
       titleEl.textContent = "Opinion";
       document.title = "Opinion — The Teenagers' Lens";
-      if (descEl) descEl.textContent = "Columns and perspectives by teen writers across Politics, Econ, Tech, Environment, Sports, and Book.";
+      if (descEl) descEl.textContent = "Columns and perspectives by teen writers across Politics, Econ, Tech, Environment, Culture, Sports, and Book.";
     } else if (titleEl && activeType && activeType.toLowerCase() === "article") {
       titleEl.textContent = "Articles";
       document.title = "Articles — The Teenagers' Lens";
-      if (descEl) descEl.textContent = "Fact-checked reporting by teen writers across Politics, Econ, Tech, Environment, Sports, and Book.";
+      if (descEl) descEl.textContent = "Fact-checked reporting by teen writers across Politics, Econ, Tech, Environment, Culture, Sports, and Book.";
     }
   }
 

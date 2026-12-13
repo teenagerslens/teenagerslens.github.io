@@ -3,6 +3,126 @@
 // Each issue: headline, fact (verified, 1 line), why ("Why it matters" — neutral, 1 line), sources (2+ outlets).
 window.BRIEFINGS = [
   {
+    date: "2026-12-13",
+    title: "Serbia Factory Blasts, US Shutdown Averted, UK–India Deal, Geminids & More",
+    issues: [
+      {
+        topic: "World",
+        image: "briefing-20261213-1.jpg",
+        imageCaption: "Barič, Serbia (file photo) · Dungodung / CC BY-SA 3.0",
+        headline: "Explosions at Serbian Munitions Plant Kill 11, Injure Over 1,700",
+        bullets: [
+          "Chain-reaction blasts leveled Serbia's state-owned Prva Iskra explosives plant near Belgrade on Dec 12.",
+          "At least 11 people were killed and over 1,700 injured; tremors reached magnitude 2.8.",
+          "Serbia declared three days of mourning and said sabotage has not been ruled out."
+        ],
+        fact: "Chain-reaction blasts leveled Serbia's state-owned Prva Iskra explosives plant near Belgrade on Dec 12, killing at least 11 people and injuring over 1,700 as officials said sabotage was not ruled out.",
+        why: "Whether caused by aging safety lapses or foul play, the disaster exposes the human toll and security risks surrounding industrial arms facilities situated near residential towns.",
+        story: [
+          "Multiple chain-reaction explosions tore through Serbia's state-owned Prva Iskra explosives and munitions plant in Barič, roughly 30 kilometers southwest of Belgrade, early on December 12. Local officials confirmed at least 11 deaths and more than 1,700 injuries, overwhelming nearby hospitals and forcing evacuations over toxic smoke concerns.",
+          "The blasts generated tremors measured at magnitude 2.8 and shattered windows across surrounding neighborhoods. Serbia's government declared three days of national mourning while defense officials stated that investigators were examining every possible cause, including sabotage.",
+          "Safety advocates point to the risks of operating aging explosive manufacturing sites close to residential communities, calling for stricter industrial audits. Security analysts note that Europe's heightened defense production means any major munitions plant disaster also raises urgent questions about infrastructure protection and sabotage."
+        ],
+        sources: [
+          { name: "The Guardian", url: "https://www.theguardian.com/world/gallery/2026/dec/12/scenes-of-devastation-after-huge-blast-at-serbian-explosives-factory-in-pictures" },
+          { name: "Al Jazeera", url: "https://www.aljazeera.com/news/2026/12/12/serbia-factory-blast-what-we-know-about-the-disaster-and-its-implications" },
+          { name: "PBS NewsHour", url: "https://www.pbs.org/newshour/world/huge-blast-levels-serbian-explosives-factory-killing-at-least-11-and-injuring-over-1700" }
+        ]
+      },
+      {
+        topic: "Politics",
+        image: "briefing-20261213-2.jpg",
+        imageCaption: "United States Capitol at night · Diliff / Public domain",
+        headline: "US Congress Passes Stopgap Funding Bill, Averting Shutdown Until March",
+        bullets: [
+          "The US Senate voted 82–14 late Dec 11 to pass a stopgap funding measure hours before the deadline.",
+          "President Trump signed the bill on Dec 12, funding most federal agencies through March 19, 2027.",
+          "Several departments, including military construction and veterans' affairs, received full-year budgets."
+        ],
+        fact: "The US Senate voted 82–14 late Dec 11 to pass a stopgap funding bill through March 19, 2027, which President Trump signed on Dec 12 to avert a government shutdown.",
+        why: "The bipartisan deal preserves vital services over the holidays, yet punts a deeper fiscal showdown to next spring after a newly elected Congress takes office.",
+        story: [
+          "Hours before federal agencies were set to halt non-essential operations, the US Senate voted 82–14 late on December 11 to approve a bipartisan stopgap funding bill. President Donald Trump signed the legislation on December 12, averting a year-end government shutdown.",
+          "The continuing resolution keeps most federal agencies funded at current levels through March 19, 2027, while finalizing full-year appropriations for a subset of departments including military construction, veterans' affairs, and the legislative branch.",
+          "Supporters praised lawmakers for preventing disruptions to public services, travel, and federal workers during the holiday season. Critics argue that relying on repeated short-term patches delays tough decisions on long-term spending priorities and weakens policy predictability."
+        ],
+        sources: [
+          { name: "The Guardian", url: "https://www.theguardian.com/us-news/2026/dec/11/us-senate-passes-bill-avoid-government-shutdown" },
+          { name: "PBS NewsHour", url: "https://www.pbs.org/newshour/politics/trump-signs-bill-that-keeps-the-government-open-and-averts-shutdown" },
+          { name: "Al Jazeera", url: "https://www.aljazeera.com/news/2026/12/12/trump-signs-spending-bill-averting-last-minute-government-shutdown" }
+        ]
+      },
+      {
+        topic: "Economy",
+        image: "briefing-20261213-3.jpg",
+        imageCaption: "UK–India diplomatic meeting in New Delhi (file photo) · 10 Downing Street / OGL 3",
+        headline: "UK and India Unveil £550m Trade Package Amid Scotch Whisky Talks",
+        bullets: [
+          "UK Chancellor John Healey and Indian Finance Minister Nirmala Sitharaman co-chaired the 14th EFD in New Delhi.",
+          "The two nations announced over £550m ($714m) in trade and investment deals across AI, clean energy, and health.",
+          "Authorities also released 50,000 litres of withheld Scotch whisky while tariff talks continue."
+        ],
+        fact: "At the 14th India–UK Economic and Financial Dialogue in New Delhi, the two countries unveiled a £550m-plus investment package and freed 50,000 litres of withheld Scotch whisky amid tariff talks.",
+        why: "Closer UK–India ties show nations hedging against global trade friction, though recurring customs disputes highlight how hard trade pledges are to turn into smooth real-world commerce.",
+        story: [
+          "UK Chancellor John Healey met Indian Finance Minister Nirmala Sitharaman in New Delhi for the 14th India–UK Economic and Financial Dialogue, unveiling more than £550 million (about $714 million) in new trade and investment commitments.",
+          "The deals span artificial intelligence, clean energy, healthcare, and education — including plans supporting thousands of jobs in the UK. Alongside the announcements, officials confirmed the release of 50,000 litres of withheld Scotch whisky as both governments continued working through customs and tariff disagreements.",
+          "Backers say deeper ties between London's financial hub and India's fast-growing economy help both countries diversify supply chains amid wider global trade tensions. Skeptics point out that persistent tariff friction shows headline investment figures still face steep practical hurdles before turning into everyday trade."
+        ],
+        sources: [
+          { name: "Anadolu Agency", url: "https://aa.com.tr/en/asia-pacific/uk-india-announce-over-714m-in-trade-investment-deals/4154707" },
+          { name: "Business Standard", url: "https://www.business-standard.com/economy/news/uk-chancellor-healey-calls-for-full-india-uk-fta-rollout-amid-scotch-row-126121001399_1.html" }
+        ]
+      },
+      {
+        topic: "Science",
+        image: "briefing-20261213-4.jpg",
+        imageCaption: "Geminid meteor shower over Kitt Peak National Observatory · KPNO/NOIRLab/NSF/AURA/R. Sparks / CC BY 4.0",
+        headline: "2026 Geminid Meteor Shower Peaks Tonight Under Dark Moonless Skies",
+        bullets: [
+          "The annual Geminid meteor shower peaks overnight from Dec 13 into Dec 14 with minimal moonlight.",
+          "Dark-sky observers could see roughly 50 to 120 meteors per hour, peaking around 2–3 a.m. local time.",
+          "Unlike most showers from comets, Geminids come from debris shed by asteroid 3200 Phaethon."
+        ],
+        fact: "The 2026 Geminid meteor shower peaks overnight from Dec 13 into Dec 14, promising up to 50–120 meteors per hour in dark skies after an early crescent moonset.",
+        why: "While it offers a rare naked-eye stargazing show worldwide, growing urban light pollution highlights how fewer people can still witness a truly dark night sky.",
+        story: [
+          "Skywatchers around the world are gearing up for the peak of the 2026 Geminid meteor shower overnight from December 13 into December 14. Because a thin crescent moon sets early in the evening, viewing conditions are among the best of the year for spotting bright streaks without lunar glare.",
+          "Under dark skies away from city lights, astronomers estimate viewers could catch 50 to 120 meteors per hour without needing a telescope or binoculars. Unlike most meteor showers triggered by icy comets, the Geminids originate from rocky debris left behind by the near-Earth asteroid 3200 Phaethon.",
+          "Science educators celebrate the shower as an accessible moment to spark curiosity about astronomy and space weather among teenagers and families. At the same time, environmental researchers note that expanding urban light pollution means a growing share of people can only glimpse the faintest fraction of the night sky."
+        ],
+        sources: [
+          { name: "NASA", url: "https://www.nasa.gov/blogs/watch-the-skies/2026/12/08/dark-skies-dazzling-streaks-your-guide-to-the-2026-geminids/" },
+          { name: "Space.com", url: "https://www.space.com/stargazing/meteor-showers/the-geminid-meteor-shower-peaks-dec-13-14-with-up-to-150-meteors-per-hour-heres-how-to-see-it" },
+          { name: "ScienceDaily", url: "https://www.sciencedaily.com/releases/2026/12/261210215139.htm" }
+        ]
+      },
+      {
+        topic: "Society",
+        image: "briefing-20261213-5.jpg",
+        imageCaption: "Vintage pocket watch (symbolic photo) · Tamorlan / CC BY 3.0",
+        headline: "American Naomi Whitehead, 116, Named World's Oldest Living Person",
+        bullets: [
+          "Naomi Whitehead, born Sept 26, 1910, became the world's oldest living person after Ethel Caterham died at 117.",
+          "She is the first American to hold the recognized title since 2016.",
+          "Her lifetime spans both world wars, the 1918 flu pandemic, and the COVID-19 era."
+        ],
+        fact: "Naomi Whitehead, a 116-year-old Pennsylvania resident born in 1910, was officially recognized as the world's oldest living person following the death of 117-year-old Ethel Caterham.",
+        why: "Beyond a remarkable personal milestone spanning two world wars and two pandemics, rising longevity spotlights the growing challenge of funding dignified elder care worldwide.",
+        story: [
+          "Following the passing of 117-year-old Ethel Caterham on December 10, Guinness World Records and longevity researchers recognized 116-year-old Naomi Whitehead of Greenville, Pennsylvania, as the world's oldest living person. Whitehead is the first American to hold the title since 2016.",
+          "Born in Georgia on September 26, 1910, Whitehead has lived through more than a century of modern history — from the sinking of the Titanic and two world wars to the 1918 flu and COVID-19 pandemics. She has credited her longevity to genetics, faith, creative hobbies like baking and painting, and avoiding smoking and alcohol.",
+          "Stories of supercentenarians resonate widely as a reminder of how much medical progress and daily habits can extend human life. Demographers also note that growing populations of older adults push governments and families to rethink sustainable long-term healthcare and elder support systems."
+        ],
+        sources: [
+          { name: "The Guardian", url: "https://www.theguardian.com/us-news/2026/dec/12/naomi-whitehead-oldest-person" },
+          { name: "Times of India", url: "https://timesofindia.indiatimes.com/world/us/who-is-naomi-whitehead-116-year-old-american-woman-becomes-worlds-oldest-living-person/articleshow/136683332.cms" },
+          { name: "PennWatch", url: "https://pennwatch.org/116-year-old-pennsylvania-woman-naomi-whitehead-named-worlds-oldest-living-person/" }
+        ]
+      }
+    ]
+  },
+  {
     date: "2026-12-11",
     title: "Fed Rate Hike, Iran Energy Shutdown, Congo Ebola Truce & More",
     issues: [

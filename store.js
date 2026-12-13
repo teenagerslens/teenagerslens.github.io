@@ -146,7 +146,7 @@
         const list = arts();
         if (id) {
           const cur = list.find(x => x.id === id);
-          if (!cur || cur.author_id !== m.id || !["pending", "changes_requested"].includes(cur.status)) throw new Error("You can't edit this article.");
+          if (!cur || cur.author_id !== m.id || !["pending", "changes_requested", "removed"].includes(cur.status)) throw new Error("You can't edit this article.");
           Object.assign(cur, clean(a), { status: "pending" });
           save(K.arts, list);
           return cur.id;

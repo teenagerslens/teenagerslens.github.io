@@ -20,7 +20,7 @@ create policy "reporters submit as themselves" on public.articles for insert to 
   with check (author_id = auth.uid() and status = 'pending' and public.is_active());
 drop policy if exists "authors edit unpublished, resubmit" on public.articles;
 create policy "authors edit unpublished, resubmit" on public.articles for update to authenticated
-  using (author_id = auth.uid() and status in ('pending','changes_requested'))
+  using (author_id = auth.uid() and status in ('pending','changes_requested','removed'))
   with check (author_id = auth.uid() and status = 'pending' and public.is_active());
 
 -- 3) Member list for editors (email included so editors can tell accounts apart; never public)

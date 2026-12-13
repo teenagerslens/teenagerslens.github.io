@@ -1038,7 +1038,7 @@
     let cur = null;
     if (editId) {
       cur = (await S.mine()).find(a => a.id === editId);
-      if (!cur || !["pending", "changes_requested"].includes(cur.status)) { mount.append(el("p", "muted", "This article can't be edited.")); cur = null; }
+      if (!cur || !["pending", "changes_requested", "removed"].includes(cur.status)) { mount.append(el("p", "muted", "This article can't be edited.")); cur = null; }
     }
     mount.append(el("p", "byline", "Writing as " + byline({ ...me, author_name: me.display_name, author_grade: me.grade, by_editor: me.role === "editor" })));
     const f = el("form", "form");
@@ -1099,7 +1099,7 @@
     const mine = await S.mine();
     mount.append(el("h2", "section-label", "My articles"));
     const list = el("div", "cards");
-    mine.forEach(a => list.append(articleCard(a, { status: true, edit: ["pending", "changes_requested"].includes(a.status) })));
+    mine.forEach(a => list.append(articleCard(a, { status: true, edit: ["pending", "changes_requested", "removed"].includes(a.status) })));
     if (!mine.length) list.append(el("p", "muted", "Nothing yet."));
     mount.append(list);
   }

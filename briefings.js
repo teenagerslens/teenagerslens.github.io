@@ -3,6 +3,124 @@
 // Each issue: headline, fact (verified, 1 line), why ("Why it matters" — neutral, 1 line), sources (2+ outlets).
 window.BRIEFINGS = [
   {
+    date: "2026-12-14",
+    title: "Miami G20 Summit, Gaza Press Appeal, Bondi Remembrance, Black Hole Pair & Ancient Wallabies",
+    issues: [
+      {
+        topic: "Diplomacy",
+        image: "briefing-20261214-1.jpg",
+        imageCaption: "Doral Golf Resort in Miami, Florida (file photo) · Cfmyers / CC0",
+        headline: "21st G20 Leaders' Summit Opens in Miami as Trump, Xi Face Fragile Trade Truce",
+        bullets: [
+          "The U.S. is hosting the G20 Leaders' Summit on Dec 14–15 at Trump National Doral Miami for the first time in 17 years.",
+          "President Donald Trump and Chinese President Xi Jinping are set for talks ahead of a January 2027 trade truce deadline.",
+          "Russian President Vladimir Putin is joining via video link, while AI safety, trade, and Ukraine dominate discussions."
+        ],
+        fact: "U.S. President Donald Trump is hosting the G20 Leaders' Summit on Dec 14–15, 2026, in Miami—the first U.S.-hosted G20 in 17 years—as Trump and Xi Jinping navigate a fragile trade truce expiring in January 2027.",
+        why: "Narrowing the summit to trade and economic talks could ease supply-chain friction, while critics warn sidelining climate agendas and hosting at a private resort raise global and ethical concerns.",
+        story: [
+          "World leaders gathered in Florida on December 14–15 for the 21st G20 Leaders' Summit, hosted by U.S. President Donald Trump at Trump National Doral Miami. It marks the first time the United States has hosted the annual economic forum in 17 years.",
+          "Chinese President Xi Jinping arrived with a senior delegation ahead of private bilateral talks with Trump centered on stabilizing a fragile U.S.–China trade truce set to expire in January 2027. Broader discussions are expected to touch on global economic growth, artificial intelligence safety risks, and the ongoing conflict in Ukraine, with Russian President Vladimir Putin participating virtually rather than in person.",
+          "Supporters say returning the G20 to core economic and trade priorities helps major powers manage tariff risks directly. Critics argue that scaling back climate and social agendas weakens multilateral cooperation, and note domestic scrutiny over hosting an international summit at the president's private golf resort despite White House assurances that it is operated at cost."
+        ],
+        sources: [
+          { name: "CNN", url: "https://www.cnn.com/2026/12/13/politics/trump-g20-leaders-host-doral" },
+          { name: "PBS NewsHour", url: "https://www.pbs.org/newshour/world/latest-trump-xi-meeting-comes-as-nvidia-fallout-leaves-a-rockier-path-for-u-s-china-relations" },
+          { name: "CBS News", url: "https://www.cbsnews.com/news/trump-g20-summit-doral-xi-jinping-vladimir-putin/" }
+        ]
+      },
+      {
+        topic: "World",
+        image: "hero-skyline.jpg",
+        imageCaption: "Symbolic city skyline (placeholder image)",
+        headline: "Foreign Press Association Urges Israel's New PM to Restore Gaza Media Access",
+        bullets: [
+          "Following Gadi Eisenkot's swearing-in as Israel's prime minister, the FPA issued a renewed appeal on Dec 13.",
+          "Independent foreign journalists have been barred from entering Gaza for more than three years (over 1,160 days).",
+          "Israeli officials have historically cited security risks while allowing only rare, military-escorted visits."
+        ],
+        fact: "On Dec 13, 2026, the Foreign Press Association urged newly sworn-in Israeli Prime Minister Gadi Eisenkot to lift a more-than-three-year ban on independent foreign media access to Gaza.",
+        why: "International newsrooms view unescorted reporting as vital for accountability and relieving local Palestinian journalists, while Israeli authorities point to ongoing security risks on the ground.",
+        story: [
+          "After Gadi Eisenkot took office as Israel's new prime minister, the Foreign Press Association (FPA)—representing international journalists working in Israel and the Palestinian territories—renewed its public appeal on December 13 to reopen Gaza to independent foreign reporting.",
+          "The association noted that international correspondents have largely been barred from entering Gaza independently for over 1,160 days since October 2023. Despite a ceasefire taking effect in October 2025, authorities have continued restricting access to occasional, tightly controlled military-escorted visits.",
+          "Press freedom advocates and major global news organizations argue that independent verification is indispensable in conflict zones and eases the intense danger shouldered solely by local Palestinian reporters. Israeli officials have maintained that persistent security threats justify strict limits on entry."
+        ],
+        sources: [
+          { name: "The Times of Israel", url: "https://www.timesofisrael.com/israels-foreign-press-association-urges-eisenkot-to-restore-gaza-access/" },
+          { name: "Arab News", url: "https://www.arabnews.com/middle-east/eisenkot-urged-to-restore-gaza-access-to-foreign-journalists-3016347" },
+          { name: "CNN", url: "https://edition.cnn.com/2026/12/13/middleeast/israel-foreign-minister-gaza-intl" }
+        ]
+      },
+      {
+        topic: "Society",
+        image: "briefing-20261214-3.jpg",
+        imageCaption: "Bondi Beach, Sydney (file photo) · Ank Kumar / CC BY-SA 4.0",
+        headline: "Australia Marks One Year Since Bondi Beach Hanukkah Attack",
+        bullets: [
+          "Flags flew at half-mast across Australia on Dec 14 ahead of a nationwide minute of silence at 6:42 p.m. local time.",
+          "Communities gathered at Bondi Beach and an official memorial was scheduled at the Sydney Opera House.",
+          "The Dec 2025 shooting killed 15 people initially, with a 16th victim later dying from related complications."
+        ],
+        fact: "Australia lowered flags to half-mast and held nationwide tributes on Dec 14, 2026, marking one year since the Bondi Beach Hanukkah mass shooting that claimed 16 lives in total.",
+        why: "Beyond honoring victims and standing against antisemitism, the anniversary highlights ongoing debates over how nations sustain long-term social cohesion and prevent violent extremism.",
+        story: [
+          "Crowds, survivors, lifesavers, and civic leaders gathered along Sydney's Bondi Beach on December 14 to mark one year since a deadly mass shooting targeted a Hanukkah celebration. Flags flew at half-mast nationwide ahead of a coordinated minute of silence at 6:42 p.m. local time—the exact moment the first shots rang out in 2025.",
+          "An official remembrance service was also held at the Sydney Opera House, honoring the 15 victims killed initially and a 16th person who later died from related complications. Legal proceedings against the surviving co-accused remain underway, while a Royal Commission on Antisemitism and Social Cohesion is expected to deliver its final report on December 18.",
+          "Government leaders reiterated pledges to protect the Jewish community and stamp out antisemitism. Community advocates stressed that solemn anniversaries must be paired with sustained education, policing reforms, and everyday efforts to strengthen multicultural trust."
+        ],
+        sources: [
+          { name: "The Guardian", url: "https://www.theguardian.com/australia-news/live/2026/dec/14/bondi-beach-terror-attack-one-year-anniversary-ntwnfb" },
+          { name: "Al Jazeera", url: "https://www.aljazeera.com/news/2026/12/14/australia-remembers-bondi-beach-mass-shooting-a-year-after-tragedy" }
+        ]
+      },
+      {
+        topic: "Science",
+        image: "briefing-20261214-4.jpg",
+        imageCaption: "Chandra X-ray Observatory illustration · NASA/CXC & J. Vaughan / CC BY 4.0",
+        headline: "NASA's Chandra Confirms Tightest Early-Universe Pair of Supermassive Black Holes",
+        bullets: [
+          "Astronomers used Chandra X-ray data and VLT MUSE observations to study distant system MG B2016+112.",
+          "Located 11.8 billion light-years away, the two supermassive black holes are separated by just 570 light-years.",
+          "A natural cosmic magnifying effect called gravitational lensing made the record-breaking detection possible."
+        ],
+        fact: "Using NASA's Chandra X-ray Observatory and gravitational lensing, astronomers confirmed two supermassive black holes 11.8 billion light-years away separated by just 570 light-years.",
+        why: "The finding gives scientists a rare look at galaxy mergers in the early universe, while showing how natural gravitational lenses extend the reach of modern telescopes.",
+        story: [
+          "NASA announced that astronomers combining data from the Chandra X-ray Observatory and the Very Large Telescope's MUSE instrument confirmed a record-breaking pair of supermassive black holes in the early universe. The system, known as MG B2016+112, lies roughly 11.8 billion light-years from Earth—capturing light from when the universe was only about 2 billion years old.",
+          "The two black holes are separated by just 570 light-years, the tightest confirmed spacing ever measured at such an extreme cosmic distance. Each black hole weighs at least millions of times the mass of the Sun, suggesting they once anchored two separate galaxies that collided and merged.",
+          "Researchers relied on gravitational lensing—where a massive foreground object bends and magnifies light from behind it—to resolve the pair. Scientists say the result sheds new light on how black holes grew rapidly in the early cosmos, though larger surveys will be needed to tell how common such close pairs truly were."
+        ],
+        sources: [
+          { name: "NASA Science", url: "https://science.nasa.gov/missions/chandra/nasas-chandra-confirms-record-breaking-black-hole-pair/" },
+          { name: "ScienceDaily", url: "https://www.sciencedaily.com/releases/2026/12/261209235644.htm" }
+        ]
+      },
+      {
+        topic: "Science",
+        image: "briefing-20261214-5.jpg",
+        imageCaption: "Agile wallaby (file photo) · Ron Knight / CC BY 2.0",
+        headline: "Ancient Humans Ferried Live Wallabies 100 km by Sea 42,000 Years Ago",
+        bullets: [
+          "A December 2026 study in Science analyzed bones excavated on Fordata Island in eastern Indonesia.",
+          "Remains of agile wallabies and pademelons dated to 42,000 years ago—species not native to the island.",
+          "The discovery pushes back evidence of humans moving live animals across the sea by about 20,000 years."
+        ],
+        fact: "Archaeologists reported in Science that ancient humans deliberately carried live wallabies over more than 100 km of open ocean to Fordata Island 42,000 years ago.",
+        why: "The find pushes back human maritime animal transport by 20,000 years, showing both early planning for food security and the ancient roots of human-altered island ecosystems.",
+        story: [
+          "An international team reported in the journal Science in December 2026 that excavations at the Elivavan rock shelter on Fordata Island in eastern Indonesia uncovered pulverized bone fragments and teeth from agile wallabies and pademelons dated to 42,000 years ago.",
+          "Because neither marsupial is native to the island and wallabies are poor swimmers unable to cross deep ocean channels on their own, researchers concluded that Ice Age seafarers deliberately ferried live animals over more than 100 kilometers (62 miles) of open sea. The finding pushes back the earliest known record of sea transport of animals by roughly 20,000 years.",
+          "Archaeologists suggest the migrants may have introduced breeding populations as a 'living larder' to secure fresh meat on resource-poor islands—long before farming began. Environmental historians note it also marks an early chapter in humanity's long pattern of reshaping isolated island ecosystems."
+        ],
+        sources: [
+          { name: "SciTechDaily", url: "https://scitechdaily.com/wallabies-were-the-first-known-animals-humans-carried-across-the-sea-42000-years-ago/" },
+          { name: "ScienceAlert", url: "https://www.sciencealert.com/wallabies-simply-dont-belong-there-scientists-discover-42000-year-old-evidence-that-humans-ferried-live-animals-across-the-sea" }
+        ]
+      }
+    ]
+  },
+  {
     date: "2026-12-13",
     title: "Serbia Factory Blasts, US Shutdown Averted, UK–India Deal, Geminids & More",
     issues: [

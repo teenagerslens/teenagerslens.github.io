@@ -10,6 +10,8 @@
   const CATEGORIES = SECTIONS.flatMap(s => SUBCATEGORIES.map(t => `${s} · ${t}`));
   const STATUS = { pending: "Waiting for review", changes_requested: "Changes requested", rejected: "Not accepted", published: "Published", removed: "Taken down" };
   const GRADES = ["6", "7", "8", "9", "10", "11", "12"];
+  const REACTION_KINDS = ["like", "thoughtful"];
+  const isMissingEngagement = msg => /article_reactions|article_comments|public_reaction_counts|public_comments|admin_comment|42P01|schema cache/i.test(String(msg || ""));
 
   function parseCategory(raw) {
     const str = String(raw || "").trim();
@@ -77,7 +79,7 @@
   // ---------- DEMO (localStorage) ----------
   // ponytail: demo stores passwords in plain localStorage — preview only, never real accounts.
   function demoApi() {
-    const K = { users: "tl_users", arts: "tl_articles", me: "tl_me" };
+    const K = { users: "tl_users", arts: "tl_articles", me: "tl_me", reacts: "tl_reactions", comments: "tl_comments" };
     const load = k => JSON.parse(localStorage.getItem(k) || "null");
     const save = (k, v) => localStorage.setItem(k, JSON.stringify(v));
     const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
@@ -97,9 +99,24 @@
           body: "Sample pending article." + filler.repeat(3), sources: [{ url: "https://example.com/c" }, { url: "https://example.org/d" }], created_at: now() }
       ]);
     }
+    if (!load(K.reacts)) {
+      save(K.reacts, [
+        { target_key: "article:a-sample1", user_id: "ed-olivia", kind: "like", created_at: now() },
+        { target_key: "article:a-sample1", user_id: "ed-dohyun", kind: "thoughtful", created_at: now() }
+      ]);
+    }
+    if (!load(K.comments)) {
+      save(K.comments, [
+        { id: "c-sample1", target_key: "article:a-sample1", author_id: "ed-olivia", status: "visible",
+          body: "Interesting look at how rules play out in daily school life — did teachers notice a change in afternoon classes too?",
+          created_at: now() }
+      ]);
+    }
 
     const users = () => load(K.users) || [];
     const arts = () => load(K.arts) || [];
+    const reacts = () => load(K.reacts) || [];
+    const cmts = () => load(K.comments) || [];
     const me = () => { const id = load(K.me); return users().find(u => u.id === id) || null; };
     const pub = u => u && { id: u.id, display_name: u.display_name, grade: u.grade, role: u.role, suspended: !!u.suspended };
     const editor = () => { const m = me(); if (!m || m.role !== "editor") throw new Error("Editors only."); return m; };
@@ -229,6 +246,80 @@
         else if (action === "restore") Object.assign(a, { status: "published", review_note: null, reviewed_by: m.id, reviewed_at: now() });
         else if (action === "delete") list = list.filter(x => x.id !== id);
         save(K.arts, list);
+      },
+      async reactions(targetKey) {
+        const m = me();
+        const rows = reacts().filter(r => r.target_key === targetKey);
+        const counts = { like: 0, thoughtful: 0 };
+        const mine = { like: false, thoughtful: false };
+        rows.forEach(r => {
+          if (counts[r.kind] !== undefined) counts[r.kind]++;
+          if (m && r.user_id === m.id && mine[r.kind] !== undefined) mine[r.kind] = true;
+        });
+        return { ready: true, counts, mine };
+      },
+      async toggleReaction(targetKey, kind) {
+        if (!REACTION_KINDS.includes(kind)) throw new Error("Unknown reaction.");
+        const m = me();
+        if (!m) throw new Error("Please log in to react.");
+        if (m.suspended) throw new Error("Your account is paused.");
+        let list = reacts();
+        const idx = list.findIndex(r => r.target_key === targetKey && r.user_id === m.id && r.kind === kind);
+        if (idx >= 0) list.splice(idx, 1);
+        else list.push({ target_key: targetKey, user_id: m.id, kind, created_at: now() });
+        save(K.reacts, list);
+        return this.reactions(targetKey);
+      },
+      async comments(targetKey) {
+        const list = cmts().filter(c => c.target_key === targetKey && c.status === "visible")
+          .sort((a, b) => a.created_at.localeCompare(b.created_at))
+          .map(c => {
+            const u = users().find(x => x.id === c.author_id) || {};
+            return { ...c, author_name: u.display_name || "Member", author_grade: u.grade || "", by_editor: u.role === "editor" };
+          });
+        return { ready: true, items: list };
+      },
+      async addComment(targetKey, body) {
+        const m = me();
+        if (!m) throw new Error("Please log in to post a comment.");
+        if (m.suspended) throw new Error("Your account is paused, so you can't post comments right now.");
+        const cleanBody = String(body || "").trim();
+        if (cleanBody.length < 2) throw new Error("Write at least 2 characters.");
+        if (cleanBody.length > 1000) throw new Error("Comments must be 1,000 characters or fewer.");
+        const list = cmts();
+        const row = { id: uid(), target_key: targetKey, author_id: m.id, body: cleanBody, status: "visible", created_at: now() };
+        list.push(row);
+        save(K.comments, list);
+        return { ...row, author_name: m.display_name, author_grade: m.grade, by_editor: m.role === "editor" };
+      },
+      async deleteOwnComment(id) {
+        const m = me();
+        if (!m) throw new Error("Please log in first.");
+        const list = cmts();
+        const target = list.find(c => c.id === id);
+        if (!target || target.author_id !== m.id) throw new Error("You can only delete your own comments.");
+        save(K.comments, list.filter(c => c.id !== id));
+      },
+      async adminComments() {
+        editor();
+        return {
+          ready: true,
+          items: cmts().slice().sort((a, b) => b.created_at.localeCompare(a.created_at)).map(c => {
+            const u = users().find(x => x.id === c.author_id) || {};
+            return { ...c, author_name: u.display_name || "Member", author_grade: u.grade || "", by_editor: u.role === "editor", author_email: u.email || "" };
+          })
+        };
+      },
+      async moderateComment(id, action) {
+        editor();
+        let list = cmts();
+        const c = list.find(x => x.id === id);
+        if (!c) throw new Error("Comment not found.");
+        if (action === "hide") c.status = "hidden";
+        else if (action === "restore") c.status = "visible";
+        else if (action === "delete") list = list.filter(x => x.id !== id);
+        else throw new Error("Unknown action");
+        save(K.comments, list);
       },
       async aiPhotoPick() { throw new Error("AI Photo Pick works on the live site only (demo mode has no AI server)."); },
       async aiFeedback() { throw new Error("AI Feedback works on the live site only (demo mode has no AI server)."); },
@@ -378,6 +469,80 @@
       async member(id, action) { await ready; ok(await sb.rpc("admin_member", { p_id: id, p_action: action })); },
       async managed() { await ready; return ok(await sb.from("articles").select(JOIN).in("status", ["published", "removed"]).order("published_at", { ascending: false })).map(flat); },
       async manage(id, action, note) { await ready; ok(await sb.rpc("admin_article", { p_id: id, p_action: action, p_note: note || null })); },
+      async reactions(targetKey) {
+        await ready;
+        const counts = { like: 0, thoughtful: 0 };
+        const mine = { like: false, thoughtful: false };
+        const res = await sb.from("public_reaction_counts").select("kind, count").eq("target_key", targetKey);
+        if (res.error) {
+          if (isMissingEngagement(res.error.message)) return { ready: false, counts, mine };
+          throw new Error(res.error.message);
+        }
+        (res.data || []).forEach(r => { if (counts[r.kind] !== undefined) counts[r.kind] = Number(r.count) || 0; });
+        const u = await user();
+        if (u) {
+          const own = await sb.from("article_reactions").select("kind").eq("target_key", targetKey).eq("user_id", u.id);
+          if (!own.error) (own.data || []).forEach(r => { if (mine[r.kind] !== undefined) mine[r.kind] = true; });
+        }
+        return { ready: true, counts, mine };
+      },
+      async toggleReaction(targetKey, kind) {
+        if (!REACTION_KINDS.includes(kind)) throw new Error("Unknown reaction.");
+        const u = await user();
+        if (!u) throw new Error("Please log in to react.");
+        const existing = await sb.from("article_reactions").select("kind").eq("target_key", targetKey).eq("user_id", u.id).eq("kind", kind).maybeSingle();
+        if (existing.error) {
+          if (isMissingEngagement(existing.error.message)) throw new Error("Reactions are being set up — check back shortly.");
+          throw new Error(existing.error.message);
+        }
+        if (existing.data) {
+          ok(await sb.from("article_reactions").delete().eq("target_key", targetKey).eq("user_id", u.id).eq("kind", kind));
+        } else {
+          const ins = await sb.from("article_reactions").insert({ target_key: targetKey, kind });
+          if (ins.error && !/duplicate key|23505/i.test(ins.error.message || "")) throw new Error(ins.error.message);
+        }
+        return this.reactions(targetKey);
+      },
+      async comments(targetKey) {
+        await ready;
+        const res = await sb.from("public_comments").select("*").eq("target_key", targetKey).order("created_at", { ascending: true });
+        if (res.error) {
+          if (isMissingEngagement(res.error.message)) return { ready: false, items: [] };
+          throw new Error(res.error.message);
+        }
+        return { ready: true, items: res.data || [] };
+      },
+      async addComment(targetKey, body) {
+        const u = await user();
+        if (!u) throw new Error("Please log in to post a comment.");
+        const cleanBody = String(body || "").trim();
+        if (cleanBody.length < 2) throw new Error("Write at least 2 characters.");
+        if (cleanBody.length > 1000) throw new Error("Comments must be 1,000 characters or fewer.");
+        const ins = await sb.from("article_comments").insert({ target_key: targetKey, body: cleanBody }).select("id").single();
+        if (ins.error) {
+          if (isMissingEngagement(ins.error.message)) throw new Error("Comments are being set up — check back shortly.");
+          throw new Error(ins.error.message);
+        }
+        return ins.data;
+      },
+      async deleteOwnComment(id) {
+        const u = await user();
+        if (!u) throw new Error("Please log in first.");
+        ok(await sb.from("article_comments").delete().eq("id", id).eq("author_id", u.id));
+      },
+      async adminComments() {
+        await ready;
+        const res = await sb.rpc("admin_comments");
+        if (res.error) {
+          if (isMissingEngagement(res.error.message)) return { ready: false, items: [] };
+          throw new Error(res.error.message);
+        }
+        return { ready: true, items: res.data || [] };
+      },
+      async moderateComment(id, action) {
+        await ready;
+        ok(await sb.rpc("admin_comment", { p_id: id, p_action: action }));
+      },
       // AI Photo Pick runs in the ai-photo-pick Edge Function (the Anthropic key stays server-side).
       aiPhotoPick(payload) { return invokeFn("ai-photo-pick", payload); },
       aiFeedback(payload) { return invokeFn("ai-feedback", payload); },
@@ -385,5 +550,5 @@
     };
   }
 
-  window.TL = Object.assign(LIVE ? liveApi() : demoApi(), { LIVE, SECTIONS, SUBCATEGORIES, CATEGORIES, STATUS, GRADES, parseCategory, formatCategory, safeUrl, checkArticle });
+  window.TL = Object.assign(LIVE ? liveApi() : demoApi(), { LIVE, SECTIONS, SUBCATEGORIES, CATEGORIES, STATUS, GRADES, REACTION_KINDS, parseCategory, formatCategory, safeUrl, checkArticle });
 })();

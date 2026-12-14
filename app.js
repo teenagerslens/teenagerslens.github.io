@@ -761,6 +761,7 @@
     }
 
     shell.append(linkList(issue.sources));
+    engagementSection(shell, "briefing:" + b.date + ":" + issueNum);
 
     const pager = el("nav", "story-pager");
     pager.setAttribute("aria-label", "Daily 5 story navigation");
@@ -916,6 +917,206 @@
     const body = el("div", "article-body");
     cleanBody.split(/\n\s*\n/).forEach(p => body.append(el("p", null, p.trim())));
     mount.append(body, linkList(a.sources));
+    if (!a.status || a.status === "published") engagementSection(mount, "article:" + a.id);
+  }
+
+  // ---------- Reader Engagement: Reactions + Member-only Comments ----------
+  function reactionSvg(kind) {
+    const ns = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(ns, "svg");
+    svg.setAttribute("viewBox", "0 0 24 24"); svg.setAttribute("width", "16"); svg.setAttribute("height", "16");
+    svg.setAttribute("fill", "none"); svg.setAttribute("stroke", "currentColor");
+    svg.setAttribute("stroke-width", "1.9"); svg.setAttribute("stroke-linecap", "round"); svg.setAttribute("stroke-linejoin", "round");
+    svg.setAttribute("aria-hidden", "true");
+    const p = document.createElementNS(ns, "path");
+    if (kind === "like") {
+      p.setAttribute("d", "M12 20.4s-7.5-4.7-9.4-9.1C1.2 8 3 4.8 6.4 4.5c2-.2 3.7.9 4.6 2.3.9-1.4 2.6-2.5 4.6-2.3 3.4.3 5.2 3.5 3.8 6.8-1.9 4.4-9.4 9.1-9.4 9.1Z");
+    } else {
+      p.setAttribute("d", "M12 3l1.9 5.2L19 10l-5.1 1.8L12 17l-1.9-5.2L5 10l5.1-1.8L12 3Z");
+    }
+    svg.append(p);
+    return svg;
+  }
+
+  function targetLinkFromKey(key) {
+    const s = String(key || "");
+    if (s.startsWith("article:")) return { href: "article.html?id=" + encodeURIComponent(s.slice(8)), label: "Article" };
+    if (s.startsWith("briefing:")) {
+      const parts = s.split(":");
+      if (parts.length >= 3) return { href: `briefing.html?d=${encodeURIComponent(parts[1])}&issue=${encodeURIComponent(parts[2])}`, label: `Daily 5 · ${parts[1]} #${parts[2]}` };
+    }
+    return { href: "articles.html", label: s || "Story" };
+  }
+
+  async function engagementSection(mount, targetKey) {
+    const wrap = el("section", "engagement");
+    wrap.setAttribute("aria-label", "Reader reactions and discussion");
+    mount.append(wrap);
+
+    const me = await sessionP;
+    let reactState, cmtState;
+    try {
+      [reactState, cmtState] = await Promise.all([S.reactions(targetKey), S.comments(targetKey)]);
+    } catch (e) {
+      wrap.append(el("p", "muted", "Could not load reader discussion right now."));
+      return;
+    }
+
+    if (!reactState.ready && !cmtState.ready) {
+      wrap.append(el("p", "muted engagement-pending", "Reader reactions and member comments will open here once enabled by the editors."));
+      return;
+    }
+
+    // 1) Reactions Bar
+    const reactWrap = el("div", "reaction-bar");
+    const reactPrompt = el("span", "reaction-label", "Reader response");
+    const reactBtns = el("div", "reaction-buttons");
+    const reactMsg = msgBox();
+    const btns = {};
+
+    [["like", "Like"], ["thoughtful", "Thoughtful"]].forEach(([kind, label]) => {
+      const b = el("button", "react-btn"); b.type = "button"; b.dataset.kind = kind;
+      const countEl = el("span", "react-count", "0");
+      b.append(reactionSvg(kind), el("span", "react-text", label), countEl);
+      b.onclick = async () => {
+        reactMsg.replaceChildren();
+        if (!me) {
+          reactMsg.append("Log in to react to stories. ", (() => { const a = el("a", "permalink", "Log in →"); a.href = "write.html"; return a; })());
+          return;
+        }
+        if (me.needsProfile) {
+          reactMsg.append("Finish your public profile first. ", (() => { const a = el("a", "permalink", "Complete profile →"); a.href = "write.html"; return a; })());
+          return;
+        }
+        if (me.suspended) { reactMsg.textContent = "Your account is paused."; return; }
+        b.disabled = true;
+        try {
+          reactState = await S.toggleReaction(targetKey, kind);
+          paintReactions();
+        } catch (err) {
+          reactMsg.textContent = err.message;
+        } finally {
+          b.disabled = false;
+        }
+      };
+      btns[kind] = { b, countEl };
+      reactBtns.append(b);
+    });
+
+    function paintReactions() {
+      [["like", "Like"], ["thoughtful", "Thoughtful"]].forEach(([kind]) => {
+        const active = !!(reactState.mine && reactState.mine[kind]);
+        btns[kind].b.setAttribute("aria-pressed", String(active));
+        btns[kind].b.classList.toggle("is-active", active);
+        btns[kind].countEl.textContent = String((reactState.counts && reactState.counts[kind]) || 0);
+      });
+    }
+    paintReactions();
+    reactWrap.append(reactPrompt, reactBtns);
+    wrap.append(reactWrap, reactMsg);
+
+    // 2) Member-only Comments
+    const cmtWrap = el("div", "comments-section");
+    const head = el("div", "comments-head");
+    const countBadge = el("span", "comments-count", String((cmtState.items || []).length));
+    const titleH = el("h3", "comments-title");
+    titleH.append("Reader Discussion ", countBadge);
+    head.append(titleH, el("p", "comments-rule", "Members only · Public name & grade shown · Keep discussion respectful."));
+    cmtWrap.append(head);
+
+    const formArea = el("div", "comment-composer");
+    if (!me) {
+      const gate = el("div", "comment-gate");
+      gate.append(el("p", null, "Sign in with a free teen reporter account to share your perspective on this story."));
+      const loginLink = el("a", "btn", "Log in to comment");
+      loginLink.href = "write.html";
+      gate.append(loginLink);
+      formArea.append(gate);
+    } else if (me.needsProfile) {
+      const gate = el("div", "comment-gate");
+      gate.append(el("p", null, "Complete your public name and grade on the Write page before commenting."));
+      const profLink = el("a", "btn", "Complete profile");
+      profLink.href = "write.html";
+      gate.append(profLink);
+      formArea.append(gate);
+    } else if (me.suspended) {
+      formArea.append(el("p", "notice", "Your account is paused, so you can't post comments right now."));
+    } else {
+      const f = el("form", "comment-form");
+      const asLine = el("p", "comment-as", "Commenting as " + byline({ author_name: me.display_name, author_grade: me.grade, by_editor: me.role === "editor" }));
+      const ta = input("textarea", "comment_body", { rows: "3", maxlength: "1000", required: "", placeholder: "Share a thoughtful perspective or follow-up question…" });
+      const foot = el("div", "comment-form-foot");
+      const counter = el("span", "hint comment-counter", "0 / 1000");
+      ta.oninput = () => { counter.textContent = ta.value.trim().length + " / 1000"; };
+      const submitBtn = el("button", "btn", "Post comment");
+      const cm = msgBox();
+      foot.append(counter, submitBtn);
+      f.append(asLine, ta, foot, cm);
+      f.onsubmit = async e => {
+        e.preventDefault();
+        cm.textContent = "";
+        submitBtn.disabled = true;
+        try {
+          await S.addComment(targetKey, ta.value);
+          ta.value = "";
+          counter.textContent = "0 / 1000";
+          await reloadComments();
+        } catch (err) {
+          cm.textContent = err.message;
+        } finally {
+          submitBtn.disabled = false;
+        }
+      };
+      formArea.append(f);
+    }
+    cmtWrap.append(formArea);
+
+    const listEl = el("div", "comment-list");
+    cmtWrap.append(listEl);
+    wrap.append(cmtWrap);
+
+    function renderComments(items) {
+      countBadge.textContent = String(items.length);
+      listEl.replaceChildren();
+      if (!items.length) {
+        listEl.append(el("p", "muted comment-empty", "No comments yet. Be the first member to start the conversation."));
+        return;
+      }
+      items.forEach(c => {
+        const item = el("article", "comment-item");
+        const meta = el("div", "comment-meta");
+        const who = el("div", "comment-who");
+        who.append(el("span", "comment-author", byline(c)));
+        if (c.created_at) who.append(el("span", "comment-date", niceDate(c.created_at)));
+        meta.append(who);
+        const tools = el("div", "comment-tools");
+        const itemMsg = msgBox();
+        if (me && !me.needsProfile && c.author_id === me.id) {
+          tools.append(act("Delete", "comment-action danger", async () => {
+            await S.deleteOwnComment(c.id);
+            await reloadComments();
+          }, itemMsg, "Delete your comment?"));
+        } else if (me && me.role === "editor") {
+          tools.append(act("Hide", "comment-action danger", async () => {
+            await S.moderateComment(c.id, "hide");
+            await reloadComments();
+          }, itemMsg, "Hide this comment from public view?"));
+        }
+        if (tools.children.length) meta.append(tools);
+        const bodyP = el("p", "comment-body", c.body);
+        item.append(meta, bodyP);
+        if (itemMsg.textContent) item.append(itemMsg);
+        else item.append(itemMsg);
+        listEl.append(item);
+      });
+    }
+
+    async function reloadComments() {
+      cmtState = await S.comments(targetKey);
+      renderComments(cmtState.items || []);
+    }
+
+    renderComments(cmtState.items || []);
   }
 
   // ---------- Write: login / sign-up / article form ----------
@@ -1189,10 +1390,46 @@
     search.oninput = draw; draw();
   }
 
+  async function commentsTab(mount, redraw) {
+    const res = await S.adminComments();
+    if (!res.ready) {
+      mount.append(el("p", "notice", "Comments tables aren't installed yet. Run site/engagement.sql once in Supabase SQL Editor."));
+      return;
+    }
+    const list = res.items || [];
+    const vis = list.filter(c => c.status === "visible").length;
+    const hid = list.filter(c => c.status === "hidden").length;
+    mount.append(el("p", null, vis + " visible, " + hid + " hidden."));
+    if (!list.length) return mount.append(el("p", "muted", "No reader comments yet."));
+    list.forEach(c => {
+      const card = el("article", "card comment-admin-card");
+      const top = el("div", "card-top");
+      top.append(el("span", "status " + (c.status === "visible" ? "status-published" : "status-removed"), c.status === "visible" ? "Visible" : "Hidden"));
+      const t = targetLinkFromKey(c.target_key);
+      const tLink = el("a", "chip-static", t.label + " ↗");
+      tLink.href = t.href;
+      top.append(tLink);
+      const m = msgBox(), actions = el("div", "actions");
+      if (c.status === "visible") {
+        actions.append(act("Hide", "btn-ghost", async () => { await S.moderateComment(c.id, "hide"); redraw(); }, m));
+      } else {
+        actions.append(act("Restore", "btn-ghost", async () => { await S.moderateComment(c.id, "restore"); redraw(); }, m));
+      }
+      actions.append(act("Delete", "btn-ghost danger", async () => { await S.moderateComment(c.id, "delete"); redraw(); }, m, "Delete this comment permanently?"));
+      card.append(
+        top,
+        el("p", "byline", byline(c) + (c.author_email ? " · " + c.author_email : "") + (c.created_at ? " · " + niceDate(c.created_at) : "")),
+        el("p", "comment-body", c.body),
+        actions, m
+      );
+      mount.append(card);
+    });
+  }
+
   async function adminPage(mount) {
     const me = await sessionP;
     if (!me || me.needsProfile || me.role !== "editor") return mount.append(el("p", "muted", "This page is for the Co-Editors only."));
-    const TABS = [["review", "Review queue"], ["published", "Published"], ["members", "Members"]];
+    const TABS = [["review", "Review queue"], ["published", "Published"], ["comments", "Comments"], ["members", "Members"]];
     let cur = TABS.find(t => t[0] === location.hash.slice(1)) ? location.hash.slice(1) : "review";
     const bar = el("div", "section-tabs"); bar.setAttribute("role", "group"); bar.setAttribute("aria-label", "Admin sections");
     const body = el("div");
@@ -1202,6 +1439,7 @@
       try {
         if (cur === "review") await reviewTab(body);
         else if (cur === "published") await publishedTab(body, draw);
+        else if (cur === "comments") await commentsTab(body, draw);
         else await membersTab(body, me, draw);
       } catch (e) { fail(body, e); }
     }

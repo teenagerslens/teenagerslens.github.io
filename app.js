@@ -3,6 +3,33 @@
 (function () {
   const S = window.TL;
   const page = document.body.dataset.page;
+  const searchIndex = window.TL_SEARCH || { articles: {}, briefings: {} };
+  const articleHref = id => searchIndex.articles[id] || "article.html?id=" + encodeURIComponent(id);
+  const briefingHref = (date, issue) => searchIndex.briefings[date + ":" + issue] || `briefing.html?d=${encodeURIComponent(date)}&issue=${issue}`;
+  function storyMetadata({ title, text, image, url, authors, date, section }) {
+    document.title = title + " — The Teenagers' Lens";
+    const description = String(text || "").replace(/[*#>]/g, "").replace(/\s+/g, " ").trim().slice(0, 165);
+    const meta = (key, value, property = false) => {
+      const attr = property ? "property" : "name";
+      let n = document.querySelector(`meta[${attr}="${key}"]`);
+      if (!n) { n = document.createElement("meta"); n.setAttribute(attr, key); document.head.append(n); }
+      n.content = value;
+    };
+    const absolute = new URL(url, location.href).href;
+    let canonical = document.querySelector('link[rel="canonical"]');
+    if (!canonical) { canonical = document.createElement("link"); canonical.rel = "canonical"; document.head.append(canonical); }
+    canonical.href = absolute;
+    meta("description", description); meta("author", authors.join(", "));
+    meta("og:title", title, true); meta("og:description", description, true); meta("og:url", absolute, true); meta("og:type", "article", true);
+    meta("og:image", new URL(image || "hero-skyline.jpg", location.href).href, true);
+    if (date) meta("article:published_time", date, true);
+    let schema = document.getElementById("story-schema");
+    if (!schema) { schema = document.createElement("script"); schema.id = "story-schema"; schema.type = "application/ld+json"; document.head.append(schema); }
+    const data = { "@context": "https://schema.org", "@type": String(section || "").startsWith("Opinion") ? "Article" : "NewsArticle", headline: title, description, url: absolute, mainEntityOfPage: absolute, author: authors.map(name => ({ "@type": "Person", name })), publisher: { "@type": "NewsMediaOrganization", name: "The Teenagers' Lens", url: "https://teenagerslens.github.io/" }, inLanguage: "en", articleSection: section || "Editors' Daily 5" };
+    if (date) data.datePublished = date;
+    if (image) data.image = [new URL(image, location.href).href];
+    schema.textContent = JSON.stringify(data);
+  }
   const $ = id => document.getElementById(id);
 
   function el(tag, cls, text) {
@@ -552,8 +579,9 @@
       img.src = s.src;
     };
     const preloadAhead = () => {
+      if (navigator.connection?.saveData) return;
       preloadScene(deck[(idx + 1) % deck.length]);
-      preloadScene(deck[(idx + 2) % deck.length]);
+      if (!matchMedia("(max-width: 820px)").matches && !navigator.connection?.saveData) preloadScene(deck[(idx + 2) % deck.length]);
     };
 
     loadCachedWeather();
@@ -696,7 +724,7 @@
 
   function issueCard(issue, i, briefingDate) {
     const art = el("article", i === 0 ? "issue issue-lead" : "issue issue-story");
-    const storyHref = briefingDate ? `briefing.html?d=${encodeURIComponent(briefingDate)}&issue=${i + 1}` : null;
+    const storyHref = briefingDate ? briefingHref(briefingDate, i + 1) : null;
     const copy = el("div", "issue-copy");
     const head = el("header", "issue-head");
     head.append(el("span", "issue-num", String(i + 1).padStart(2, "0")));
@@ -752,7 +780,8 @@
     const idx = issueNum - 1;
     const issue = (b.issues || [])[idx];
     if (!issue) return mount.append(el("p", "muted", "Story not found."));
-    document.title = issue.headline + " — The Teenagers' Lens";
+    mount.replaceChildren();
+    storyMetadata({ title: issue.headline, text: issue.fact, image: safeImgSrc(issue.image), url: briefingHref(b.date, issueNum), authors: ["Dohyun Lee", "Olivia Han"], date: b.date });
     const backRow = el("div", "inline-links story-top-links");
     const allLink = el("a", "permalink", "All 5 stories from " + niceDate(b.date) + " →");
     allLink.href = "briefing.html?d=" + encodeURIComponent(b.date);
@@ -765,7 +794,7 @@
     if (b.sample) top.append(sampleBadge());
 
     const shell = el("article", "article-shell");
-    shell.append(top, el("h2", "briefing-title", issue.headline),
+    shell.append(top, el("h1", "briefing-title", issue.headline),
       el("p", "byline", "By Dohyun Lee & Olivia Han · Co-Editors-in-Chief · " + storyMetaLine((issue.story || []).join(" ") || issue.fact, (issue.sources || []).length)));
 
     const imgSrc = safeImgSrc(issue.image);
@@ -798,12 +827,12 @@
     pager.setAttribute("aria-label", "Daily 5 story navigation");
     if (idx > 0) {
       const prev = el("a", "permalink", "← Previous: " + b.issues[idx - 1].headline);
-      prev.href = `briefing.html?d=${encodeURIComponent(b.date)}&issue=${idx}`;
+      prev.href = briefingHref(b.date, idx);
       pager.append(prev);
     }
     if (idx + 1 < (b.issues || []).length) {
       const next = el("a", "permalink", "Next: " + b.issues[idx + 1].headline + " →");
-      next.href = `briefing.html?d=${encodeURIComponent(b.date)}&issue=${idx + 2}`;
+      next.href = briefingHref(b.date, idx + 2);
       pager.append(next);
     }
 
@@ -874,7 +903,7 @@
     if (opts.status) top.append(el("span", "status status-" + a.status, S.STATUS[a.status] || a.status));
     const h = el("h3", "card-title");
     const link = el("a", null, a.title);
-    link.href = (opts.edit ? "write.html?id=" : "article.html?id=") + encodeURIComponent(a.id);
+    link.href = opts.edit ? "write.html?id=" + encodeURIComponent(a.id) : articleHref(a.id);
     h.append(link);
     card.append(top, h, el("p", "byline", byline(a) + (a.published_at ? " · " + niceDate(a.published_at) : "")));
     if (!opts.status) {
@@ -932,10 +961,15 @@
   }
 
   async function articlePage(mount) {
-    const id = new URLSearchParams(location.search).get("id");
+    const id = document.body.dataset.articleId || new URLSearchParams(location.search).get("id");
     let a;
     try { a = id && await S.article(id); } catch (e) { return fail(mount, e); }
-    if (!a) return mount.append(el("p", "muted", "Article not found, or it hasn't been published yet."));
+    if (!a) {
+      mount.replaceChildren(el("p", "muted", "Article not found, or it hasn't been published yet."));
+      const robots = document.createElement("meta"); robots.name = "robots"; robots.content = "noindex"; document.head.append(robots);
+      document.getElementById("story-schema")?.remove(); return;
+    }
+    mount.replaceChildren();
     document.title = a.title + " — The Teenagers' Lens";
     if (a.status && a.status !== "published") mount.append(el("p", "notice", "Not public yet — status: " + (S.STATUS[a.status] || a.status)));
     const top = el("div", "card-top");
@@ -943,7 +977,8 @@
     if (a.by_editor) top.append(igBadge());
     if (a.sample) top.append(sampleBadge());
     const { image, subtitle, cleanBody } = extractArticleMedia(a);
-    mount.append(top, el("h2", "briefing-title", a.title));
+    storyMetadata({ title: a.title, text: subtitle || cleanBody, image, url: articleHref(a.id), authors: [a.author_name], date: a.published_at, section: a.category });
+    mount.append(top, el("h1", "briefing-title", a.title));
     if (subtitle) mount.append(el("p", "article-subtitle", subtitle));
     mount.append(el("p", "byline", byline(a) + (a.published_at ? " · " + niceDate(a.published_at) : "")));
     if (image) mount.append(mediaFigure(image, a.title, null, "article-hero-media", true));
@@ -2521,8 +2556,8 @@
   }
   if (page === "briefing") {
     const sp = new URLSearchParams(location.search);
-    const d = sp.get("d");
-    const issueIdx = parseInt(sp.get("issue"), 10);
+    const d = document.body.dataset.briefingDate || sp.get("d");
+    const issueIdx = parseInt(document.body.dataset.issue || sp.get("issue"), 10);
     const b = briefings.find(x => x.date === d) || briefings[0];
     if (b && issueIdx >= 1 && issueIdx <= (b.issues || []).length) {
       briefingSingleView(b, issueIdx, $("briefing"));

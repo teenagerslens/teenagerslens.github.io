@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;0,8..60,700;1,8..60,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20">
+<link rel="stylesheet" href="style.css?v=22">
 <link rel="icon" type="image/svg+xml" href="favicon.svg?v=1">
 </head>
 <body data-page="about">
@@ -52,7 +52,7 @@
 
     <h2>How stories are organized</h2>
     <ul>
-      <li><strong>Editors' Daily 5</strong> — every day the Co-Editors pick five global stories and explain each one in two lines: the Fact, and Why it matters.</li>
+      <li><strong>Editors' Daily 5</strong> — the Co-Editors select 3 major global stories and 2 trending topics. Each story has a short bullet summary and a full page with context and links to its sources.</li>
       <li><strong>Article</strong> — fact-checked reporting by teen writers across <em>Politics, Econ, Tech, Environment, Culture, Sports, and Book</em>.</li>
       <li><strong>Opinion</strong> — columns, essays, and book/issue commentary across the same seven topics (<em>Politics, Econ, Tech, Environment, Culture, Sports, and Book</em>). Nothing goes public until an editor has checked it.</li>
     </ul>
@@ -60,7 +60,7 @@
     <h2>No side taken</h2>
     <p>The Teenagers' Lens does not support any party, government, company or ideology. We report what happened, show why it matters, and where people disagree we lay out the main views fairly. Pieces marked <em>Opinion</em> are the writer's own view, not the platform's.</p>
 
-    <h2>How we check facts</h2>
+    <h2 id="editorial-standard">How we check facts</h2>
     <ul>
       <li>Every fact and number is cross-checked with <strong>at least two credible sources</strong> (for example Reuters, AP, BBC, Financial Times, Bloomberg, IMF, OECD, UN, or official data).</li>
       <li>No figure goes up without a source. If we can't confirm it, we leave it out.</li>
@@ -68,6 +68,14 @@
       <li>Mistakes are corrected openly, with a note.</li>
     </ul>
 
+    <div class="source-example" aria-label="Dated sourcing example">
+      <h3>Source check: Ukraine at the G20</h3>
+      <p>From our <a href="briefing-2026-12-15-1.html">Daily 5 edition of <time datetime="2026-12-15">15 December 2026</time></a>.</p>
+      <p>G20 leaders urged Putin to end the Ukraine war; he addressed the summit remotely.</p>
+      <p>Compare the reporting: <a href="https://www.theguardian.com/australia-news/2026/dec/15/it-needs-to-end-now-albanese-joins-chorus-of-g20-leaders-demanding-putin-stop-ukraine-war">The Guardian</a> · <a href="https://www.aljazeera.com/news/liveblog/2026/12/14/live-trump-hosts-world-leaders-near-miami-for-g20-summit">Al Jazeera</a>.</p>
+    </div>
+    <h2 id="corrections">Corrections and questions</h2>
+    <p>Spotted a possible error? Send the article link, the passage in question and a supporting source to <a href="https://www.instagram.com/teenagerslens/">@teenagerslens on Instagram</a>. The editors will review the report; confirmed corrections are noted with the article. Please do not include private information about young writers.</p>
     <h2>Fact vs. Why it matters</h2>
     <div class="legend">
       <div class="fact"><span class="label">Fact</span><p>What happened — verified, one line.</p></div>
@@ -95,6 +103,7 @@
 <script src="config.js"></script>
 <script src="briefings.js?v=9"></script>
 <script src="store.js?v=18"></script>
-<script src="app.js?v=26"></script>
+<script src="search-manifest.js?v=1"></script>
+<script src="app.js?v=27"></script>
 </body>
 </html>

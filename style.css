@@ -2326,3 +2326,7 @@ body[data-page="studio"] .studio-collab-bar { position: sticky; top: 0; z-index:
 .editorial-standard ul { padding-left: 24px; }
 .source-example { border-top: 1px solid var(--line, #e3dfd6); margin-top: 20px; padding-top: 16px; }
 .source-example h3 { font-size: 20px; margin: 0 0 8px; }
+
+.editorial-strip { margin: 0 0 24px; padding: 14px 0; border-bottom: 1px solid var(--line, #e3dfd6); font-size: 14px; line-height: 1.55; }
+.editorial-strip p { margin: 0 0 6px; }
+.hero-compact-title > .section-label { font-family: var(--serif); font-size: clamp(26px, 4vw, 48px); color: inherit; border: 0; margin: 12px 0; }

@@ -2318,3 +2318,11 @@ body[data-page="studio"] .studio-collab-bar { position: sticky; top: 0; z-index:
 .faq details p { margin: 8px 0 0; font-family: var(--serif); font-size: 17px; line-height: 1.6; }
 
 .write-preview { margin-top: 22px; padding: 18px 20px; background: #fff; border: 1px dashed var(--line, #c9c4b8); border-radius: 12px; }
+
+/* Home: concise answers and dated sourcing example. */
+.hero-answer p { margin-bottom: 8px; }
+.hero-answer { margin-bottom: 16px; }
+.editorial-standard h2 { font-size: 24px; line-height: 1.3; margin: 0 0 16px; }
+.editorial-standard ul { padding-left: 24px; }
+.source-example { border-top: 1px solid var(--line, #e3dfd6); margin-top: 20px; padding-top: 16px; }
+.source-example h3 { font-size: 20px; margin: 0 0 8px; }

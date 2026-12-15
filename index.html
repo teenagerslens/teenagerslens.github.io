@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Teenagers' Lens — News by teens</title>
 <meta name="description" content="The Teenagers' Lens — a neutral news platform by teens: five fact-checked global stories a day from the editors, plus articles by teen reporters.">
+<meta name="author" content="The Teenagers’ Lens">
 <link rel="canonical" href="https://teenagerslens.github.io/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="The Teenagers' Lens">
@@ -14,12 +15,105 @@
 <meta property="og:image" content="https://teenagerslens.github.io/hero-skyline.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">
-{"@context": "https://schema.org", "@graph": [{"@type": "NewsMediaOrganization", "name": "The Teenagers' Lens", "url": "https://teenagerslens.github.io/", "sameAs": ["https://www.instagram.com/teenagerslens/"], "description": "A neutral news platform by teens.", "founder": [{"@type": "Person", "name": "Dohyun Lee"}, {"@type": "Person", "name": "Olivia Han"}]}, {"@type": "WebSite", "name": "The Teenagers' Lens", "url": "https://teenagerslens.github.io/", "inLanguage": "en"}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What is The Teenagers' Lens?", "acceptedAnswer": {"@type": "Answer", "text": "A neutral news platform by teenagers. It publishes five fact-checked global stories a day plus articles and opinion pieces written by teen reporters."}}, {"@type": "Question", "name": "How are the stories fact checked?", "acceptedAnswer": {"@type": "Answer", "text": "Each fact in the Daily 5 is cross-checked against at least two sources by teen editors, and the sources are listed under every story."}}, {"@type": "Question", "name": "What is the difference between Article and Opinion?", "acceptedAnswer": {"@type": "Answer", "text": "An Article is fact-based reporting. An Opinion is commentary and perspective. Both are labeled and both list their sources."}}, {"@type": "Question", "name": "Who can write for The Teenagers' Lens?", "acceptedAnswer": {"@type": "Answer", "text": "Any teenager who creates an account can submit an article or opinion piece. Reporters are shown by name and grade only."}}, {"@type": "Question", "name": "Who runs it and how is it reviewed?", "acceptedAnswer": {"@type": "Answer", "text": "Co-Editors-in-Chief Dohyun Lee and Olivia Han review every community submission before it goes public."}}]}]}
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "NewsMediaOrganization",
+      "@id": "https://teenagerslens.github.io/#organization",
+      "name": "The Teenagers’ Lens",
+      "url": "https://teenagerslens.github.io/",
+      "sameAs": [
+        "https://www.instagram.com/teenagerslens/"
+      ]
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://teenagerslens.github.io/#website",
+      "url": "https://teenagerslens.github.io/",
+      "name": "The Teenagers’ Lens",
+      "inLanguage": "en",
+      "publisher": {
+        "@id": "https://teenagerslens.github.io/#organization"
+      }
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://teenagerslens.github.io/#home",
+      "url": "https://teenagerslens.github.io/",
+      "name": "The Teenagers’ Lens — News by teens",
+      "inLanguage": "en",
+      "isPartOf": {
+        "@id": "https://teenagerslens.github.io/#website"
+      },
+      "author": {
+        "@id": "https://teenagerslens.github.io/#organization"
+      },
+      "editor": [
+        {
+          "@type": "Person",
+          "name": "Dohyun Lee"
+        },
+        {
+          "@type": "Person",
+          "name": "Olivia Han"
+        }
+      ],
+      "dateModified": "2026-12-15T02:08:23+00:00"
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://teenagerslens.github.io/#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What is The Teenagers’ Lens?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The Teenagers’ Lens is a neutral news platform run by teenagers, with global briefings, reporting and opinion."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What is included in the Daily 5?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Each edition brings together 5 stories: 3 major global news stories and 2 trending topics."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How are sources checked?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Our editorial standard is to cross-check each Daily 5 story against at least 2 sources. Readers can follow source links in each full briefing."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do Article and Opinion differ?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Article presents fact-based reporting. Opinion presents the writer’s views. The two formats are labeled separately."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Who reviews submissions?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Co-Editors-in-Chief Dohyun Lee and Olivia Han review community submissions before publication. Teenagers can submit reporting or opinion through the Write page."
+          }
+        }
+      ]
+    }
+  ]
+}
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;0,8..60,700;1,8..60,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20">
+<link rel="stylesheet" href="style.css?v=21">
 <link rel="icon" type="image/svg+xml" href="favicon.svg?v=1">
 </head>
 <body data-page="home">
@@ -63,7 +157,11 @@
     <div class="hero-bottom">
       <div class="glass-card">
         <h2>Five global stories a day, without the noise.</h2>
-        <p>Every fact is cross-checked against at least two sources by teen editors. Read today's briefing or publish your own reporting.</p>
+        <div class="hero-answer">
+<p>The Teenagers’ Lens is a neutral news platform run by teenagers.</p>
+<p>Daily 5 brings together 3 major global stories and 2 trending topics.</p>
+<p>Our standard: check each briefing against at least 2 sources, with links in the full story.</p>
+</div>
         <div class="glass-actions">
           <a class="glass-link" href="#daily-five">Read today's five <span class="arrow-dot" aria-hidden="true">▸</span></a>
           <a class="glass-link" href="write.html">Write for us <span class="arrow-dot" aria-hidden="true">▸</span></a>
@@ -85,11 +183,23 @@
 </div>
 
 <main class="wrap">
-  <section class="answer-box" aria-label="About The Teenagers' Lens">
-    <p><strong>The Teenagers' Lens is a neutral news platform run by teenagers.</strong></p>
-    <p>Every day the editors publish five global stories, each fact checked against at least two sources.</p>
-    <p>Teen reporters can submit articles and opinion pieces, which the Co-Editors-in-Chief Dohyun Lee and Olivia Han review before publication.</p>
-  </section>
+  <section class="answer-box editorial-standard" aria-labelledby="editorial-standard">
+<h2 id="editorial-standard">How we select and check our stories</h2>
+<ul>
+<li>5 stories per edition: 3 major news stories and 2 trending topics.</li>
+<li>At least 2 sources per Daily 5 story is our editorial standard.</li>
+<li>Article and Opinion are labeled separately.</li>
+</ul>
+<p>Co-Editors-in-Chief: Dohyun Lee and Olivia Han. <a href="about.html">About our team</a></p>
+<p><a href="#daily-five">Read the latest edition and its source links</a>.</p>
+
+    <div class="source-example" aria-label="Dated sourcing example">
+      <h3>Source check: Ukraine at the G20</h3>
+      <p>From our <a href="briefing.html?d=2026-12-15&amp;issue=1">Daily 5 edition of <time datetime="2026-12-15">15 December 2026</time></a>.</p>
+      <p>G20 leaders urged Putin to end the Ukraine war; he addressed the summit remotely.</p>
+      <p>Compare the reporting: <a href="https://www.theguardian.com/australia-news/2026/dec/15/it-needs-to-end-now-albanese-joins-chorus-of-g20-leaders-demanding-putin-stop-ukraine-war">The Guardian</a> · <a href="https://www.aljazeera.com/news/liveblog/2026/12/14/live-trump-hosts-world-leaders-near-miami-for-g20-summit">Al Jazeera</a>.</p>
+    </div>
+</section>
   <h2 class="section-label" id="daily-five">Editors' Daily 5</h2>
   <section id="latest" aria-label="Latest Editors' Daily 5"></section>
 
@@ -105,12 +215,12 @@
   <section id="archive" aria-labelledby="archive-title"></section>
   <h2 class="section-label" id="faq">Frequently asked questions</h2>
   <section class="faq" aria-labelledby="faq">
-    <details><summary><h3>What is The Teenagers' Lens?</h3></summary><p>A neutral news platform by teenagers. It publishes five fact-checked global stories a day plus articles and opinion pieces written by teen reporters.</p></details>
-    <details><summary><h3>How are the stories fact checked?</h3></summary><p>Each fact in the Daily 5 is cross-checked against at least two sources by teen editors, and the sources are listed under every story.</p></details>
-    <details><summary><h3>What is the difference between Article and Opinion?</h3></summary><p>An Article is fact-based reporting. An Opinion is commentary and perspective. Both are labeled and both list their sources.</p></details>
-    <details><summary><h3>Who can write for The Teenagers' Lens?</h3></summary><p>Any teenager who creates an account can submit an article or opinion piece. Reporters are shown by name and grade only.</p></details>
-    <details><summary><h3>Who runs it and how is it reviewed?</h3></summary><p>Co-Editors-in-Chief Dohyun Lee and Olivia Han review every community submission before it goes public.</p></details>
-  </section>
+<details><summary><h3>What is The Teenagers’ Lens?</h3></summary><p>The Teenagers’ Lens is a neutral news platform run by teenagers, with global briefings, reporting and opinion.</p></details>
+<details><summary><h3>What is included in the Daily 5?</h3></summary><p>Each edition brings together 5 stories: 3 major global news stories and 2 trending topics.</p></details>
+<details><summary><h3>How are sources checked?</h3></summary><p>Our editorial standard is to cross-check each Daily 5 story against at least 2 sources. Readers can follow source links in each full briefing.</p></details>
+<details><summary><h3>How do Article and Opinion differ?</h3></summary><p>Article presents fact-based reporting. Opinion presents the writer’s views. The two formats are labeled separately.</p></details>
+<details><summary><h3>Who reviews submissions?</h3></summary><p>Co-Editors-in-Chief Dohyun Lee and Olivia Han review community submissions before publication. Teenagers can submit reporting or opinion through the Write page.</p></details>
+</section>
 </main>
 
 <footer class="wrap">

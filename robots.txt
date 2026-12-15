@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /review.html
+Disallow: /studio.html
+Sitemap: https://teenagerslens.github.io/sitemap.xml

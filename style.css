@@ -2309,3 +2309,10 @@ body[data-page="studio"] .studio-collab-bar { position: sticky; top: 0; z-index:
 .article-body ul { font-family: var(--serif); font-size: 19px; line-height: 1.72; margin: 0 0 1.1em 1.2em; }
 .article-body blockquote { font-family: var(--serif); font-size: 19px; line-height: 1.7; margin: 0 0 1.1em; padding-left: 14px; border-left: 3px solid var(--accent, #999); color: var(--muted, #555); }
 .article-body a { color: var(--accent); }
+
+.answer-box { background: #fff; border: 1px solid var(--line, #e3dfd6); border-radius: 12px; padding: 16px 20px; margin: 0 0 28px; font-family: var(--serif); font-size: 18px; line-height: 1.55; }
+.answer-box p { margin: 0 0 6px; }
+.faq details { border-bottom: 1px solid var(--line, #e3dfd6); padding: 10px 0; }
+.faq summary { cursor: pointer; list-style: none; }
+.faq summary h3 { display: inline; font: 600 17px/1.4 var(--sans); }
+.faq details p { margin: 8px 0 0; font-family: var(--serif); font-size: 17px; line-height: 1.6; }

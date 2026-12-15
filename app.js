@@ -1321,6 +1321,23 @@
     }
     while (srcWrap.children.length < 2) addSrc();
 
+    const pvBtn = el("button", "btn-ghost", "Preview how it will look"); pvBtn.type = "button";
+    const pv = el("div", "write-preview"); pv.hidden = true;
+    pvBtn.onclick = () => {
+      pv.replaceChildren(el("p", "field-label", "Preview — this is how your article will appear (sample, not published)"));
+      const top = el("div", "card-top"); top.append(...categoryBadges(S.formatCategory(sec.value || "Article", sub.value || "Politics")));
+      pv.append(top, el("h2", "briefing-title", f.elements.title.value || "Your title here"));
+      if (f.elements.subtitle.value.trim()) pv.append(el("p", "article-subtitle", f.elements.subtitle.value.trim()));
+      pv.append(el("p", "byline", byline({ ...me, author_name: me.display_name, author_grade: me.grade, by_editor: me.role === "editor" }) + " · " + niceDate(new Date().toISOString())));
+      const img = safeImgSrc(coverInput.value); if (img) pv.append(mediaFigure(img, f.elements.title.value, null, "article-hero-media", true));
+      const box = el("div", "article-body"); renderBody(box, body.value.trim() || "Your article text appears here."); pv.append(box);
+      const urls = [...srcWrap.querySelectorAll("input")].map(i => i.value).filter(i => S.safeUrl(i));
+      if (urls.length) pv.append(linkList(urls.map(url => ({ url }))));
+      pv.hidden = false; pv.scrollIntoView({ behavior: "smooth", block: "start" });
+    };
+    f.insertBefore(pvBtn, f.querySelector("button.btn"));
+    f.append(pv);
+
     f.onsubmit = async e => {
       e.preventDefault();
       const a = { title: f.elements.title.value, subtitle: f.elements.subtitle.value, body: body.value,

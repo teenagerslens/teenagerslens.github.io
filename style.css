@@ -2316,3 +2316,5 @@ body[data-page="studio"] .studio-collab-bar { position: sticky; top: 0; z-index:
 .faq summary { cursor: pointer; list-style: none; }
 .faq summary h3 { display: inline; font: 600 17px/1.4 var(--sans); }
 .faq details p { margin: 8px 0 0; font-family: var(--serif); font-size: 17px; line-height: 1.6; }
+
+.write-preview { margin-top: 22px; padding: 18px 20px; background: #fff; border: 1px dashed var(--line, #c9c4b8); border-radius: 12px; }

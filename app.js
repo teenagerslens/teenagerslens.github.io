@@ -1405,7 +1405,8 @@
       const card = articleCard(a, { status: true });
       const m = msgBox(), actions = el("div", "actions");
       if (a.status === "published") {
-        const note = input("textarea", "note", { rows: "2", placeholder: "Why it's being taken down (the reporter sees this)" });
+        const note = input("textarea", "note", { rows: "2", placeholder: "Reason or what to change (the reporter sees this)" });
+        actions.append(act("Send back for changes", "btn-ghost", async () => { await S.manage(a.id, "changes", note.value); redraw(); }, m));
         actions.append(act("Take down", "btn-ghost", async () => { await S.manage(a.id, "remove", note.value); redraw(); }, m));
         card.append(field("Note", note));
       } else actions.append(act("Put back online", "btn-ghost", async () => { await S.manage(a.id, "restore"); redraw(); }, m));

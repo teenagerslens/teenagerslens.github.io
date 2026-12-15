@@ -62,6 +62,10 @@ begin
     if coalesce(trim(p_note), '') = '' then raise exception 'Write a note so the reporter knows why.'; end if;
     update public.articles set status = 'removed', review_note = trim(p_note), reviewed_by = auth.uid(), reviewed_at = now()
       where id = p_id and status = 'published';
+  elsif p_action = 'changes' then
+    if coalesce(trim(p_note), '') = '' then raise exception 'Write a note so the reporter knows what to change.'; end if;
+    update public.articles set status = 'changes_requested', review_note = trim(p_note), reviewed_by = auth.uid(), reviewed_at = now()
+      where id = p_id and status = 'published';
   elsif p_action = 'restore' then
     update public.articles set status = 'published', review_note = null, reviewed_by = auth.uid(), reviewed_at = now()
       where id = p_id and status = 'removed';

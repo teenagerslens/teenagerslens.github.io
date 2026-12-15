@@ -249,6 +249,7 @@
         let list = arts(); const a = list.find(x => x.id === id);
         if (!a) throw new Error("This article changed in the meantime. Refresh the page.");
         if (action === "remove") { if (!note) throw new Error("Write a note so the reporter knows why."); Object.assign(a, { status: "removed", review_note: note, reviewed_by: m.id, reviewed_at: now() }); }
+        else if (action === "changes") { if (!note) throw new Error("Write a note so the reporter knows what to change."); Object.assign(a, { status: "changes_requested", review_note: note, reviewed_by: m.id, reviewed_at: now() }); }
         else if (action === "restore") Object.assign(a, { status: "published", review_note: null, reviewed_by: m.id, reviewed_at: now() });
         else if (action === "delete") list = list.filter(x => x.id !== id);
         save(K.arts, list);

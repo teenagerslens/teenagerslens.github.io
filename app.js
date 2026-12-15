@@ -1296,6 +1296,21 @@
       body.focus(); body.selectionStart = body.selectionEnd = s + pre.length + 3;
     };
     const coverInput = input("url", "image_url", { placeholder: "https://… (optional editorial image URL)" });
+    const coverFile = input("file", "cover_file", { accept: "image/jpeg,image/png,image/webp" });
+    const coverNote = el("p", "hint");
+    const imageOk = url => new Promise(res => { const i = new Image(); const t = setTimeout(() => res(false), 8000); i.onload = () => { clearTimeout(t); res(true); }; i.onerror = () => { clearTimeout(t); res(false); }; i.src = url; });
+    const BAD_IMG = "That link isn't a photo. Right-click the photo and choose “Copy image address”, or upload the file instead.";
+    coverFile.onchange = async () => {
+      const file = coverFile.files[0]; if (!file) return;
+      coverNote.textContent = "Uploading…";
+      try { coverInput.value = await S.uploadImage(file); coverNote.textContent = "Photo uploaded ✓"; }
+      catch (err) { coverNote.textContent = err.message; coverFile.value = ""; }
+    };
+    coverInput.onchange = async () => {
+      if (!coverInput.value.trim()) { coverNote.textContent = ""; return; }
+      coverNote.textContent = "Checking photo…";
+      coverNote.textContent = (await imageOk(coverInput.value.trim())) ? "Photo found ✓" : BAD_IMG;
+    };
 
     const catRow = el("div", "cat-row");
     catRow.append(field("Main Category", sec), field("Subcategory", sub));
@@ -1303,7 +1318,8 @@
     f.append(field("Title", input("text", "title", { required: "", minlength: "5", maxlength: "150" })),
       field("Subtitle (optional)", input("text", "subtitle", { maxlength: "200", placeholder: "One line under the title" })),
       catRow,
-      field("Cover image (optional)", coverInput, "Direct link to a photo or illustration that fits your story."),
+      field("Cover image (optional)", coverInput, "Paste a direct link to a photo (right-click → Copy image address), or upload one below."),
+      field("Or upload a photo", coverFile, "JPG, PNG or WebP, up to 3 MB."), coverNote,
       field("Article", body, "At least 300 characters. Blank line between paragraphs. Formatting: ## Subheading, **bold**, *italic*, - bullet, > quote, [text](https://…). Keep facts and opinion separate."),
       addHead,
       el("p", "field-label", "Sources (at least 2 links)"), srcWrap, more,
@@ -1331,7 +1347,7 @@
       pv.append(el("p", "byline", byline({ ...me, author_name: me.display_name, author_grade: me.grade, by_editor: me.role === "editor" }) + " · " + niceDate(new Date().toISOString())));
       const img = safeImgSrc(coverInput.value); if (img) pv.append(mediaFigure(img, f.elements.title.value, null, "article-hero-media", true));
       const box = el("div", "article-body"); renderBody(box, body.value.trim() || "Your article text appears here."); pv.append(box);
-      const urls = [...srcWrap.querySelectorAll("input")].map(i => i.value).filter(i => S.safeUrl(i));
+      const urls = [...srcWrap.querySelectorAll("input[type=url]")].map(i => i.value).filter(i => S.safeUrl(i));
       if (urls.length) pv.append(linkList(urls.map(url => ({ url }))));
       pv.hidden = false; pv.scrollIntoView({ behavior: "smooth", block: "start" });
     };
@@ -1343,7 +1359,8 @@
       const a = { title: f.elements.title.value, subtitle: f.elements.subtitle.value, body: body.value,
         image_url: coverInput.value,
         category: S.formatCategory(sec.value, sub.value),
-        sources: [...srcWrap.querySelectorAll("input")].map(i => i.value).filter(Boolean) };
+        sources: [...srcWrap.querySelectorAll("input[type=url]")].map(i => i.value).filter(Boolean) };
+      if (a.image_url.trim() && !(await imageOk(a.image_url.trim()))) { m.textContent = BAD_IMG; coverNote.textContent = BAD_IMG; return; }
       try { await S.submit(a, cur && cur.id); location.href = "write.html?sent=1"; } catch (err) { m.textContent = err.message; }
     };
     mount.append(f);

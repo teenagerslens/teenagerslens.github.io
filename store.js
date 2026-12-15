@@ -244,6 +244,7 @@
         editor();
         return arts().filter(a => ["published", "removed"].includes(a.status)).map(withAuthor).sort((a, b) => (b.published_at || "").localeCompare(a.published_at || ""));
       },
+      async uploadImage() { throw new Error("Photo upload works on the live site. In this demo, paste an image link instead."); },
       async manage(id, action, note) {
         const m = editor(); note = (note || "").trim();
         let list = arts(); const a = list.find(x => x.id === id);
@@ -475,6 +476,16 @@
       async members() { await ready; return ok(await sb.rpc("admin_members")); },
       async member(id, action) { await ready; ok(await sb.rpc("admin_member", { p_id: id, p_action: action })); },
       async managed() { await ready; return ok(await sb.from("articles").select(JOIN).in("status", ["published", "removed"]).order("published_at", { ascending: false })).map(flat); },
+      async uploadImage(file) {
+        const u = await user(); if (!u) throw new Error("Please log in first.");
+        const ext = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" }[file.type];
+        if (!ext) throw new Error("Use a JPG, PNG or WebP photo.");
+        if (file.size > 3 * 1024 * 1024) throw new Error("Photo is too big. Keep it under 3 MB.");
+        const path = `${u.id}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+        const up = await sb.storage.from("article-images").upload(path, file, { contentType: file.type, cacheControl: "31536000" });
+        if (up.error) throw new Error("Upload failed: " + up.error.message);
+        return sb.storage.from("article-images").getPublicUrl(path).data.publicUrl;
+      },
       async manage(id, action, note) { await ready; ok(await sb.rpc("admin_article", { p_id: id, p_action: action, p_note: note || null })); },
       async reactions(targetKey) {
         await ready;

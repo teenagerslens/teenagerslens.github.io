@@ -21,6 +21,7 @@ jobs:
         with:
           node-version: '22'
       - run: node scripts/build-search.mjs
+      - run: node scripts/check-home.mjs
       - uses: actions/configure-pages@v5
       - name: 공개 파일만 묶기
         run: |

@@ -662,7 +662,11 @@
     text.split(/\n\s*\n/).forEach(blk => {
       blk = blk.trim(); if (!blk) return;
       let n;
-      if (/^#{1,3}\s+/.test(blk)) { n = el("h3", "article-subhead"); inline(n, blk.replace(/^#{1,3}\s+/, "")); }
+      if (/^#{1,3}\s+/.test(blk)) {
+        const nl = blk.indexOf("\n"), head = nl < 0 ? blk : blk.slice(0, nl), rest = nl < 0 ? "" : blk.slice(nl + 1).trim();
+        n = el("h3", "article-subhead"); inline(n, head.replace(/^#{1,3}\s+/, ""));
+        if (rest) { box.append(n); const r = document.createElement("div"); renderBody(r, rest); box.append(...r.childNodes); return; }
+      }
       else if (/^[-•]\s+/.test(blk)) { n = el("ul"); blk.split("\n").forEach(l => { const li = el("li"); inline(li, l.replace(/^[-•]\s+/, "")); n.append(li); }); }
       else if (/^>\s?/.test(blk)) { n = el("blockquote"); inline(n, blk.replace(/^>\s?/gm, "")); }
       else { n = el("p"); inline(n, blk); }
@@ -1284,6 +1288,13 @@
     const more = el("button", "btn-ghost", "+ Add another source"); more.type = "button";
     more.onclick = () => { if (srcWrap.children.length < 6) addSrc(); };
     const body = input("textarea", "body", { required: "", rows: "14", minlength: "300" });
+    const addHead = el("button", "btn-ghost", "+ Add subheading here"); addHead.type = "button";
+    addHead.onclick = () => {
+      const s = body.selectionStart, e = body.selectionEnd, v = body.value;
+      const pre = s && !v.slice(0, s).endsWith("\n\n") ? (v.slice(0, s).endsWith("\n") ? "\n" : "\n\n") : "";
+      body.value = v.slice(0, s) + pre + "## " + v.slice(e);
+      body.focus(); body.selectionStart = body.selectionEnd = s + pre.length + 3;
+    };
     const coverInput = input("url", "image_url", { placeholder: "https://… (optional editorial image URL)" });
 
     const catRow = el("div", "cat-row");
@@ -1294,6 +1305,7 @@
       catRow,
       field("Cover image (optional)", coverInput, "Direct link to a photo or illustration that fits your story."),
       field("Article", body, "At least 300 characters. Blank line between paragraphs. Formatting: ## Subheading, **bold**, *italic*, - bullet, > quote, [text](https://…). Keep facts and opinion separate."),
+      addHead,
       el("p", "field-label", "Sources (at least 2 links)"), srcWrap, more,
       el("button", "btn", cur ? "Resubmit for review" : "Submit for review"), m);
 

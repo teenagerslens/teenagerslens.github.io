@@ -3,6 +3,127 @@
 // Each issue: headline, fact (verified, 1 line), why ("Why it matters" — neutral, 1 line), sources (2+ outlets).
 window.BRIEFINGS = [
   {
+    date: "2026-12-15",
+    title: "G20 Ceasefire Push, Gansu Earthquake, Serbia Blast Fallout, Global Tech Outages & AI at the G20",
+    issues: [
+      {
+        topic: "Diplomacy",
+        image: "briefing-20261215-1.jpg",
+        imageCaption: "Doral Golf Resort in Miami, Florida (file photo) · Cfmyers / CC0",
+        headline: "G20 Leaders Press Putin as Trump Announces a Christmas Ceasefire in Ukraine",
+        bullets: [
+          "President Trump announced a ceasefire in Ukraine for Dec 24–26, adding to earlier truces for Dec 31–Jan 2 and Jan 6–8.",
+          "Vladimir Putin addressed the Miami summit by video link, saying Russia's action was “not an invasion” and that it was ready to work towards a settlement.",
+          "UK Prime Minister Andy Burnham and Australia's Anthony Albanese called on Putin to end the war, with Albanese saying any truce should be permanent."
+        ],
+        fact: "At the G20 summit in Miami on Dec 14, Trump announced a Dec 24–26 Christmas ceasefire in Ukraine while Putin, speaking by video link, rejected the word “invasion” and other leaders urged him to end the war.",
+        why: "Short truces can pause the fighting, but leaders such as Albanese argue only a permanent end counts, while Putin's remarks questioning Ukraine's government show how far apart the two sides remain.",
+        story: [
+          "On the first day of the two-day G20 summit at Trump National Doral Miami, U.S. President Donald Trump said a new ceasefire in Ukraine had been agreed for December 24 to 26, which he called “the more traditional Christmas”. It follows earlier announced truces for December 31 to January 2 and January 6 to 8. Trump said he believes both Russia and Ukraine “want to make a deal”.",
+          "Russian President Vladimir Putin, who did not travel to Miami, addressed the leaders by video link. According to the BBC, he argued that Russia's actions in Ukraine were “not an invasion of Russian troops” but about the right to self-determination, questioned the legitimacy of Ukraine's government, and said Russia was “ready to work towards settling the Ukrainian conflict”. He also criticised Western sanctions.",
+          "Before he spoke, UK Prime Minister Andy Burnham condemned the “illegal invasion” of Ukraine, and Australian Prime Minister Anthony Albanese told the summit he welcomed the temporary truce but that “we want this to be permanent”."
+        ],
+        sources: [
+          { name: "BBC News", url: "https://www.bbc.co.uk/news/articles/cwe9kepe14mdo" },
+          { name: "The Guardian", url: "https://www.theguardian.com/australia-news/2026/dec/15/it-needs-to-end-now-albanese-joins-chorus-of-g20-leaders-demanding-putin-stop-ukraine-war" },
+          { name: "Al Jazeera", url: "https://www.aljazeera.com/news/liveblog/2026/12/14/live-trump-hosts-world-leaders-near-miami-for-g20-summit" }
+        ]
+      },
+      {
+        topic: "Disaster",
+        image: "briefing-20261215-2.jpg",
+        imageCaption: "Daxue Mountain in Subei, Gansu, China (file photo) · Windmemories / CC BY-SA 4.0",
+        headline: "Earthquake in Northwest China Kills More Than 60 as Rescuers Race Through the Cold",
+        bullets: [
+          "A shallow earthquake struck rural Gansu province early on Dec 14, killing at least 61 people according to Al Jazeera and the BBC, and at least 62 according to the Guardian.",
+          "More than 6,300 houses were damaged or destroyed, and dozens of people were trapped under rubble in freezing weather.",
+          "Chinese President Xi Jinping, who was in Miami for the G20, ordered all-out rescue efforts."
+        ],
+        fact: "An earthquake in Gansu province, China, on Dec 14, 2026 killed at least 61 people (62 in the Guardian's count, including two in neighbouring Ningxia) and damaged more than 6,300 houses.",
+        why: "Cold weather and damaged rural homes make rescue harder, and reports still differ on the exact magnitude, so early numbers may change.",
+        story: [
+          "A strong earthquake hit a rural, hilly area of Gansu province in north-west China at 5:13 a.m. local time on Monday, December 14, toppling houses in snowy weather. The Guardian reported at least 62 deaths, 60 in Gansu and two in the neighbouring Ningxia region, with 116 injured in Gansu. Al Jazeera and the BBC reported at least 61 deaths.",
+          "Reports give different magnitudes: the U.S. Geological Survey put it at 5.4 at a depth of 10 km, while Al Jazeera reported 5.8. Xinhua said more than 6,300 houses were damaged and more than 1,000 rescue and medical personnel were deployed. Dozens of people were trapped under rubble, with temperatures around -3°C at midday, Al Jazeera reported.",
+          "Xi Jinping, who was attending the G20 in Miami, instructed rescuers to carry out search and rescue thoroughly, state broadcaster CCTV said. Al Jazeera's explainer noted that the Gansu region is particularly vulnerable to earthquakes."
+        ],
+        sources: [
+          { name: "The Guardian", url: "https://www.theguardian.com/world/2026/dec/14/china-earthquake-kills-gansu-rescuers-race-to-find-survivors-in-sub-zero-temperatures" },
+          { name: "Al Jazeera", url: "https://www.aljazeera.com/news/2026/12/14/china-earthquake-kills-at-least-61-why-gansu-region-is-so-vulnerable" },
+          { name: "BBC News", url: "https://www.bbc.com/news/live/cq0l3r6kw1kwt" }
+        ]
+      },
+      {
+        topic: "Europe",
+        image: "briefing-20261215-3.jpg",
+        imageCaption: "Belgrade, Serbia, at night (file photo) · Jorge Franganillo / CC BY 4.0",
+        headline: "Serbia Searches for Answers After Deadly Explosives Factory Blasts",
+        bullets: [
+          "A series of explosions at the Prva Iskra explosives plant in Barič, near Belgrade, killed at least 14 people and injured more than 1,700, the Guardian reported.",
+          "Nearly 6,000 residents were evacuated, and Serbia is holding three days of national mourning.",
+          "The cause is still unknown, and the acting president has urged people not to spread disinformation."
+        ],
+        fact: "Blasts at the Prva Iskra explosives complex in Barič, near Belgrade, on Dec 12 killed at least 14 people, injured more than 1,700 and forced nearly 6,000 people to evacuate; the cause has not been confirmed.",
+        why: "Investigators say it is too early to tell whether this was an accident, human error or sabotage, and a lack of official detail has let rumours spread in a country in the middle of a political transition.",
+        story: [
+          "Before dawn on Saturday, December 12, a series of blasts hit the Prva Iskra explosives manufacturing complex in Barič, a suburb south-west of Belgrade. The explosions tore roofs, windows and doors off hundreds of buildings and damaged homes kilometres away, according to the Guardian and Al Jazeera.",
+          "By Monday, police had sealed off the plant and began escorting some residents back to collect documents and belongings, warning them to wear masks because of dust and asbestos particles. Serbia declared three days of national mourning. An interior ministry official said the situation was “under control”, although smaller detonations had earlier kept investigators away.",
+          "No cause has been confirmed. The BBC reports that the lack of answers has fuelled rumours, including sabotage, in a country where a new government has not yet taken office. Acting president Aleksandar Čupić has urged people not to spread disinformation."
+        ],
+        sources: [
+          { name: "BBC News", url: "https://www.bbc.co.uk/news/articles/cm702ly4n49eo" },
+          { name: "The Guardian", url: "https://www.theguardian.com/world/2026/dec/14/serbia-explosives-factory-baric-blasts-residents-return" },
+          { name: "Al Jazeera", url: "https://www.aljazeera.com/news/2026/12/13/sheer-luck-were-still-alive-serbia-blast-survivors-recall-shock-horror" }
+        ]
+      },
+      {
+        topic: "Technology",
+        image: "briefing-20261215-4.jpg",
+        imageCaption: "Meta Platforms headquarters, Menlo Park, California (file photo) · LPS.1 / CC0",
+        headline: "Back-to-Back Tech Outages Hit Instagram, WhatsApp and Hundreds of Flights in India",
+        bullets: [
+          "Instagram, Facebook, WhatsApp and Meta's AI tool Muse went down for tens of thousands of users on Dec 14. Meta said it was a technical issue, not a cyberattack.",
+          "A Microsoft Azure outage forced India's IndiGo airline to cancel hundreds of flights (287 according to the Guardian).",
+          "Microsoft said it restored Azure and was still investigating a separate disruption to its 365 services in Europe."
+        ],
+        fact: "On Dec 14, 2026, Meta's apps suffered a widespread outage that the company blamed on an internal technical issue, and a Microsoft Azure outage led IndiGo to cancel 287 flights, about 12% of its schedule.",
+        why: "As schools, airlines and banks depend on a few cloud providers, one failure can ripple widely, and Meta said its own outage was a technical issue, not a cyberattack.",
+        story: [
+          "Meta's network was restored on Monday after a widespread outage left users struggling to access Instagram, Facebook, WhatsApp and its AI agent tool Muse. Meta's communications chief Andy Stone said “a technical issue in an internal system” caused it and that it was not a cyberattack. Downdetector received more than 30,000 reports from Instagram users at the peak, according to Al Jazeera.",
+          "Separately, an outage on Microsoft's Azure cloud platform in India forced IndiGo, India's largest airline, to cancel 287 flights, about 12% of its 2,253 scheduled flights, the Guardian reported, citing India's civil aviation ministry. The BBC reported more than 200 cancellations. IndiGo's passenger check-in systems run on Azure.",
+          "Microsoft said Azure services were restored, and that it was investigating “network-level issues” affecting Microsoft 365 services, including Word, Teams and Outlook, in Europe."
+        ],
+        sources: [
+          { name: "Al Jazeera", url: "https://www.aljazeera.com/economy/2026/12/14/instagram-facebook-whatsapp-restored-after-a-widespread-outage-hit-users" },
+          { name: "The Guardian", url: "https://www.theguardian.com/technology/2026/dec/14/microsoft-outages-cancel-india-flights-disrupt-europe-services" },
+          { name: "BBC News", url: "https://www.bbc.com/news/articles/cmlyd4k9gk25o" }
+        ]
+      },
+      {
+        topic: "AI",
+        image: "hero-skyline.jpg",
+        imageCaption: "Symbolic city skyline (placeholder image)",
+        headline: "AI Takes a Seat at the G20 as Anthropic's Chief Says Nobody Fully Knows How Models Work",
+        bullets: [
+          "Leaders of Australia, Canada, Germany and Mexico met the heads of OpenAI, Anthropic and Google on Dec 13 to ask for help against AI-boosted cyber-attacks.",
+          "Anthropic CEO Dario Amodei told CBS's 60 Minutes that “we don't know how they work”, comparing AI to “growing a plant” rather than designing a bridge.",
+          "Amodei said the chance of AI wiping out humanity is “much lower” than 10%, and that he does not think any Anthropic model is too dangerous to release."
+        ],
+        fact: "Ahead of the G20, leaders pressed AI company heads such as Sam Altman, Dario Amodei and Sundar Pichai to help stop AI-driven cyber-attacks, and Amodei said on 60 Minutes that AI firms do not fully know how their models work.",
+        why: "Supporters of fast AI development stress its benefits and the companies' safety efforts, while critics and some leaders say governments must keep humans in control before the technology outruns anyone's understanding.",
+        story: [
+          "On Sunday, December 13, the leaders of Australia, Canada, Germany and Mexico met top tech executives, including OpenAI's Sam Altman, Anthropic's Dario Amodei and Google's Sundar Pichai, in Miami. Australian Prime Minister Anthony Albanese, whose country has faced at least 20 cyber-attacks on major businesses and a government department in a week, told them AI companies must “be a solution, not an accelerant” to global hacking, and that “humans must remain in control”.",
+          "In an interview broadcast on CBS's 60 Minutes, Amodei said AI models learn “in this self-organising way, we don't know how they work”, adding that it is “a little bit more like growing a plant than it is like designing a bridge”, the BBC reported. He said the risk of AI ending humanity is “much lower” than the 10% figure an Anthropic researcher cited earlier in the year, and that he doesn't think probabilities are the right way to think about it.",
+          "The Guardian reported that the unchecked rise of AI was expected to dominate the G20 agenda, with Deloitte projecting nearly 60,000 fewer jobs in Australia over five years as AI replaces white-collar clerical work. Al Jazeera also carried Finland's president warning of an “AI catastrophe” in a video from the summit."
+        ],
+        sources: [
+          { name: "The Guardian", url: "https://www.theguardian.com/us-news/2026/dec/13/ai-leaders-g20-meeting-miami-cyberattacks" },
+          { name: "BBC News", url: "https://www.bbc.com/news/articles/cr0qjxl5dkwdo" },
+          { name: "Al Jazeera", url: "https://www.aljazeera.com/video/newsfeed/2026/12/14/finnish-president-warns-of-ai-catastrophe-at-g20" }
+        ]
+      }
+    ]
+  },
+  {
     date: "2026-12-14",
     title: "Miami G20 Summit, Gaza Press Appeal, Bondi Remembrance, Black Hole Pair & Ancient Wallabies",
     issues: [

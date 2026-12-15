@@ -31,7 +31,11 @@
   function splitCover(raw) {
     const text = String(raw || "").trim();
     const m = text.match(/^!\[cover\]\((https?:\/\/[^\s)]+)\)\s*(?:\n\s*\n|\n|$)/);
-    return m ? { image: safeUrl(m[1]), body: text.slice(m[0].length).trim() } : { image: null, body: text };
+    const image = m ? safeUrl(m[1]) : null;
+    let rest = m ? text.slice(m[0].length).trim() : text;
+    const sm = rest.match(/^::sub (.+)(?:\n\s*\n|\n|$)/);
+    if (sm) rest = rest.slice(sm[0].length).trim();
+    return { image, subtitle: sm ? sm[1].trim() : "", body: rest };
   }
 
   // Shared checks (the database repeats the important ones).
@@ -68,9 +72,11 @@
   const clean = a => {
     const pureBody = splitCover(a.body || "").body;
     const img = safeUrl(a.image_url || "");
+    const sub = (a.subtitle || "").replace(/\s+/g, " ").trim().slice(0, 200);
+    const withSub = sub ? `::sub ${sub}\n\n${pureBody}` : pureBody;
     return {
       title: a.title.trim(),
-      body: img ? `![cover](${img})\n\n${pureBody}` : pureBody,
+      body: img ? `![cover](${img})\n\n${withSub}` : withSub,
       category: a.category.trim(),
       sources: [...new Set(a.sources.map(safeUrl).filter(Boolean))].map(url => ({ url }))
     };

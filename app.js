@@ -638,9 +638,36 @@
     const raw = String((a && a.body) || "").trim();
     const m = raw.match(/^!\[[^\]]*\]\((https?:\/\/[^\s)]+)\)\s*(?:\n\s*\n|\n|$)/);
     const bodyImg = m ? S.safeUrl(m[1]) : null;
-    const cleanBody = m ? raw.slice(m[0].length).trim() : raw;
+    let cleanBody = m ? raw.slice(m[0].length).trim() : raw;
+    const sm = cleanBody.match(/^::sub (.+)(?:\n\s*\n|\n|$)/);
+    if (sm) cleanBody = cleanBody.slice(sm[0].length).trim();
     const image = safeImgSrc(a && (a.image_url || a.image)) || bodyImg;
-    return { image, cleanBody };
+    return { image, subtitle: sm ? sm[1].trim() : "", cleanBody };
+  }
+
+  // Safe mini-markdown: **bold**, *italic*, [text](https://…), "## subheading", "- bullets", "> quote". textContent only.
+  function inline(parent, text) {
+    const re = /\*\*(.+?)\*\*|\*(.+?)\*|\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g;
+    let last = 0, m;
+    while ((m = re.exec(text))) {
+      if (m.index > last) parent.append(text.slice(last, m.index));
+      if (m[1] != null) parent.append(el("strong", null, m[1]));
+      else if (m[2] != null) parent.append(el("em", null, m[2]));
+      else { const href = S.safeUrl(m[4]); const n = el(href ? "a" : "span", null, m[3]); if (href) { n.href = href; n.target = "_blank"; n.rel = "noopener noreferrer"; } parent.append(n); }
+      last = re.lastIndex;
+    }
+    if (last < text.length) parent.append(text.slice(last));
+  }
+  function renderBody(box, text) {
+    text.split(/\n\s*\n/).forEach(blk => {
+      blk = blk.trim(); if (!blk) return;
+      let n;
+      if (/^#{1,3}\s+/.test(blk)) { n = el("h3", "article-subhead"); inline(n, blk.replace(/^#{1,3}\s+/, "")); }
+      else if (/^[-•]\s+/.test(blk)) { n = el("ul"); blk.split("\n").forEach(l => { const li = el("li"); inline(li, l.replace(/^[-•]\s+/, "")); n.append(li); }); }
+      else if (/^>\s?/.test(blk)) { n = el("blockquote"); inline(n, blk.replace(/^>\s?/gm, "")); }
+      else { n = el("p"); inline(n, blk); }
+      box.append(n);
+    });
   }
 
   function storyMetaLine(text, sourceCount) {
@@ -911,11 +938,13 @@
     top.append(...categoryBadges(a.category));
     if (a.by_editor) top.append(igBadge());
     if (a.sample) top.append(sampleBadge());
-    const { image, cleanBody } = extractArticleMedia(a);
-    mount.append(top, el("h2", "briefing-title", a.title), el("p", "byline", byline(a) + (a.published_at ? " · " + niceDate(a.published_at) : "")));
+    const { image, subtitle, cleanBody } = extractArticleMedia(a);
+    mount.append(top, el("h2", "briefing-title", a.title));
+    if (subtitle) mount.append(el("p", "article-subtitle", subtitle));
+    mount.append(el("p", "byline", byline(a) + (a.published_at ? " · " + niceDate(a.published_at) : "")));
     if (image) mount.append(mediaFigure(image, a.title, null, "article-hero-media", true));
     const body = el("div", "article-body");
-    cleanBody.split(/\n\s*\n/).forEach(p => body.append(el("p", null, p.trim())));
+    renderBody(body, cleanBody);
     mount.append(body, linkList(a.sources));
     if (!a.status || a.status === "published") engagementSection(mount, "article:" + a.id);
   }
@@ -1261,15 +1290,16 @@
     catRow.append(field("Main Category", sec), field("Subcategory", sub));
 
     f.append(field("Title", input("text", "title", { required: "", minlength: "5", maxlength: "150" })),
+      field("Subtitle (optional)", input("text", "subtitle", { maxlength: "200", placeholder: "One line under the title" })),
       catRow,
       field("Cover image (optional)", coverInput, "Direct link to a photo or illustration that fits your story."),
-      field("Article", body, "At least 300 characters. Leave a blank line between paragraphs. Keep facts and your opinion clearly separate."),
+      field("Article", body, "At least 300 characters. Blank line between paragraphs. Formatting: ## Subheading, **bold**, *italic*, - bullet, > quote, [text](https://…). Keep facts and opinion separate."),
       el("p", "field-label", "Sources (at least 2 links)"), srcWrap, more,
       el("button", "btn", cur ? "Resubmit for review" : "Submit for review"), m);
 
     if (cur) {
-      const { image, cleanBody } = extractArticleMedia(cur);
-      f.elements.title.value = cur.title; body.value = cleanBody;
+      const { image, subtitle, cleanBody } = extractArticleMedia(cur);
+      f.elements.title.value = cur.title; f.elements.subtitle.value = subtitle; body.value = cleanBody;
       if (image) coverInput.value = image;
       const parsed = S.parseCategory(cur.category);
       sec.value = S.SECTIONS.includes(parsed.section) ? parsed.section : "Article";
@@ -1281,7 +1311,7 @@
 
     f.onsubmit = async e => {
       e.preventDefault();
-      const a = { title: f.elements.title.value, body: body.value,
+      const a = { title: f.elements.title.value, subtitle: f.elements.subtitle.value, body: body.value,
         image_url: coverInput.value,
         category: S.formatCategory(sec.value, sub.value),
         sources: [...srcWrap.querySelectorAll("input")].map(i => i.value).filter(Boolean) };
@@ -1323,9 +1353,10 @@
       const card = el("article", "card review");
       const top = el("div", "card-top"); top.append(...categoryBadges(a.category));
       if (a.sample) top.append(sampleBadge());
-      const { image, cleanBody } = extractArticleMedia(a);
+      const { image, subtitle, cleanBody } = extractArticleMedia(a);
       const body = el("div", "article-body");
-      cleanBody.split(/\n\s*\n/).forEach(p => body.append(el("p", null, p.trim())));
+      if (subtitle) body.append(el("p", "article-subtitle", subtitle));
+      renderBody(body, cleanBody);
       const note = input("textarea", "note", { rows: "3", placeholder: "Note to the reporter (required for changes / decline)" });
       const m = msgBox();
       const actions = el("div", "actions");

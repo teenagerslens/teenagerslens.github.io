@@ -3,6 +3,122 @@
 // Each issue: headline, fact (verified, 1 line), why ("Why it matters" — neutral, 1 line), sources (2+ outlets).
 window.BRIEFINGS = [
   {
+    date: "2026-12-16",
+    title: "Record Prisoner Swap, a Divided G20, India's Mine Disaster, AI and Your Job & a Fake Job Scheme for Russia's War",
+    issues: [
+      {
+        topic: "Conflict",
+        image: "briefing-20261216-1.jpg",
+        imageCaption: "Domanove–Makrany checkpoint on the Ukraine–Belarus border (file photo) · Krassotkin / CC BY-SA 4.0",
+        headline: "Russia and Ukraine Begin the Biggest Prisoner Swap of the War as Missiles Hit Kyiv",
+        bullets: [
+          "Five hundred prisoners from each side were exchanged in Belarus on Dec 15, the first stage of a US-brokered deal covering about 3,400 people in total.",
+          "Hours later, Russian missile strikes killed at least seven people in Kyiv and several more in other regions, officials said.",
+          "US envoys Steve Witkoff and Jared Kushner travelled to Belarus to oversee the final stage on Dec 16."
+        ],
+        fact: "Russia and Ukraine exchanged 500 prisoners each on Dec 15 in the first stage of a swap expected to total about 3,400 people, while Russian strikes on Kyiv overnight killed at least seven.",
+        why: "Kushner called the swap “an achievement of diplomacy,” but Zelenskyy said the strikes showed Russia was trying to keep peace from coming closer, and the two sides still disagree on how to end the war.",
+        story: [
+          "The first stage of what is expected to be the largest prisoner exchange of the nearly five-year war took place in Belarus on Tuesday, Dec 15. According to the BBC and Al Jazeera, 500 people on each side were freed, with hundreds more to follow on Wednesday for a total of about 3,400. Ukrainian President Volodymyr Zelenskyy said seriously ill and badly wounded soldiers were among those released, some held since 2022.",
+          "The deal was reached by US negotiators in Abu Dhabi during peace talks the previous Friday, Al Jazeera reported, and is one of the few concrete results of the US-led effort. US envoys Steve Witkoff and Jared Kushner arrived in Belarus on Wednesday to oversee the final exchange, with Kushner calling it “a great breakthrough.”",
+          "Just hours after the first swap, Russian missiles struck Kyiv, killing at least seven people, and further deaths were reported in the Dnipropetrovsk, Zaporizhia and Kirovohrad regions. Zelenskyy accused Moscow of trying to sabotage the talks, while Russia's defence ministry said its targets included a power substation in Kyiv and an oil refinery."
+        ],
+        sources: [
+          { name: "BBC News", url: "https://www.bbc.com/news/articles/cm4gn138dl9wo" },
+          { name: "Al Jazeera", url: "https://www.aljazeera.com/news/2026/12/16/russia-hits-ukraine-with-deadly-attacks-as-biggest-prisoner-swap-under-way" }
+        ]
+      },
+      {
+        topic: "Diplomacy",
+        image: "briefing-20261216-2.jpg",
+        imageCaption: "Doral Golf Resort in Miami, Florida (file photo) · Cfmyers / CC0",
+        headline: "G20 Ends in Miami With a Declaration Brazil Would Not Sign",
+        bullets: [
+          "Leaders adopted the “Doral Declaration,” named after the Trump-owned golf resort that hosted the summit, but Brazil declined to sign it.",
+          "The text makes no direct mention of the war in Ukraine, climate change or tariffs, Al Jazeera reported; South Africa was not invited.",
+          "Closing the summit, Trump said he believed Putin wanted a deal but Zelenskyy did not; the UK takes over the G20 for 2027."
+        ],
+        fact: "The G20 summit in Miami closed on Dec 15 with a “Doral Declaration” that Brazil refused to endorse and that omits direct mention of the Ukraine war.",
+        why: "Supporters of the US approach, including Russia, praised keeping Ukraine out of the text, while European leaders openly criticised Putin, showing deep splits among the world's largest economies.",
+        story: [
+          "Leaders of the world's biggest economies wrapped up a two-day G20 summit at Trump National Doral Miami on Tuesday. According to Al Jazeera, most members endorsed the “Doral Declaration,” which praises the US host year for “making the G20 great again,” but Brazil declined to sign. South Africa, a G20 member and frequent critic of US policy, was not invited.",
+          "The declaration does not directly mention the war in Ukraine, climate change or tariffs. Russian Foreign Minister Sergey Lavrov said Moscow supported the “firm rejection” of Ukraine-focused language, while Italian Prime Minister Giorgia Meloni said Zelenskyy should have been invited. The text did call freedom of navigation in the Strait of Hormuz, the Bab al-Mandeb and the Black Sea “essential” to the world economy.",
+          "At his closing press conference, Trump defended his relationship with Putin, saying he believed the Russian leader wanted a deal while Zelenskyy did not, the BBC reported. The G20 presidency now passes to the UK, which will host next year's summit in Manchester."
+        ],
+        sources: [
+          { name: "Al Jazeera", url: "https://www.aljazeera.com/news/2026/12/15/ukraine-ai-energy-security-dominate-final-day-of-g20-discussions" },
+          { name: "BBC News", url: "https://www.bbc.com/news/articles/cqkgr5yeze9po" }
+        ]
+      },
+      {
+        topic: "Disaster",
+        image: "briefing-20261216-3.jpg",
+        imageCaption: "An open-cast coal mine in West Bengal, India (file photo) · Choti hussain / CC BY-SA 4.0",
+        headline: "India's Worst Coal Mine Disaster in Decades: At Least 18 Dead, Dozens Still Trapped",
+        bullets: [
+          "An explosion late on Dec 13 at the Chinakuri mine in West Bengal trapped about 50 workers underground.",
+          "At least 18 deaths have been confirmed, and rescuers say toxic gas levels make the chance of finding survivors slim.",
+          "A preliminary probe by the state-run operator points to a build-up of methane gas."
+        ],
+        fact: "At least 18 people have died after a blast at the Chinakuri coal mine in West Bengal, India, trapped around 50 miners, Al Jazeera reported on Dec 16.",
+        why: "Mining deaths in India have almost doubled since 2022 as output grows, and one union is now calling for privately run mines to be banned, while the industry continues to expand capacity.",
+        story: [
+          "The explosion hit the Chinakuri No 3 mine in the Raniganj coalfield of West Bengal late on Sunday, Dec 13. First reports said one person had died, but by Wednesday officials had confirmed at least 18 deaths, making it India's worst coal mine disaster in two decades, according to Al Jazeera.",
+          "Rescue teams have struggled with debris, damaged ventilation and dangerous gases. The Guardian, citing officials who spoke to Reuters, said rescuers had advanced about 1,190 metres along the mine's roadways while the trapped miners were likely about 3,000 metres from the entrance. Experts say carbon monoxide levels are 40 times the safe limit, and rescuers can only stay underground for about two hours at a time.",
+          "A preliminary investigation by state-run Eastern Coalfields Ltd found that methane build-up caused the blast. The mine is run with a private partner under a revenue-sharing deal, and the disaster has renewed questions about safety as India increases coal production."
+        ],
+        sources: [
+          { name: "Al Jazeera", url: "https://www.aljazeera.com/news/2026/12/16/india-coal-mine-blast-death-toll-rises-to-18" },
+          { name: "The Guardian", url: "https://www.theguardian.com/world/2026/dec/15/india-coalmine-explosion-miners-trapped-chinakuri-mine" }
+        ]
+      },
+      {
+        topic: "Tech & Work",
+        image: "briefing-20261216-4.jpg",
+        imageCaption: "Berlaymont building, European Commission headquarters, Brussels (file photo) · KenSwe72 / CC BY 4.0",
+        headline: "“Decisions About People's Jobs Must Remain in Human Hands”: EU Proposes Ban on AI Firing Workers",
+        bullets: [
+          "The European Commission proposed a Quality Jobs Act that would stop companies using AI or algorithms to fire or discipline employees.",
+          "Workers could ask how an AI-assisted decision was made and demand a human review; the plan also creates a right to disconnect after hours.",
+          "The proposal still needs approval from the European Parliament and EU member states."
+        ],
+        fact: "On Dec 15 the European Commission proposed rules that would ban employers from using AI to fire or discipline workers and give employees a legal right to disconnect outside working hours.",
+        why: "Unions argue workers need protection from “algorithmic bosses,” while some business groups say existing EU AI and data laws are enough and new rules could add costs.",
+        story: [
+          "The European Commission on Tuesday unveiled its proposed Quality Jobs Act, which would ban companies in the EU from using AI or algorithms to fire or discipline staff, Al Jazeera reported. “The world of work has changed. Our rules must keep pace. Decisions about people's jobs must remain in human hands,” said EU jobs chief Roxana Mînzatu.",
+          "Under the plan, workers could demand an explanation of major decisions made with the help of AI and ask for a human review. Employers would also be barred from using AI to process workers' brain data or predict how they might behave. The EU estimates around 48 million workers are subject to “intensive algorithmic management.”",
+          "The proposal would also write a right to disconnect into EU law, after the Commission found that more than one in five employees are contacted several times a month during time off. It must still be approved by the European Parliament and member states, which would then have two years to put it into national law."
+        ],
+        sources: [
+          { name: "Al Jazeera", url: "https://www.aljazeera.com/news/2026/12/15/eu-seeks-ban-on-ai-use-to-discipline-fire-employees" },
+          { name: "European Commission", url: "https://ec.europa.eu/commission/presscorner/detail/en/speech_26_2839" }
+        ]
+      },
+      {
+        topic: "Tech & Security",
+        image: "briefing-20261216-5.jpg",
+        imageCaption: "Moscow International Business Center (file photo) · Perituss / CC0",
+        headline: "AI Firms Say They Exposed a Fake Job Scheme Luring Foreigners Into Russia's War",
+        bullets: [
+          "Anthropic, OpenAI and Meta said a Russia-based network used their services to advertise “noncombat” jobs such as drivers and technicians.",
+          "The ads targeted men mostly in lower-income countries, promising large payments, visas and a path to Russian citizenship.",
+          "The companies say recruits were actually meant to become frontline soldiers; all three banned the accounts involved."
+        ],
+        fact: "On Dec 15, Anthropic, OpenAI and Meta jointly reported disrupting a Russia-based operation that used their platforms to deceptively recruit foreign men to fight in Russia's war on Ukraine.",
+        why: "The companies say sharing the case helps warn job seekers and other platforms, while it also shows how ordinary-looking online tools can be pieced together for harmful schemes that no single company can fully see.",
+        story: [
+          "Three US tech companies published coordinated reports on Tuesday describing a network that used chatbots, social media and messaging apps to recruit foreign nationals for Russia's war, Al Jazeera reported. The ads offered jobs such as drivers, plumbers and technicians to men in countries including Zimbabwe, Eswatini, the Democratic Republic of the Congo, Botswana and Ecuador.",
+          "Anthropic said the operation promised a one-time payment of around $15,000 and a monthly salary of around $2,500, but “never intended to make the one-time payment in full,” and recruits were meant to be enlisted as frontline soldiers. Anthropic said it found that at least 61 men were processed for visas, 15 travelled to Russia and one was enlisted; OpenAI estimated about 70 people had been recruited since 2025.",
+          "According to Anthropic, its Claude model was used for the scheme's “back office,” including software to track recruits and an app that monitored their locations and messages. Meta said the actors posed as recruiters and visa agencies on Facebook, Instagram, Threads and WhatsApp. Russia's defence and foreign ministries did not immediately respond to requests for comment, Al Jazeera said."
+        ],
+        sources: [
+          { name: "Al Jazeera", url: "https://www.aljazeera.com/economy/2026/12/16/tech-firms-say-they-busted-recruitment-campaign-for-russias-war-in-ukraine" },
+          { name: "Anthropic", url: "https://www.anthropic.com/news/disrupting-deceptive-recruitment-russia" }
+        ]
+      }
+    ]
+  },
+  {
     date: "2026-12-15",
     title: "G20 Ceasefire Push, Gansu Earthquake, Serbia Blast Fallout, Global Tech Outages & AI at the G20",
     issues: [

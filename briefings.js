@@ -3,6 +3,123 @@
 // Each issue: headline, fact (verified, 1 line), why ("Why it matters" — neutral, 1 line), sources (2+ outlets).
 window.BRIEFINGS = [
   {
+    date: "2026-12-17",
+    title: "Tankers Ablaze in Hormuz, a UN Without a Leader, North Korea's Missiles, Avengers: Doomsday & Chipotle's Grill U-Turn",
+    issues: [
+      {
+        topic: "Middle East",
+        image: "briefing-20261217-1.jpg",
+        imageCaption: "The Strait of Hormuz seen from the Space Shuttle (file photo) · NASA / Public domain",
+        headline: "Iran's Guards Say Four Tankers Are Burning in Hormuz and Declare a “New Phase” of Control",
+        bullets: [
+          "Iran's Revolutionary Guards said on Dec 16 that four oil tankers caught fire in the Strait of Hormuz, two of them after hitting naval mines.",
+          "Reuters could not independently verify the claim, and the ships have not been identified.",
+          "The US military says the main shipping routes through the strait were cleared of mines earlier this year and remain clear."
+        ],
+        fact: "On Dec 16, Iran's Revolutionary Guards claimed four oil tankers were on fire in the Strait of Hormuz and announced a “new phase of management” of the waterway; the claim has not been independently verified.",
+        why: "Iran presents the move as controlling ships that use “unauthorized” routes, while the US says the routes are safe and open, and the gap between the two accounts matters for one of the world's busiest oil shipping lanes.",
+        story: [
+          "Iran's Islamic Revolutionary Guard Corps (IRGC) Navy said on Wednesday that two tankers suffered explosions while transferring crude oil between ships in the eastern part of the Strait of Hormuz, and that two more in the western part were hit by naval mines and caught fire, according to Reuters reporting carried by US News & World Report. The Guards also announced what they called a “new phase of management” of the strait.",
+          "The IRGC said two of the tankers had been sailing under US military protection and had tried to pass through “unauthorized” routes. Reuters said it could not independently verify the report, and the names of the ships have not been released. MarineLink noted that a similar IRGC claim on Dec 13 described three tankers catching fire after striking mines.",
+          "US Central Command said earlier in the week that “all primary transit routes through the strait were cleared of sea mines by US forces earlier this year and remain clear today.” Since shortly after the US and Israel began their war with Iran in February, Iran has warned ships against passing through the strait without its armed forces' permission."
+        ],
+        sources: [
+          { name: "Reuters via US News & World Report", url: "https://www.usnews.com/news/world/articles/2026-12-16/iran-says-oil-tankers-on-fire-in-hormuz-announces-new-phase-of-management" },
+          { name: "MarineLink", url: "https://www.marinelink.com/news/iran-announces-new-phase-management-four-545143" }
+        ]
+      },
+      {
+        topic: "Diplomacy",
+        image: "briefing-20261217-2.jpg",
+        imageCaption: "United Nations Headquarters, New York (file photo) · Jakub Hałun / CC BY 4.0",
+        headline: "UN Security Council Fails for the 11th Time to Pick Guterres's Successor",
+        bullets: [
+          "In an 11th straw poll on Dec 16, no candidate won the support needed to become the next UN Secretary-General.",
+          "Rebeca Grynspan of Costa Rica stayed in front but was still opposed by two of the five permanent, veto-holding members.",
+          "António Guterres's term ends on Dec 31; he has said a caretaker would probably be chosen if there is no deal."
+        ],
+        fact: "The UN Security Council's 11th straw poll on Dec 16 again failed to produce a recommended candidate for Secretary-General, with Guterres's term ending on Dec 31.",
+        why: "Supporters of the process say a candidate needs broad backing to lead the UN effectively, while critics argue the veto lets a few powerful countries hold up the choice for the whole world.",
+        story: [
+          "Members of the 15-nation Security Council held their 11th informal “straw poll” on Wednesday to choose a successor to António Guterres, and for the 11th time no candidate gained the required backing, the Associated Press reported. To be recommended, a candidate needs at least nine votes in favour and no veto from any of the five permanent members: the US, China, Russia, the UK and France.",
+          "Rebeca Grynspan, a Costa Rican economist who leads the UN trade and development body, remained the frontrunner but again faced two “discourage” votes from permanent members, according to Security Council Report and The National. Reports differ slightly on her overall tally. The UAE's Lana Nusseibeh received eight “encourage” votes, while Argentina's Rafael Grossi and Guyana's Carolyn Rodrigues-Birkett also fell short.",
+          "With two weeks left before the term ends, The National reported that the UN risks entering 2027 without a permanent leader. Guterres has said that if no agreement is reached, a caretaker would probably be chosen by the Security Council and the General Assembly to take over on Jan 1."
+        ],
+        sources: [
+          { name: "AP via KSAT", url: "https://ksat.com/news/world/2026/12/16/with-time-running-out-un-fails-to-agree-on-a-successor-to-guterres-for-the-11th-time" },
+          { name: "The National", url: "https://www.thenationalnews.com/news/2026/12/16/race-to-succeed-antonio-guterres-remains-deadlocked-amid-security-council-divisions/" },
+          { name: "Security Council Report", url: "https://www.securitycouncilreport.org/whatsinblue/2026/12/eleventh-security-council-straw-poll-on-un-secretary-general-candidates.php" }
+        ]
+      },
+      {
+        topic: "Asia & Security",
+        image: "briefing-20261217-3.jpg",
+        imageCaption: "North Korean flag seen from the Joint Security Area at Panmunjom (file photo) · Clay Gilliland / CC BY-SA 2.0",
+        headline: "North Korea Fires Ballistic Missiles Toward the Sea a Day After Vowing to Expand Its Nuclear Forces",
+        bullets: [
+          "South Korea's military said North Korea launched at least one short-range ballistic missile toward its west coast on Dec 16.",
+          "The launch came a day after Pyongyang pledged to expand its nuclear forces in response to what it called US-led threats.",
+          "Seoul said it is sharing information with the US and has stepped up surveillance; reports differ on how many missiles were fired."
+        ],
+        fact: "South Korea's military said North Korea fired ballistic missiles toward the sea off its west coast on Dec 16, its third weapons test in about a week, according to NBC News.",
+        why: "North Korea says it is responding to US and South Korean military cooperation, while Seoul and Washington say the launches threaten regional security, and a key ruling party meeting later this month may signal what comes next.",
+        story: [
+          "South Korea's Joint Chiefs of Staff said North Korea fired ballistic missiles from a northwestern site on Wednesday afternoon, with the weapons flying toward waters off the North's west coast, NBC News and Stars and Stripes reported. Stars and Stripes said multiple short-range missiles were detected around 4:20 p.m., while other reports described at least one close-range ballistic missile.",
+          "The launch came a day after a senior North Korean official said a recent US–South Korean meeting gave further reason to speed up the country's nuclear activities. NBC News described it as the North's third weapons test in a week, after short-range launches toward the East Sea earlier this month.",
+          "South Korea's military said it was sharing launch details with the United States and had strengthened its monitoring. The US repeated its commitment to defend South Korea. North Korea's ruling Workers' Party is expected to hold a major meeting in late December, where further steps may be announced."
+        ],
+        sources: [
+          { name: "NBC News", url: "https://www.nbcnews.com/world/north-korea/north-korea-fires-ballistic-missile-sea-third-weapons-test-week-rcna614885" },
+          { name: "Stars and Stripes", url: "https://www.stripes.com/theaters/asia_pacific/2026-12-16/north-korea-missile-launch-yellow-sea-23774904.html" }
+        ]
+      },
+      {
+        topic: "Culture",
+        image: "briefing-20261217-4.jpg",
+        imageCaption: "Cinema auditorium, Keswick, England (file photo) · Back ache / CC0",
+        headline: "Avengers: Doomsday Opens Worldwide on Dec 18 After Record-Breaking Trailers",
+        bullets: [
+          "Marvel's Avengers: Doomsday is set for a global cinema release on Dec 18, with Robert Downey Jr. returning as the villain Doctor Doom.",
+          "Its final trailer drew about 563 million views in 24 hours, a Disney record, according to Deadline figures reported by IMDb.",
+          "The film was the most-watched topic on TikTok and Instagram on Dec 16, according to trend tracker Virlo."
+        ],
+        fact: "Avengers: Doomsday opens in cinemas worldwide on Dec 18, after its final trailer set a Disney record of about 563 million views in its first 24 hours.",
+        why: "Fans see it as a return to big shared cinema events, while critics of superhero films argue that a few huge franchises take up too much space at the box office.",
+        story: [
+          "Avengers: Doomsday, the next big team-up film from Marvel Studios, arrives in cinemas around the world on Dec 18. Much of the online buzz centres on Robert Downey Jr., who played Iron Man for more than a decade and now returns as the villain Victor von Doom.",
+          "Its first full trailer gathered about 503 million views in 24 hours, beating Disney's previous record set by Deadpool & Wolverine, Variety reported. The final trailer, released in late November, went further with about 563 million views, according to IMDb, citing Deadline. The all-time record for first-day trailer views is still held by Spider-Man: Brand New Day, at about 719 million.",
+          "Exact view counts differ slightly between outlets and usually combine several platforms. Ahead of release, the film was the most-watched topic on TikTok and Instagram on Dec 16, according to the trend tracker Virlo."
+        ],
+        sources: [
+          { name: "Variety", url: "https://variety.com/2026/film/news/avengers-doomsday-trailer-views-disney-record-1236817568/" },
+          { name: "IMDb News", url: "https://www.imdb.com/news/ni66130198/" }
+        ]
+      },
+      {
+        topic: "Food & Health",
+        image: "briefing-20261217-5.jpg",
+        imageCaption: "Chipotle Mexican Grill, Brickell, Miami (file photo) · Phillip Pessar / CC BY 2.0",
+        headline: "Chipotle Drops Nonstick Grill Covers After Online Backlash Over “Forever Chemicals”",
+        bullets: [
+          "Chipotle will remove a nonstick surface from the top plates of its grills at about 2,000 US restaurants, just under half of its locations.",
+          "Customers on social media questioned the coating's safety and said the food tasted different.",
+          "The company says testing found no detectable PFAS in its chicken and steak, but made the change anyway; its shares fell about 5%."
+        ],
+        fact: "Chipotle said it will remove nonstick covers from the top plates of its dual-sided grills in about 2,000 US restaurants after social media criticism over PFAS “forever chemicals” and taste.",
+        why: "The company says the coating was safe and the change is about trust, while critics say the case shows how quickly online pressure can push big brands to rethink food-safety choices.",
+        story: [
+          "Chipotle Mexican Grill said it will remove a nonstick cooking surface used to cover the top plates of its dual-sided “plancha” grills in just under half of its US restaurants, NBC News reported. The covers were made with PTFE, the material sold as Teflon, which belongs to the group of long-lasting chemicals known as PFAS, or “forever chemicals.”",
+          "Complaints spread on social media, with some customers worried about safety and others saying the food tasted different. Chipotle's chief corporate affairs officer said third-party testing of chicken and steak cooked on the grills found no detectable levels of the PFAS tested, The Hill reported. The company said it would switch those restaurants to a new cooking method.",
+          "Chipotle shares fell about 5% on the day as the criticism grew, according to Yahoo Finance. Health researchers continue to study PFAS, which can build up in the body and the environment, and several US states are moving to limit their use in consumer products."
+        ],
+        sources: [
+          { name: "NBC News", url: "https://www.nbcnews.com/business/consumer/chipotle-pulls-teflon-grill-covers-backlash-rcna614761" },
+          { name: "The Hill", url: "https://thehill.com/policy/energy-environment/6283218-chipotle-nonstick-grill-surfaces-pfas-forever-chemicals/" }
+        ]
+      }
+    ]
+  },
+  {
     date: "2026-12-16",
     title: "Record Prisoner Swap, a Divided G20, India's Mine Disaster, AI and Your Job & a Fake Job Scheme for Russia's War",
     issues: [

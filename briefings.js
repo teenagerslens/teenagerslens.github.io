@@ -3,6 +3,126 @@
 // Each issue: headline, fact (verified, 1 line), why ("Why it matters" — neutral, 1 line), sources (2+ outlets).
 window.BRIEFINGS = [
   {
+    date: "2026-12-18",
+    title: "Duterte Removed From Office, an EU–India Trade Pact, UN Peacekeepers Killed in Syria, TikTok's €1.9B Fine & Life's Chemistry on an Asteroid",
+    issues: [
+      {
+        topic: "Asia & Politics",
+        image: "briefing-20261218-1.jpg",
+        imageCaption: "Vice President Sara Duterte, official photo (file photo) · Office of the Vice President of the Philippines / Public domain",
+        headline: "Philippine Senate Convicts Vice President Sara Duterte, Removing Her From Office and Banning Her for Life",
+        bullets: [
+          "Sitting as an impeachment court, the Senate voted 15–4 on Dec 17 to convict Duterte of having unexplained wealth.",
+          "She is removed from office and barred from holding public office for life, AP reports.",
+          "Duterte denies wrongdoing and calls the case political persecution; her lawyers have challenged the vote threshold."
+        ],
+        fact: "On Dec 17, the Philippine Senate convicted Vice President Sara Duterte on an impeachment charge of unexplained wealth of more than 817 million pesos (about $12.7 million), removing her from office and banning her from public office for life.",
+        why: "Supporters of the verdict say it shows that even top officials can be held to account, while Duterte's camp says it was a political case built by the Marcos administration, and the result reshapes the race for the 2028 presidential election.",
+        story: [
+          "The Philippine Senate, sitting as an impeachment court, found Vice President Sara Duterte guilty on Thursday of having unexplained wealth of more than 817 million pesos (about $12.7 million), the Associated Press reported. Senate President Sherwin Gatchalian and 14 other senators voted to convict, four voted to acquit, and Sen. Alan Peter Cayetano declined to vote, calling the trial a mistrial. Prosecutors had dropped three of the four original charges in October.",
+          "The verdict expels Duterte from office and bars her from holding public office for life. Local outlets, including GMA News and the state-run Philippine News Agency, noted it is the first time an elected official has been convicted by a Senate impeachment court in the country. President Ferdinand Marcos Jr. said, “Our democracy is alive.”",
+          "Duterte, the daughter of former President Rodrigo Duterte, denies wrongdoing and has accused the Marcos administration of persecution. Her lawyer Sheila Sison said the case was “built on layers and layers of assumptions,” and her team has disputed the number of votes needed to convict. She had been widely seen as a leading candidate for the 2028 presidential election."
+        ],
+        sources: [
+          { name: "AP via PBS NewsHour", url: "https://www.pbs.org/newshour/world/philippine-senators-remove-vice-president-sara-duterte-from-office-over-unexplained-wealth" },
+          { name: "GMA News", url: "https://www.gmanetwork.com/news/topstories/nation/1012946/senate-reaches-14-votes-to-convict-sara-duterte/story/" },
+          { name: "Philippine News Agency", url: "https://www.pna.gov.ph/article/senate-court-convicts-vp-sara-bars-her-from-public-office" }
+        ]
+      },
+      {
+        topic: "Economy & Trade",
+        image: "briefing-20261218-2.jpg",
+        imageCaption: "The Berlaymont building, European Commission headquarters, Brussels (file photo) · Cbliu / CC BY-SA 4.0",
+        headline: "EU and India Sign a Free Trade Deal Nearly 20 Years in the Making",
+        bullets: [
+          "The EU and India signed their free trade agreement in Brussels on Dec 16, creating a trade zone of about two billion people.",
+          "The deal opens up trade covering 96% of EU exports to India and 99% of Indian exports to the EU.",
+          "It still needs approval from the European Parliament and India's cabinet and parliament before it takes effect."
+        ],
+        fact: "India and the European Union signed a free trade agreement in Brussels on Dec 16 that liberalises trade for 96% of EU exports to India and 99% of Indian exports to the EU, according to their joint statement.",
+        why: "Backers say the pact gives both sides a large, more predictable market at a time of rising tariffs, while the long road to the deal, and the decision to leave out sensitive farm products such as dairy and cereals, show how hard it is to balance trade with protecting local producers.",
+        story: [
+          "India and the EU signed their long-awaited free trade agreement on Wednesday at an EU–India leaders' meeting in Brussels, Malaysia's national news agency Bernama reported. Prime Minister Narendra Modi called the deal “a new blueprint for our shared prosperity.” Talks first began in 2007, were suspended in 2013, restarted in 2022 and were concluded in January this year.",
+          "According to the joint statement, the agreement liberalises trade for 96% of EU exports to India and 99% of Indian exports to the EU, and also covers services and the protection of intellectual property. Trade in goods between the two was worth more than €118 billion in 2025, and the EU is India's largest trading partner.",
+          "Signing is not the final step. The pact must still be approved by the European Parliament and by India's Union cabinet and parliament before it can take effect. When the deal was concluded in January, the AP reported that India kept dairy products and cereals out of it."
+        ],
+        sources: [
+          { name: "Bernama", url: "https://www.bernama.com/en/world/news.php?id=2649067" },
+          { name: "Millennium Post", url: "https://www.millenniumpost.in/business/eu-and-india-sign-landmark-free-trade-agreement-687168" }
+        ]
+      },
+      {
+        topic: "Middle East",
+        image: "briefing-20261218-3.jpg",
+        imageCaption: "A UNDOF vehicle in the Golan Heights (file photo) · Spaceboyjosh / CC BY-SA 4.0",
+        headline: "Israeli Shell Kills Four Nepalese UN Peacekeepers in Southern Syria; Israel Calls It an Accident",
+        bullets: [
+          "An Israeli artillery strike on Dec 16 hit a UN peacekeeping position in southern Syria, killing four peacekeepers from Nepal.",
+          "Israel's military says the shell “deviated from its intended target,” and the prime minister has ordered an investigation.",
+          "Nepal and Syria condemned the strike, which came as the UN mission's mandate was due for renewal."
+        ],
+        fact: "Four Nepalese peacekeepers serving with the UN Disengagement Observer Force (UNDOF) were killed on Dec 16 when an Israeli artillery shell struck a UN position in Israeli-occupied southern Syria; Israel says the strike was unintended.",
+        why: "Israel calls it a tragic mistake and is investigating, while Nepal and Syria call it a grave breach of international law, and the deaths raise new questions about the safety of UN troops in the area.",
+        story: [
+          "An Israeli artillery strike on Wednesday killed four UN peacekeepers from Nepal at a UN post in Israeli-occupied southern Syria, Euronews reported, citing AP and AFP. UN Secretary-General António Guterres announced two of the deaths during his final official press conference in New York; two more peacekeepers died on the way to hospital. Others were wounded, with reported numbers varying.",
+          "The Israeli military said a shell “deviated from its intended target” and “inadvertently” hit the UN position. Prime Minister Gadi Eisenkot expressed “deep regret” and ordered an investigation, and Guterres said Israel had acknowledged that the fire was “unintended,” according to Euronews and The Washington Post.",
+          "Nepal's foreign minister, Shisir Khanal, called the strike “an unacceptable and a grave violation of the principles of international law.” Syria's foreign ministry also condemned it as a violation of its sovereignty. UNDOF has monitored the area between Israel and Syria since 1974, and its mandate was due to come before the UN Security Council for renewal this week."
+        ],
+        sources: [
+          { name: "Euronews", url: "https://www.euronews.com/2026/12/17/death-toll-from-israels-accidental-strike-on-un-outpost-in-syria-rises-to-four-un-says" },
+          { name: "The Washington Post", url: "https://www.washingtonpost.com/world/2026/12/16/israeli-military-says-it-inadvertently-struck-un-facility-syria/" },
+          { name: "ABC News", url: "https://abcnews.com/International/4-dead-11-injured-israeli-strike-facility-nepali/story?id=138999053" }
+        ]
+      },
+      {
+        topic: "Tech",
+        image: "briefing-20261218-4.jpg",
+        imageCaption: "TikTok logo · ByteDance Ltd / Public domain (Wikimedia Commons)",
+        headline: "EU Fines TikTok €1.91 Billion Over “Addictive Design” and Orders It to Rethink Infinite Scroll",
+        bullets: [
+          "The European Commission fined TikTok €1.91 billion (about $2 billion) on Dec 17 under the EU's Digital Services Act.",
+          "Regulators say infinite scroll, autoplay and highly personalised feeds push users, especially minors, toward compulsive use.",
+          "TikTok must submit a plan by the end of May 2027, including night-time limits for young users; it says it will appeal."
+        ],
+        fact: "On Dec 17, the European Commission fined TikTok €1.91 billion for breaching the Digital Services Act through “addictive design” and ordered changes such as disabling infinite scroll and adding night-time curfews for young users.",
+        why: "EU regulators say platforms must protect young users from designs built to keep them scrolling, while TikTok says it strongly disagrees and that it already offers tools such as screen-time limits, and the case may shape how other apps are designed.",
+        story: [
+          "The European Union's executive arm fined TikTok €1.91 billion, about $2 billion, on Thursday for breaching the Digital Services Act, NPR and Engadget reported. The Commission said TikTok did not properly assess how features like infinite scroll, autoplay and highly personalised recommendations affect users' well-being, especially minors, and that its existing screen-time tools do not work well enough.",
+          "TikTok has been ordered to change its design, including by disabling key features such as infinite scroll, setting effective limits on use, adding screen-time breaks and introducing night-time curfews for young users. It has until the end of May 2027 to submit an action plan, and could face further periodic penalty payments if it does not comply. Under the law, fines can reach 6% of a company's worldwide yearly revenue.",
+          "TikTok said it “strongly” disagreed with the decision and will appeal to the EU courts. The Commission first warned the company about its addictive features in February 2026. It is not yet clear whether any design changes would apply only in the EU or around the world."
+        ],
+        sources: [
+          { name: "NPR", url: "https://www.npr.org/2026/12/17/g-s1-160040/eu-fines-tiktok" },
+          { name: "Engadget", url: "https://www.engadget.com/2349011/tiktok-fined-2-billion-by-the-eu-for-its-addictive-design/" },
+          { name: "AFP via Yahoo News", url: "https://www.yahoo.com/news/world/articles/eu-fines-tiktok-1-91-111830959.html" }
+        ]
+      },
+      {
+        topic: "Science & Space",
+        image: "briefing-20261218-5.jpg",
+        imageCaption: "Asteroid Bennu, mosaic from NASA's OSIRIS-REx spacecraft (file photo) · NASA/Goddard/University of Arizona / Public domain",
+        headline: "Asteroid Bennu Samples Hold a Key Piece of the Molecule That Powers Our Cells",
+        bullets: [
+          "Japan-led teams found triphosphate, part of the energy molecule ATP, in rock and dust NASA brought back from asteroid Bennu.",
+          "The other two parts of ATP, adenine and ribose, had already been found in the same samples.",
+          "ATP itself was not detected, and NASA stresses the findings do not mean life ever existed on Bennu."
+        ],
+        fact: "Two studies published this month in Nature and Nature Astronomy report phosphorus compounds, including triphosphate, in samples from asteroid Bennu returned by NASA's OSIRIS-REx mission, meaning all three components of ATP have now been identified in the samples, though ATP itself has not.",
+        why: "Scientists say the results support the idea that some of life's basic ingredients formed naturally in space and may have reached the early Earth, while NASA cautions that finding ingredients is not the same as finding signs of life.",
+        story: [
+          "Two research teams led by Japanese scientists have found organic phosphorus compounds in samples from the near-Earth asteroid Bennu, NASA said. A paper in Nature Astronomy reports triphosphate, a part of adenosine triphosphate (ATP), the molecule that carries energy in living cells. A paper in Nature reports carbon-oxygen-phosphorus bonds of the kind found in ATP and in the backbones of DNA and RNA. The lead authors are Hiroshi Naraoka of JAXA and Yuta Hirakawa of JAMSTEC.",
+          "Triphosphate joins adenine and ribose, the other two components of ATP, which had already been identified in Bennu samples, according to NASA. The University of Arizona said the samples also contain phosphate chains up to seven units long. “This may be the biggest discovery of the mission,” said Dante Lauretta, the mission's principal investigator, as reported by Phys.org and Space.com.",
+          "NASA notes that ATP itself has not been detected and that the findings do not indicate life was ever present on Bennu. OSIRIS-REx returned about 121.6 grams of material to Earth in 2023, and scientists around the world are still studying it."
+        ],
+        sources: [
+          { name: "NASA Science", url: "https://science.nasa.gov/missions/osiris-rex/asteroid-bennu-sample-phosphourous-critical-for-life/" },
+          { name: "Phys.org (University of Arizona)", url: "https://phys.org/news/2026-12-bennu-sample-reveals-life-phosphorus.html" },
+          { name: "Space.com", url: "https://www.space.com/astronomy/asteroids/building-blocks-of-life-found-in-asteroid-samples-nasa-returned-to-earth-this-may-be-the-biggest-discovery-of-the-mission" }
+        ]
+      }
+    ]
+  },
+  {
     date: "2026-12-17",
     title: "Tankers Ablaze in Hormuz, a UN Without a Leader, North Korea's Missiles, Avengers: Doomsday & Chipotle's Grill U-Turn",
     issues: [

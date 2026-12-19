@@ -3,6 +3,129 @@
 // Each issue: headline, fact (verified, 1 line), why ("Why it matters" — neutral, 1 line), sources (2+ outlets).
 window.BRIEFINGS = [
   {
+    date: "2026-12-19",
+    title: "UN Peacekeepers' Last Year in Lebanon, Japan's Record Defense Plan, Britain's Bid to Abolish the Lords, Congress Overrides Trump on Epstein Files & an AI Off Switch for Schools",
+    issues: [
+      {
+        topic: "Middle East & UN",
+        image: "briefing-20261219-1.jpg",
+        imageCaption: "Irish peacekeepers serving with UNIFIL in southern Lebanon (file photo) · Irish Defence Forces / CC BY 2.0",
+        headline: "UN Security Council Sets 2027 Exit for Peacekeepers in Lebanon After Nearly 50 Years",
+        bullets: [
+          "The Security Council voted 13–0 on Dec 18, with Russia and China abstaining, for a phased withdrawal of the UNIFIL force.",
+          "UNIFIL's mandate ends on Dec 31, 2026, and all personnel must leave by Dec 31, 2027.",
+          "During the drawdown, the roughly 7,500 troops will carry out only limited tasks, such as demining."
+        ],
+        fact: "On Dec 18, the UN Security Council adopted a French-drafted resolution, by 13 votes to none with Russia and China abstaining, setting the terms for UNIFIL peacekeepers to leave Lebanon by Dec 31, 2027.",
+        why: "Lebanon's government welcomed the plan while saying it falls short of its call for a permanent ceasefire, Hezbollah rejected it, and the Council still has to decide what kind of support, if any, will replace the force.",
+        story: [
+          "The UN Security Council on Friday set out how the United Nations Interim Force in Lebanon (UNIFIL) will wind down, Reuters and the Associated Press reported. The French-drafted resolution passed with 13 votes in favour and none against, while Russia and China abstained. UNIFIL's mandate ends on Dec 31, 2026, and the withdrawal of its personnel must be completed by Dec 31, 2027.",
+          "During the transition, the force of about 7,500 peacekeepers may carry out only limited tasks, such as demining and supporting the Lebanese navy, and it loses its monitoring role, the AP reported. The Council set March 31, 2027 as the deadline to decide on any future multilateral support for Lebanon. According to Reuters, Washington wants a US-brokered mechanism involving Lebanon and Israel to become the main channel for security coordination afterward.",
+          "Lebanese Prime Minister Nawaf Salam welcomed the resolution but said it did not meet all of Lebanon's hopes, including a permanent ceasefire. Hezbollah rejected it, saying it did not demand an Israeli withdrawal or an end to Israeli strikes. The force was first deployed in 1978, and its mandate was extended for a final time in August 2025."
+        ],
+        sources: [
+          { name: "Reuters via RTÉ", url: "https://www.rte.ie/news/world/2026/1218/1603450-unifil-lebanon/" },
+          { name: "AP via Arab News", url: "https://www.arabnews.com/middle-east/security-council-sets-terms-for-un-peacekeepers-exit-from-lebanon-strips-them-of-monitoring-role-3016962" },
+          { name: "Anadolu Agency", url: "https://aa.com.tr/en/middle-east/un-security-council-adopts-resolution-on-gradual-unifil-withdrawal-from-lebanon/4164140" }
+        ]
+      },
+      {
+        topic: "Asia & Security",
+        image: "briefing-20261219-2.jpg",
+        imageCaption: "JS Izumo (DDH-183), a Japan Maritime Self-Defense Force ship (file photo) · Japan Maritime Self-Defense Force / CC BY 4.0",
+        headline: "Japan Approves a Record ¥66.3 Trillion Defense Plan and Prepares Society for a Long Conflict",
+        bullets: [
+          "Japan's cabinet adopted a new national security strategy and two related defense documents on Dec 18.",
+          "The five-year plan sets aside about ¥66.3 trillion ($410 billion), up from ¥43 trillion in the current plan.",
+          "It covers weapons factories, arms exports, evacuation shelters and stockpiles of food, fuel and medicine."
+        ],
+        fact: "On Dec 18, Japan's cabinet approved a revised National Security Strategy and a defense buildup program that allocates about ¥66.3 trillion ($410 billion) for fiscal 2027–2031, up from ¥43 trillion under the current plan.",
+        why: "Tokyo says a “strong sense of crisis” and lessons from the war in Ukraine make the buildup necessary and that it is not aimed at any one country, while China says it firmly opposes the move, and the plan is part of Japan's biggest military buildup since World War Two.",
+        story: [
+          "Japan's government adopted three revised security documents on Friday, including a new National Security Strategy, Al Jazeera and The Korea Times reported. The government said the 2022 strategy could no longer protect the country's interests in a fast-changing world. The new defense buildup program for fiscal 2027 to 2031 sets aside about ¥66.3 trillion, roughly $410 billion, a 54% increase over the current plan.",
+          "Drawing on lessons from Russia's war in Ukraine, the strategy prepares the military, industry and society for a prolonged conflict, Reuters reported. It warns that factories cannot ramp up production quickly in a crisis without peacetime preparation and that help from allies may take time to arrive. Japan plans to promote arms exports, set up state-owned weapons factories run by private companies, and work with local governments to expand evacuation shelters and prepare for shortages of food, fuel and medicine.",
+          "China's foreign ministry said Beijing was strongly dissatisfied and had lodged a formal protest with Tokyo. Reuters noted that growing security threats have softened opposition to a stronger military in Japan, particularly among younger people."
+        ],
+        sources: [
+          { name: "Al Jazeera", url: "https://www.aljazeera.com/news-analysis/2026/12/18/drones-arms-exports-whats-in-japans-new-national-security-strategy" },
+          { name: "The Korea Times", url: "https://www.koreatimes.co.kr/world/20261218/japan-overhauls-defense-strategy-due-to-strong-sense-of-crisis" },
+          { name: "Reuters via NBC News", url: "https://www.nbcnews.com/world/japan/japans-biggest-postwar-military-buildup-reaches-factories-homes-rcna615330" }
+        ]
+      },
+      {
+        topic: "Europe & Politics",
+        image: "briefing-20261219-3.jpg",
+        imageCaption: "The Palace of Westminster, home of the UK Parliament, London (file photo) · Dietmar Rabich / CC BY-SA 4.0",
+        headline: "UK Prime Minister Burnham Plans to Replace the House of Lords With an Elected Senate",
+        bullets: [
+          "Andy Burnham announced on Dec 17 a plan to replace the unelected House of Lords with a “Senate of the Nations and Regions.”",
+          "The smaller chamber would be indirectly elected, based on votes cast at the next general election, due by 2029.",
+          "The Lord Speaker warned of “US-style gridlock,” and Buckingham Palace issued a rare statement on the plan."
+        ],
+        fact: "On Dec 17, UK Prime Minister Andy Burnham announced plans to abolish the House of Lords and replace it with a smaller, indirectly elected “Senate of the Nations and Regions,” with the House of Commons keeping its primacy.",
+        why: "Burnham says an elected senate would give every part of the UK a voice in Parliament, while the Lord Speaker warns that two elected chambers could clash and produce flawed laws, and the King's rare statement shows how sensitive the change is.",
+        story: [
+          "Prime Minister Andy Burnham said on Thursday that his government will legislate in this Parliament to replace the House of Lords, NPR and Al Jazeera reported. The new chamber, a “Senate of the Nations and Regions,” would represent England, Scotland, Wales and Northern Ireland as well as regions within England. Its makeup would be based on the votes cast at the next general election, which must be held by 2029, and it would be significantly smaller than the Lords.",
+          "Burnham said the House of Commons would keep “primacy” over the new chamber and described the change as part of a wider 10-year plan to reform how Britain is governed. He argued that the current Lords is drawn mostly from London and the South East. A bill would have to pass the Commons and then go to the Lords itself.",
+          "The Lord Speaker said the plan “risks dangerously flawed legislation and US-style gridlock between two elected chambers.” Buckingham Palace said it was discussing with the government how to safeguard the strengths of the Lords, which NBC News called a rare intervention. Burnham denied any rift with King Charles III, ABC News reported."
+        ],
+        sources: [
+          { name: "NPR", url: "https://www.npr.org/2026/12/18/nx-s1-6083932/british-prime-minister-proposes-abolishing-house-of-lords" },
+          { name: "Al Jazeera", url: "https://www.aljazeera.com/news/2026/12/17/uks-burnham-announces-plan-to-replace-house-of-lords-with-elected-senate" },
+          { name: "NBC News", url: "https://www.nbcnews.com/world/united-kingdom/britain-abolish-house-lords-andy-burnham-parliament-10-year-vision-rcna615128" },
+          { name: "AP via ABC News", url: "https://abcnews.com/International/wireStory/burnham-denies-rift-king-charles-iii-uk-leaders-139035192" }
+        ]
+      },
+      {
+        topic: "US Politics",
+        image: "briefing-20261219-4.jpg",
+        imageCaption: "The west front of the United States Capitol, Washington, D.C. (file photo) · Architect of the Capitol / Public domain",
+        headline: "Congress Overrides Trump's Veto, 415–5 and 98–1, Making the Second Epstein Files Law Final",
+        bullets: [
+          "The House voted 415–5 and the Senate 98–1 on Dec 17 to override President Trump's veto of the Epstein Files Transparency Act II.",
+          "The law lets survivors, state prosecutors and members of Congress sue the Justice Department to force the release of records.",
+          "The Justice Department says parts of the law are unconstitutional and plans to challenge it in court."
+        ],
+        fact: "On Dec 17, Congress overrode President Donald Trump's veto of the Epstein Files Transparency Act II by votes of 415–5 in the House and 98–1 in the Senate, well above the two-thirds majority required.",
+        why: "Supporters in both parties say the public has a right to see what the government holds on Jeffrey Epstein and that the first law lacked teeth, while the Trump administration says parts of the new law are unconstitutional, so the courts will likely decide how far it reaches.",
+        story: [
+          "Congress overwhelmingly overrode President Trump's veto on Thursday, turning the Epstein Files Transparency Act II into law, NPR and CBS News reported. The House voted 415 to 5, and the Senate followed a few hours later, 98 to 1. Trump had rejected the bill late at night, less than an hour before it would have become law automatically without his signature. Overrides of a president's veto are rare.",
+          "The new law adds a way to enforce the first Epstein files law, passed in 2025, which had no mechanism to be enforced in court. It lets survivors, state prosecutors and members of Congress sue the Justice Department in federal court if it fails to release files, and it bars the department from holding back records by citing certain legal privileges, according to CBS News.",
+          "Attorney General Todd Blanche said the Justice Department will challenge the law in court. The first lawsuits under it were filed almost immediately, including one by a survivor in Washington, D.C., and another by Oklahoma's attorney general, CBS News reported. The Washington Post called the vote a stunning rebuke of the president by a Republican-led Congress."
+        ],
+        sources: [
+          { name: "NPR", url: "https://www.npr.org/2026/12/17/nx-s1-6083878/donald-trump-jeffrey-epstein-transparency" },
+          { name: "CBS News", url: "https://www.cbsnews.com/news/epstein-bill-house-overrides-trump-veto/" },
+          { name: "The Washington Post", url: "https://www.washingtonpost.com/politics/2026/12/17/house-votes-override-trumps-veto-epstein-bill-stunning-rebuke/" },
+          { name: "CBS News (lawsuits)", url: "https://www.cbsnews.com/news/epstein-files-law-trump-veto-lawsuits/" }
+        ]
+      },
+      {
+        topic: "Tech & Education",
+        image: "briefing-20261219-5.jpg",
+        imageCaption: "Students working on Chromebooks in a Virginia classroom (file photo) · Virginia Department of Education / CC BY 2.0",
+        headline: "Google Will Pay $1 Billion and Let Schools Switch Off AI in Search After an FTC Settlement",
+        bullets: [
+          "Google agreed to pay $1 billion to settle FTC claims that it turned on its Gemini chatbot for children under 13 without parental consent.",
+          "K-12 schools will get a version of Google Search with no AI Overviews, AI Mode or other AI features.",
+          "The settlement still needs a court's approval, and Google says the school option will arrive in the coming months."
+        ],
+        fact: "Google agreed on Dec 16 to pay $1 billion, which the FTC calls the largest penalty ever under the children's online privacy law, and to offer schools a version of its search with all AI features turned off.",
+        why: "Parents and advocates call it a major victory for schools, while the deal still needs a judge's approval and leaves open a bigger question about how much AI students should use, as districts such as Los Angeles and New York already limit it on school devices.",
+        story: [
+          "Google will pay $1 billion to settle a Federal Trade Commission case and will let schools opt out of its AI search features, NPR and PBS NewsHour reported on Wednesday. The FTC alleged that Google deceptively turned on its Gemini AI chatbot by default for users under 13 without their parents' consent. The commission says the penalty is the largest ever obtained under the Children's Online Privacy Protection Act (COPPA).",
+          "Google said K-12 schools around the world will be able to use a version of its search without AI Overviews, AI Mode or any other AI parts, while students can still search the web, images and video. Gemini will stay switched off by default in schools, and parents can apply the same settings to a child's account at home. Google must also delete personal information it collected from children through Gemini without parental consent, NBC News reported.",
+          "The settlement still needs court approval. It follows pushback from schools: Los Angeles officials said in late November that they had quietly disabled AI Overviews on school devices, and some of the largest US districts had threatened to drop Google as their default search engine."
+        ],
+        sources: [
+          { name: "NPR", url: "https://www.npr.org/2026/12/16/nx-s1-6081681/google-says-it-will-let-schools-turn-off-its-ai-features-following-a-1b-settlement" },
+          { name: "PBS NewsHour", url: "https://www.pbs.org/newshour/education/google-says-it-will-allow-schools-using-its-search-tool-to-opt-out-of-ai-in-an-ftc-settlement" },
+          { name: "NBC News", url: "https://www.nbcnews.com/tech/tech-news/google-ai-search-student-devices-schools-can-disable-features-1b-ftc-s-rcna614970" }
+        ]
+      }
+    ]
+  },
+  {
     date: "2026-12-18",
     title: "Duterte Removed From Office, an EU–India Trade Pact, UN Peacekeepers Killed in Syria, TikTok's €1.9B Fine & Life's Chemistry on an Asteroid",
     issues: [

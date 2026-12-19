@@ -2,6 +2,160 @@
 // Add a new briefing by copying one block below and pasting it at the TOP of the list.
 // Each issue: headline, fact (verified, 1 line), why ("Why it matters" — neutral, 1 line), sources (2+ outlets).
 window.BRIEFINGS = [
+{
+  "date": "2026-12-20",
+  "title": "Congo Peacekeepers, Japan’s Rate Hike, Ukraine’s EU Talks, Avengers Previews and a 1971 BBC Interview",
+  "issues": [
+    {
+      "topic": "Africa & Security",
+      "image": "briefing-20261217-2.jpg",
+      "imageCaption": "United Nations Headquarters, New York (file photo) · Jakub Hałun / CC BY 4.0",
+      "headline": "UN Extends Congo Peacekeeping Mission for Another Year",
+      "bullets": [
+        "The Security Council voted unanimously on Dec 18.",
+        "MONUSCO can operate until Dec 20, 2027.",
+        "Protecting civilians remains its main task."
+      ],
+      "fact": "The UN Security Council gave its peacekeeping force in the Democratic Republic of the Congo another year on Friday.",
+      "why": "A mandate gives troops authority to act, while conditions on the ground determine who gets help.",
+      "story": [
+        "The UN Security Council gave its peacekeeping force in the Democratic Republic of the Congo another year on Friday. All members backed Resolution 2845.",
+        "The resolution puts civilian protection first. Fighting in the east has left communities caught between armed groups, and the force also has a role in targeted operations.",
+        "The vote settles how long peacekeepers can stay. For a family deciding whether a child can travel to school, the more immediate question is where those troops can reach."
+      ],
+      "sources": [
+        {
+          "name": "AP",
+          "url": "https://apnews.com/article/de2d811b222e2171bf11ba7da0534fba"
+        },
+        {
+          "name": "UN via Public",
+          "url": "https://ebs.publicnow.com/view/29505B890D653E90459C3DBFDBCAD93BA3A76D7C"
+        },
+        {
+          "name": "Chinese Mission to the UN",
+          "url": "https://un.china-mission.gov.cn/eng/chinaandun/securitycouncil/202612/t20261219_12082925.htm"
+        }
+      ]
+    },
+    {
+      "topic": "Economy",
+      "image": "briefing-20261220-2.jpg",
+      "imageCaption": "Bank of Japan (file photo) · RaTT / Wikimedia Commons / CC BY-SA 3.0",
+      "headline": "Bank of Japan Raises Key Rate to 1.5%, a 31-Year High",
+      "bullets": [
+        "The increase was a quarter of a percentage point.",
+        "Seven policymakers voted in favour and two opposed.",
+        "The bank aims to keep inflation near 2%."
+      ],
+      "fact": "Japan’s central bank voted 7–2 on Friday to lift its target for overnight borrowing to around 1.5%.",
+      "why": "A single rate decision can pull a household budget in two directions.",
+      "story": [
+        "Japan’s central bank voted 7–2 on Friday to lift its target for overnight borrowing to around 1.5%. The rate last reached this level 31 years ago.",
+        "For years the bank kept rates close to zero to encourage spending and investment. Now policymakers are trying to keep price growth from running above their 2% goal.",
+        "Banks decide how much of the change reaches customers. Someone opening a savings account could earn more interest while a family with a variable-rate mortgage could face higher payments."
+      ],
+      "sources": [
+        {
+          "name": "AP",
+          "url": "https://apnews.com/article/655a56fd3df89ad97fb37e604f8f859c"
+        },
+        {
+          "name": "Reuters via Investing.com",
+          "url": "https://www.investing.com/news/economy-news/boj-raises-interest-rates-to-31year-high-5094102"
+        }
+      ]
+    },
+    {
+      "topic": "Europe",
+      "image": "briefing-20261218-2.jpg",
+      "imageCaption": "The Berlaymont building, European Commission headquarters, Brussels (file photo) · Cbliu / CC BY-SA 4.0",
+      "headline": "Ukraine Opens the Final Two Groups of EU Membership Talks",
+      "bullets": [
+        "Friday’s meeting took place in Brussels.",
+        "The talks now cover clusters four and five as well.",
+        "Ukraine still has to close negotiating chapters."
+      ],
+      "fact": "Ukraine opened the last two groups of negotiations over European Union membership in Brussels on Dec 18.",
+      "why": "The breadth of the talks shows how far negotiations have spread, while the chapters closed will show how much has been agreed.",
+      "story": [
+        "Ukraine opened the last two groups of negotiations over European Union membership in Brussels on Dec 18. EU governments had agreed to bring both groups to the table.",
+        "The EU groups related policy areas into clusters. Opening one lets the two sides work through the rules a candidate country must meet. Each chapter then needs separate sign-off.",
+        "Kyiv sees joining the bloc as a way to make the country more secure after the war. Its negotiators now want to start closing chapters next year. That timetable is a Ukrainian goal."
+      ],
+      "sources": [
+        {
+          "name": "AP",
+          "url": "https://apnews.com/article/1b958276a53b2865b253668e6a3a11d8"
+        },
+        {
+          "name": "Government of Ukraine",
+          "url": "https://www.kmu.gov.ua/en/news/derzhavy-chleny-ies-pohodyly-vidkryttia-perehovornykh-klasteriv-4-ta-5-dlia-ukrainy-serhii-koretskyi"
+        }
+      ]
+    },
+    {
+      "topic": "Film",
+      "image": "briefing-20261217-4.jpg",
+      "imageCaption": "Cinema auditorium, Keswick, England (file photo) · Back ache / CC0",
+      "headline": "Avengers: Doomsday Sets a $75 Million Preview Record",
+      "bullets": [
+        "Thursday previews set a North American record.",
+        "Spider-Man: Brand New Day held the previous mark.",
+        "The full opening weekend is a separate contest."
+      ],
+      "fact": "Marvel’s Avengers: Doomsday took in $75 million at Thursday previews in North America, beating the previous high set by Spider-Man: Brand New Day.",
+      "why": "Fans who rush to the first screening can give a film a big lead before casual audiences weigh in.",
+      "story": [
+        "Marvel’s Avengers: Doomsday took in $75 million at Thursday previews in North America, beating the previous high set by Spider-Man: Brand New Day.",
+        "Screen International reported another $243.4 million from international markets across the first two days. Add the North American previews and the early worldwide tally comes to $318.4 million.",
+        "Those figures cover different stretches of time. A comparison of opening weekends will have to wait for the rest of the weekend’s ticket sales."
+      ],
+      "sources": [
+        {
+          "name": "Screen International",
+          "url": "https://www.screendaily.com/news/record-us-box-office-previews-power-avengers-doomsday-to-318-4m-global-after-two-days/5223567.article"
+        },
+        {
+          "name": "TheWrap",
+          "url": "https://www.thewrap.com/creative-content/movies/avengers-doomsday-tops-brand-new-day-box-office-preview-record-with-75-million/"
+        }
+      ]
+    },
+    {
+      "topic": "Culture",
+      "image": "briefing-20261213-5.jpg",
+      "imageCaption": "Vintage pocket watch (symbolic photo) · Tamorlan / CC BY 3.0",
+      "headline": "Two Schoolgirls Asked Who Got the Best Jobs at the BBC. A 1971 Clip Goes Viral",
+      "bullets": [
+        "The BBC shared the archive footage again.",
+        "Polly and Vivienne challenged assumptions about women’s work.",
+        "Vivienne Cole has since spoken about the interview."
+      ],
+      "fact": "When BBC reporter Harold Williamson asked two schoolgirls whether women could do the same jobs as men, one example was right there in the school library.",
+      "why": "The girls turned a broad question about careers into one viewers could test by looking at the crew in the room.",
+      "story": [
+        "When BBC reporter Harold Williamson asked two schoolgirls whether women could do the same jobs as men, one example was right there in the school library. Who was operating the camera?",
+        "In the 1971 footage, Polly and Vivienne argued that women could run cameras and conduct interviews too. The BBC posted the exchange again on social media more than half a century later.",
+        "Vivienne Cole, who was 11 at the time, has since spoken publicly about the clip. The exchange was still circulating on Dec 19, when Trend Rundown included it in its daily list."
+      ],
+      "sources": [
+        {
+          "name": "NPR via KUNM",
+          "url": "https://www.kunm.org/2026-12-16/a-bbc-interview-with-2-schoolgirls-in-1971-has-gone-viral-heres-why"
+        },
+        {
+          "name": "The Independent",
+          "url": "https://www.the-independent.com/news/uk/home-news/search-schoolgirls-gender-stereotypes-viral-bbc-b3103647.html"
+        },
+        {
+          "name": "Trend Rundown · Dec 19",
+          "url": "https://trendrundown.com/x/whats-trending-on-the-internet-today"
+        }
+      ]
+    }
+  ]
+},
   {
     date: "2026-12-19",
     title: "UN Peacekeepers' Last Year in Lebanon, Japan's Record Defense Plan, Britain's Bid to Abolish the Lords, Congress Overrides Trump on Epstein Files & an AI Off Switch for Schools",

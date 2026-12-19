@@ -686,6 +686,7 @@
     }
     if (last < text.length) parent.append(text.slice(last));
   }
+  const IMG_BLOCK = /^!\[([^\]]*)\]\((https?:\/\/[^\s)]+)\)\s*([\s\S]*)$/;
   function renderBody(box, text) {
     text.split(/\n\s*\n/).forEach(blk => {
       blk = blk.trim(); if (!blk) return;
@@ -697,6 +698,12 @@
       }
       else if (/^[-•]\s+/.test(blk)) { n = el("ul"); blk.split("\n").forEach(l => { const li = el("li"); inline(li, l.replace(/^[-•]\s+/, "")); n.append(li); }); }
       else if (/^>\s?/.test(blk)) { n = el("blockquote"); inline(n, blk.replace(/^>\s?/gm, "")); }
+      else if (IMG_BLOCK.test(blk)) {
+        // "![alt](https://…)" on its own block, optional caption on the next line.
+        const m = blk.match(IMG_BLOCK), src = safeImgSrc(m[2]);
+        if (src) n = mediaFigure(src, m[1], m[3].trim() || null, "article-inline-media");
+        else { n = el("p"); inline(n, blk); }
+      }
       else { n = el("p"); inline(n, blk); }
       box.append(n);
     });

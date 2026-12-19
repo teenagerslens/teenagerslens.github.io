@@ -2336,3 +2336,8 @@ body[data-page="studio"] .studio-collab-bar { position: sticky; top: 0; z-index:
 .editorial-facts { padding-left: 20px; margin: 0 0 10px; }
 .editorial-facts li { margin-bottom: 4px; }
 .editorial-strip .source-note { margin-top: 10px; font-size: 13px; line-height: 1.55; }
+
+/* Inline article photos ("![alt](url)" block + caption line) */
+.article-inline-media { margin: 28px 0; }
+.article-inline-media img { width: 100%; height: auto; display: block; }
+.article-inline-media .media-caption { font-size: 13px; color: #666; margin-top: 6px; line-height: 1.45; }

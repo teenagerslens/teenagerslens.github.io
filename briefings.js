@@ -3,6 +3,160 @@
 // Each issue: headline, fact (verified, 1 line), why ("Why it matters" — neutral, 1 line), sources (2+ outlets).
 window.BRIEFINGS = [
 {
+  "date": "2026-12-23",
+  "title": "Chip Export Controls, a Deadly Landslide in Peru, EU Money for Ukraine, Starship’s Double Catch and a TikTok Ruling",
+  "issues": [
+    {
+      "topic": "Tech & Trade",
+      "image": "briefing-20261223-1.jpg",
+      "imageCaption": "West front of the U.S. Capitol, Washington (file photo) · Noclip / Wikimedia Commons / Public domain",
+      "headline": "Congress Sends AI Chip Export Controls to Trump’s Desk",
+      "bullets": [
+        "The House voted 331–0 after the Senate approved the package.",
+        "It tightens rules on sending advanced chips to China.",
+        "Trump has not said whether he will sign it."
+      ],
+      "fact": "The U.S. House passed a package of AI chip export-control bills 331–0 on Monday, sending it to President Trump after unanimous Senate approval.",
+      "why": "Rules on who can buy the most powerful chips shape which countries can build the most advanced AI.",
+      "story": [
+        "The U.S. House passed a package of AI chip export-control bills 331–0 on Monday. The Senate had already approved it without objection, so the measures now go to President Trump.",
+        "The package was pulled out of a larger defense bill that stalled. Coverage describes tighter checks on advanced chips sold abroad, tougher penalties for violations and more notice to Congress before sales to China are approved. China’s Commerce Ministry criticized the bills and warned it could respond.",
+        "Asked whether he would sign, Trump told reporters “We’ll see.” Supporters say the rules protect national security. Chipmakers and some trade experts worry about lost sales and pushback from Beijing. The president’s answer will decide which side gets the first word."
+      ],
+      "sources": [
+        {
+          "name": "CNBC",
+          "url": "https://www.cnbc.com/2026/12/21/house-ai-chip-export-control-nvidia.html"
+        },
+        {
+          "name": "The Hill",
+          "url": "https://thehill.com/homenews/house/6295726-house-passes-chip-bills-export-controls-china/"
+        },
+        {
+          "name": "CNBC (Trump response)",
+          "url": "https://www.cnbc.com/2026/12/22/trump-ai-chip-export-controls-bill-china-nvidia.html"
+        }
+      ]
+    },
+    {
+      "topic": "Latin America",
+      "image": "briefing-20261223-2.jpg",
+      "imageCaption": "The Interoceanic Highway at the Brazil–Peru crossing (file photo) · Amazonía Puno - Madre de Dios / Wikimedia Commons / CC BY 2.0",
+      "headline": "Landslide in Southern Peru Kills at Least 23",
+      "bullets": [
+        "The slide hit the San Gabán area of Puno on Monday night.",
+        "Vehicles were swept away and searches continued.",
+        "It blocked part of the Interoceanic Highway."
+      ],
+      "fact": "A landslide in Peru’s southern Puno region on Monday night killed at least 23 people, officials said.",
+      "why": "A single blocked highway can cut off whole regions from food, fuel and medical help.",
+      "story": [
+        "A landslide in Peru’s southern Puno region on Monday night killed at least 23 people, officials said. It struck near San Gabán, about 360 km east of Cusco, and swept vehicles off the road.",
+        "Rescuers kept searching for people who may be trapped under mud and rock. Reports gave different injury counts as officials updated their figures. The slide covered a 200-metre stretch of the Interoceanic Highway, which links Puno with the Amazon region of Madre de Dios.",
+        "It was the second deadly landslide in Peru in about two weeks. An earlier slide in Huancavelica killed at least 25 people. Heavy rains linked to El Niño have soaked the Andes, and officials face pressure to warn travellers before roads give way."
+      ],
+      "sources": [
+        {
+          "name": "Reuters via U.S. News",
+          "url": "https://www.usnews.com/news/world/articles/2026-12-22/landslide-in-southern-peru-kills-at-least-23-people"
+        },
+        {
+          "name": "UPI",
+          "url": "https://www.upi.com/Top_News/World-News/2026/12/22/latam-peru-puno-mudslide-rescue/1341797967657"
+        }
+      ]
+    },
+    {
+      "topic": "Europe",
+      "image": "briefing-20261218-2.jpg",
+      "imageCaption": "The Berlaymont building, European Commission headquarters, Brussels (file photo) · Cbliu / CC BY-SA 4.0",
+      "headline": "EU Sends Ukraine Nearly €10 Billion in One Day",
+      "bullets": [
+        "€8.37 billion is for defense and €1.45 billion for the budget.",
+        "The money comes from a €90 billion support loan.",
+        "Over €44.7 billion of this year’s €45 billion is now paid."
+      ],
+      "fact": "The European Commission paid Ukraine nearly €10 billion on Dec 22 under its €90 billion Ukraine Support Loan.",
+      "why": "How much money arrives, and when, affects both Ukraine’s defense and whether its government can keep paying for daily services.",
+      "story": [
+        "The European Commission paid Ukraine nearly €10 billion on Dec 22. Of that, €8.37 billion went to defense and €1.45 billion to support the state budget.",
+        "The money comes from the €90 billion Ukraine Support Loan, split between defense and budget needs. With this payment, the EU says it has disbursed more than €44.7 billion of the €45 billion planned for 2026. Another €45 billion is planned for 2027.",
+        "Backers say steady funding helps Ukraine plan ahead. Critics in some member states question the cost and how long support can last. Teachers, nurses and pension payments in Ukraine all depend in part on whether this money keeps coming."
+      ],
+      "sources": [
+        {
+          "name": "European Commission",
+          "url": "https://defence-industry-space.ec.europa.eu/commission-disburses-nearly-eur10-billion-ukraine-under-eur90-billion-ukraine-support-loan-2026-12-22_en"
+        },
+        {
+          "name": "Reuters via U.S. News",
+          "url": "https://www.usnews.com/news/world/articles/2026-12-22/eu-transfers-nearly-10-billion-to-ukraine"
+        }
+      ]
+    },
+    {
+      "topic": "Space",
+      "image": "briefing-20261223-4.jpg",
+      "imageCaption": "A Super Heavy booster on the launch pad at Starbase, Texas, February 2023 (file photo) · Mobilus In Mobili / Wikimedia Commons / CC BY-SA 2.0",
+      "headline": "SpaceX Catches Both Halves of Starship for the First Time",
+      "bullets": [
+        "The tower caught the Super Heavy booster on Monday.",
+        "The Starship upper stage was caught on Tuesday.",
+        "Elon Musk said both will fly again."
+      ],
+      "fact": "SpaceX’s launch tower in Texas caught both the Super Heavy booster and the Starship upper stage on Flight 16, a first for the company.",
+      "why": "Rockets that can be caught and flown again could make trips to space much cheaper.",
+      "story": [
+        "Starship Flight 16 lifted off from Starbase, Texas, on Monday afternoon. About six minutes later, the tower’s mechanical arms caught the Super Heavy booster.",
+        "On Tuesday the Starship upper stage came back and was caught as well. SpaceX had caught a ship before, but on Flight 15 in November the booster’s catch was called off and it was lost over the Gulf. This flight was the first to bring both home.",
+        "Musk said both stages were in good shape and would be reused. Supporters see a step toward cheaper launches and future Moon and Mars missions. Critics point to noise, debris and the effect of a growing launch site on nearby wildlife and residents."
+      ],
+      "sources": [
+        {
+          "name": "Space.com",
+          "url": "https://www.space.com/space-exploration/launches-spacecraft/spacex-starship-flight-16-super-heavy-catch-starlink-satellites"
+        },
+        {
+          "name": "Fox Weather",
+          "url": "https://www.foxweather.com/earth-space/spacex-makes-history-first-ever-double-catch-starship-super-heavy-booster"
+        },
+        {
+          "name": "Teslarati",
+          "url": "https://www.teslarati.com/spacex-completes-first-ever-double-catch-starship-booster-16/"
+        }
+      ]
+    },
+    {
+      "topic": "Social Media",
+      "image": "briefing-20261223-5.jpg",
+      "imageCaption": "Texas State Capitol, Austin (file photo) · LoneStarMike / Wikimedia Commons / CC BY 3.0",
+      "headline": "Texas Judge Rules TikTok Broke State Parental-Controls Law",
+      "bullets": [
+        "The ruling targets TikTok’s Family Pairing feature.",
+        "The judge said parents’ identity and age are not checked.",
+        "Other claims in the case are still undecided."
+      ],
+      "fact": "A Travis County judge ruled that TikTok violated the parental verification and supervision rules in Texas’s SCOPE Act, the state attorney general announced on Dec 22.",
+      "why": "The case tests how far a state can make apps prove that the adult supervising a teen is really a parent.",
+      "story": [
+        "A Travis County judge, Cory Liu, ruled that TikTok violated the Texas SCOPE Act, a 2023 law on minors’ online safety. Attorney General Ken Paxton announced the decision on Dec 22.",
+        "The ruling focuses on Family Pairing, which links a parent’s account to a teen’s. The court found that TikTok does not verify the parent’s identity or age, and that a child can unlink the accounts at any time. The judge did not yet rule on how TikTok handles minors’ personal data.",
+        "Paxton called it a first-of-its-kind win for parents. Tech groups have argued in other cases that such laws can limit young people’s access to information and raise privacy concerns. TikTok had not commented in early reports, and the case continues."
+      ],
+      "sources": [
+        {
+          "name": "Reuters via Investing.com",
+          "url": "https://www.investing.com/news/economy-news/texas-scores-legal-win-in-suit-over-tiktoks-parental-controls-5101453"
+        },
+        {
+          "name": "Texas Attorney General",
+          "url": "https://www.texasattorneygeneral.gov/news/releases/attorney-general-ken-paxton-secures-historic-legal-victory-against-tiktok-protect-children-and"
+        }
+      ]
+    }
+  ]
+},
+{
   "date": "2026-12-20",
   "title": "Congo Peacekeepers, Japan’s Rate Hike, Ukraine’s EU Talks, Avengers Previews and a 1971 BBC Interview",
   "issues": [

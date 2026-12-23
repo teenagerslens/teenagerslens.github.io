@@ -3,6 +3,168 @@
 // Each issue: headline, fact (verified, 1 line), why ("Why it matters" — neutral, 1 line), sources (2+ outlets).
 window.BRIEFINGS = [
 {
+  "date": "2026-12-24",
+  "title": "Strikes Before a Christmas Truce, France’s Earlier Election, Hasina’s Planned Return, Meta’s Glasses in Court and the Cost of Viral Challenges",
+  "issues": [
+    {
+      "topic": "Europe",
+      "image": "briefing-20261224-1.jpg",
+      "imageCaption": "The Great Lavra Bell Tower, Kyiv (file photo) · Jorge Láscar / Wikimedia Commons / CC BY 2.0",
+      "headline": "Russia Pounds Ukraine Hours Before a Christmas Ceasefire",
+      "bullets": [
+        "Missiles and drones hit Kyiv and other cities on Wednesday.",
+        "At least 17 people were killed across Ukraine, AP reported.",
+        "A Russian-announced holiday truce was due to start afterward."
+      ],
+      "fact": "A Russian missile and drone barrage killed at least 17 people across Ukraine on Wednesday, on the eve of a holiday ceasefire, the Associated Press reported.",
+      "why": "Attacks just before a truce make it harder for either side to trust that the pause will hold.",
+      "story": [
+        "Russia launched an hourslong barrage of missiles and drones at Kyiv and other Ukrainian cities on Wednesday. At least 17 people were killed across the country, the Associated Press reported, with early counts climbing through the day.",
+        "President Volodymyr Zelenskyy said Russia fired 36 ballistic missiles, about 40 cruise and air-launched missiles and more than 240 drones. A strike damaged Kyiv’s Podilskyi Bridge, which officials closed. Ukraine’s prime minister said energy, heating and water systems were targeted on purpose.",
+        "Russia announced on Dec. 14 a set of short truces for Christmas, New Year’s and Orthodox Christmas. Ukraine’s military said it saw no sign that Russian forces were preparing to stop. Whether the pause holds will show if holiday ceasefires can lead anywhere in peace talks."
+      ],
+      "sources": [
+        {
+          "name": "CBS News",
+          "url": "https://www.cbsnews.com/news/russia-ukraine-kill-before-christmas-ceasefire/"
+        },
+        {
+          "name": "AP via Anchorage Daily News",
+          "url": "https://www.adn.com/nation-world/2026/12/23/hourslong-russian-barrage-on-eve-of-christmas-ceasefire-kills-17-in-ukraine/"
+        },
+        {
+          "name": "Kyiv Post",
+          "url": "https://www.kyivpost.com/post/93713"
+        }
+      ]
+    },
+    {
+      "topic": "Politics",
+      "image": "briefing-20261224-2.jpg",
+      "imageCaption": "The Élysée Palace, Paris, 2012 (file photo) · Siren-Com / Wikimedia Commons / CC BY-SA 3.0",
+      "headline": "France Moves Its 2027 Presidential Election Up by a Week",
+      "bullets": [
+        "The first round is now April 11, with a runoff on April 25.",
+        "The old dates were April 18 and May 2.",
+        "The change keeps the runoff away from May Day protests."
+      ],
+      "fact": "The Élysée Palace said on Wednesday that France’s 2027 presidential election will be held on April 11 and April 25, one week earlier than planned.",
+      "why": "Election dates decide how long candidates have to qualify and campaign, and who is around to vote.",
+      "story": [
+        "France’s presidential election will now take place on April 11 and April 25, 2027, the Élysée Palace announced on Wednesday. The two rounds had been set for April 18 and May 2.",
+        "The earlier plan would have put the runoff on the day after May Day, when unions and parties hold large marches. The Élysée said the dates were chosen after another round of talks with political parties. Voters in some overseas territories will vote on the Saturday because of time differences.",
+        "Critics on the left were not pleased. The Socialist Party faulted the government’s planning, and Jean-Luc Mélenchon called the situation “intolerable.” The move also shortens the campaign by a week, and the new dates overlap France’s spring school holidays."
+      ],
+      "sources": [
+        {
+          "name": "Euronews",
+          "url": "https://www.euronews.com/2026/12/23/france-reschedules-2027-presidential-election-following-may-day-concerns"
+        },
+        {
+          "name": "Courthouse News",
+          "url": "https://www.courthousenews.com/france-presidential-election-brought-forward-to-april-11-and-25"
+        },
+        {
+          "name": "AFP via TimesLIVE",
+          "url": "https://www.timeslive.co.za/news/world/2026-12-23-france-advances-2027-presidential-election-by-a-week/"
+        }
+      ]
+    },
+    {
+      "topic": "Asia",
+      "image": "briefing-20261224-3.jpg",
+      "imageCaption": "Jatiya Sangsad Bhaban, Bangladesh’s parliament building, Dhaka (file photo) · Wasiul Bahar / Wikimedia Commons / CC BY-SA 4.0",
+      "headline": "Hasina’s Aide Says She Will Return to Bangladesh on Saturday",
+      "bullets": [
+        "Her aide says she will cross by land from India on Dec. 26.",
+        "She was sentenced to death in absentia over the 2024 crackdown.",
+        "A government aide said she cannot return without valid documents."
+      ],
+      "fact": "An aide to ousted Bangladeshi Prime Minister Sheikh Hasina told AFP on Wednesday that she will return from India by land on Saturday, Dec. 26.",
+      "why": "Her return could test Bangladesh’s new government and reopen deep divisions left by the 2024 uprising.",
+      "story": [
+        "Sheikh Hasina, who fled to India after a student-led uprising in 2024, will cross back into Bangladesh by land on Saturday, her political aide Abu Obaidha Arin told AFP on Wednesday. Earlier target dates for her return have already slipped.",
+        "A court in Bangladesh sentenced Hasina to death in absentia for crimes against humanity over the deadly crackdown on protesters. Rashed Khan, a political assistant to Prime Minister Tarique Rahman, said it was “not possible” for her to come back without valid travel documents.",
+        "Many Bangladeshis want her to face the sentence. Others fear that her arrival could rally her supporters and spark new clashes between rival camps. Whether she actually reaches the border on Saturday is still unclear."
+      ],
+      "sources": [
+        {
+          "name": "AFP via South China Morning Post",
+          "url": "https://www.scmp.com/news/asia/south-asia/article/3379177/ex-pm-hasina-return-bangladesh-saturday-aide-says"
+        },
+        {
+          "name": "The Statesman",
+          "url": "https://www.thestatesman.com/world/sheikh-hasina-to-return-to-bangladesh-via-land-border-on-december-26-aide-claims-expects-20-million-supporters-to-welcome-her-1503678004.html"
+        },
+        {
+          "name": "Al Jazeera (background)",
+          "url": "https://www.aljazeera.com/news/2026/12/3/sheikh-hasina-says-return-to-bangladesh-could-be-delayed"
+        }
+      ]
+    },
+    {
+      "topic": "Tech & Privacy",
+      "image": "briefing-20261224-4.jpg",
+      "imageCaption": "Ray-Ban Meta smart glasses with charging case (file photo) · CCadio / Wikimedia Commons / CC BY 4.0",
+      "headline": "Dutch Court Set to Rule on Whether Meta’s Camera Glasses Stay on Sale",
+      "bullets": [
+        "An Amsterdam court is expected to rule by Thursday, Dec. 24.",
+        "Consumer groups say the glasses let people film others secretly.",
+        "Meta says a recording light warns people nearby."
+      ],
+      "fact": "An Amsterdam court is expected to rule by Thursday, Dec. 24, on a request by Dutch consumer and digital rights groups to halt sales of Ray-Ban Meta camera glasses.",
+      "why": "The ruling could shape how camera glasses are sold across Europe, not only in the Netherlands.",
+      "story": [
+        "Dutch groups including the consumer organization Consumentenbond and the digital rights group Offlimits asked the Amsterdam District Court to stop sales of Meta’s camera glasses unless they are brought in line with privacy law. The court heard the case on Nov. 26 and is expected to rule by Thursday.",
+        "The groups say people can be filmed without knowing it. Consumentenbond said it was still able to record after covering the glasses’ light with a sticker. Meta argues the light is visible, that the glasses help people with limited sight and that users are responsible for misuse.",
+        "Pressure is building elsewhere too. The Dutch privacy watchdog has advised consumers against buying smart glasses for general use, one Dutch optician chain paused sales, and a German consumer federation has announced its own legal action. Any ruling would apply only in the Netherlands."
+      ],
+      "sources": [
+        {
+          "name": "Reuters via The Star",
+          "url": "https://thestar.com.my/tech/tech-news/2026/12/23/factbox-smart-glasses-face-growing-global-privacy-pushback"
+        },
+        {
+          "name": "NL Times",
+          "url": "https://nltimes.nl/2026/11/26/meta-defends-ai-glasses-court-dutch-groups-demand-ban"
+        },
+        {
+          "name": "Arab News",
+          "url": "https://arabnews.com/media/meta-smart-glasses-could-face-dutch-ban-over-privacy-backlash-3017570"
+        }
+      ]
+    },
+    {
+      "topic": "Teens & Health",
+      "image": "briefing-20261224-5.jpg",
+      "imageCaption": "Social media app icons on a smartphone screen (symbolic photo) · mikemacmarketing / Wikimedia Commons / CC BY 2.0",
+      "headline": "Study Links Viral Online Challenges to at Least 45 Young People’s Deaths",
+      "bullets": [
+        "Researchers counted 45 deaths and 142 injuries worldwide.",
+        "Nearly 40% of cases involved children under 13.",
+        "Most injury cases were tied to challenges on TikTok."
+      ],
+      "fact": "A McGill University-led study found that viral social media challenges have been linked to at least 45 deaths and 142 injuries among children and teens worldwide.",
+      "why": "Many of the people hurt are the same age as the users these challenges spread among most.",
+      "story": [
+        "Researchers led by McGill University in Canada reviewed English-language news reports of children and teens hurt or killed while trying viral online challenges. They counted at least 45 deaths and 142 injuries worldwide, and say the real number is probably higher.",
+        "Nearly 40% of the cases involved children under 13. Most injury cases were tied to challenges on TikTok, and more than two-thirds happened after 2021. Challenges meant to produce a high had the highest death rate, while the “Superman challenge” caused the most injuries. The paper was published in the Journal of Paediatrics and Child Health.",
+        "The findings add to a familiar debate: should platforms catch and remove dangerous trends faster, or should more effort go into teaching young people to judge risky content themselves? Because the study relies on news reports, not medical records, it cannot show the full picture."
+      ],
+      "sources": [
+        {
+          "name": "McGill University Newsroom",
+          "url": "https://www.mcgill.ca/newsroom/channels/news/viral-social-media-challenges-are-taking-toll-youth-376125"
+        },
+        {
+          "name": "Global News",
+          "url": "https://globalnews.ca/news/12203201/dangerous-social-media-challenges-children-deaths-injuries-study/"
+        }
+      ]
+    }
+  ]
+},
+{
   "date": "2026-12-23",
   "title": "Chip Export Controls, a Deadly Landslide in Peru, EU Money for Ukraine, Starship’s Double Catch and a TikTok Ruling",
   "issues": [

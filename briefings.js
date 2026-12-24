@@ -3,6 +3,160 @@
 // Each issue: headline, fact (verified, 1 line), why ("Why it matters" — neutral, 1 line), sources (2+ outlets).
 window.BRIEFINGS = [
 {
+  "date": "2026-12-25",
+  "title": "A Longer U.S.-China Trade Truce, the UN’s First Woman in Charge, Gas Tankers Under Fire, Christmas in Bethlehem and a Storm Over Holiday Travel",
+  "issues": [
+    {
+      "topic": "Economy",
+      "image": "briefing-20261225-1.jpg",
+      "imageCaption": "Container port, Long Beach, California, 2008 (file photo) · biofriendly / Wikimedia Commons / CC BY 2.0",
+      "headline": "U.S. and China Extend Their Trade Truce by Six Months",
+      "bullets": [
+        "The truce, due to end Jan. 10, now runs to July 10, 2027.",
+        "Treasury Secretary Bessent and Trade Representative Greer announced it Wednesday.",
+        "It comes as Trump weighs a bill to tighten AI chip exports."
+      ],
+      "fact": "Treasury Secretary Scott Bessent and Trade Representative Jamieson Greer said on Dec. 23 that the U.S.-China trade truce will be extended by six months, to July 10, 2027.",
+      "why": "The truce keeps tariffs and export curbs on hold between the world’s two largest economies, which affects prices and supply chains far beyond both countries.",
+      "story": [
+        "The United States and China agreed to extend their trade truce by six months, U.S. officials said on Wednesday. Treasury Secretary Scott Bessent and U.S. Trade Representative Jamieson Greer announced the move in a joint statement. The deal had been set to expire on Jan. 10 and now runs to July 10, 2027.",
+        "The truce grew out of the agreement the two sides reached in Busan, South Korea, in October 2025. Under it, the U.S. eased some trade restrictions, while China loosened its curbs on exports of critical minerals and agreed to buy more American farm goods.",
+        "The extension arrives as President Trump weighs a bipartisan bill that would tighten controls on exports of advanced AI chips. Beijing has threatened to retaliate over the bill and was weighing broader limits on rare earth exports, CNBC reported, citing Reuters. The truce buys time, but it does not settle the dispute over technology."
+      ],
+      "sources": [
+        {
+          "name": "CNBC",
+          "url": "https://www.cnbc.com/2026/12/23/trump-china-trade-truce-extension-bessent-greer.html"
+        },
+        {
+          "name": "NBC News",
+          "url": "https://www.nbcnews.com/business/economy/us-china-extend-trade-truce-6-months-surprise-announcement-rcna616200"
+        }
+      ]
+    },
+    {
+      "topic": "World",
+      "image": "briefing-20261225-2.jpg",
+      "imageCaption": "United Nations Headquarters on the East River, New York, 2023 (file photo) · Jakub Hałun / Wikimedia Commons / CC BY 4.0",
+      "headline": "Catherine Pollard Becomes the UN’s First Woman in Charge, for Now",
+      "bullets": [
+        "The General Assembly named her caretaker secretary-general on Dec. 23.",
+        "She will serve from Jan. 1 to Feb. 28, 2027.",
+        "Members have not yet agreed on a permanent chief."
+      ],
+      "fact": "The UN General Assembly appointed Catherine Pollard of Guyana as caretaker secretary-general for Jan. 1 to Feb. 28, 2027, after the Security Council recommended her, UN News reported.",
+      "why": "It is the first time a woman will lead the UN, and the first time since 1961 that members have failed to agree on a new chief.",
+      "story": [
+        "The UN General Assembly appointed Catherine Pollard as caretaker secretary-general on Dec. 23. The Security Council had recommended her two days earlier. She will lead the organization from Jan. 1 to Feb. 28, 2027, making her the first woman to hold the top UN post.",
+        "Pollard, from Guyana, joined the UN in 1989 and has served as under-secretary-general for management strategy, policy and compliance. The resolution that created the role says the caretaker cannot be considered for the permanent job.",
+        "The stopgap was needed because members could not agree on a new secretary-general, the first such failure since 1961. The Assembly’s president called it a purely interim arrangement and urged members to choose a new leader before her term ends. That leaves open whether the next full-term chief will also be a woman."
+      ],
+      "sources": [
+        {
+          "name": "UN News",
+          "url": "https://news.un.org/en/story/2026/12/1169065"
+        },
+        {
+          "name": "France 24",
+          "url": "https://www.france24.com/en/americas/20261223-un-gives-final-approval-to-catherine-pollard-as-caretaker-secretary-general"
+        }
+      ]
+    },
+    {
+      "topic": "Middle East",
+      "image": "briefing-20261225-3.jpg",
+      "imageCaption": "An LNG carrier at a shipyard in South Korea, 2007 (file photo, not the Al Shamal) · Towel401 / Wikimedia Commons / Public domain",
+      "headline": "Qatar Blames Iran After a Third Qatari Gas Tanker Is Hit This Month",
+      "bullets": [
+        "The LNG carrier Al Shamal was struck by an unidentified object in the Gulf.",
+        "No crew were hurt, the ship’s operator said.",
+        "Qatar called it a hostile act; no Iranian response had been reported."
+      ],
+      "fact": "Qatar’s foreign ministry accused Iran of attacking the liquefied natural gas carrier Al Shamal in the Gulf, the third Qatari gas carrier hit this month, Anadolu Agency and The Defense Post reported.",
+      "why": "Qatar is a major gas exporter and a go-between for the U.S. and Iran, so attacks on its ships can affect energy prices and strain diplomacy.",
+      "story": [
+        "Qatar has accused Iran of attacking one of its liquefied natural gas carriers, the Al Shamal, in the Gulf. The ship’s operator, Qatar Gas Transport Company (Nakilat), said the vessel was hit by an unidentified object. No crew members were injured.",
+        "Qatar’s foreign ministry called the strike a hostile act that violates international law and said it reserves the right to take necessary measures to protect its security. It is the third Qatari gas carrier hit in December, after the Umm Slal and the Al Kharsaah.",
+        "Neither Anadolu nor The Defense Post reported an Iranian response to the latest accusation. Qatar is a major gas exporter and has acted as a mediator between Washington and Tehran, so openly naming Iran is significant. Whether this leads to talks or further escalation is still unclear."
+      ],
+      "sources": [
+        {
+          "name": "Anadolu Agency",
+          "url": "https://www.aa.com.tr/en/middle-east/qatar-accuses-iran-of-attacking-lng-tanker-in-gulf/4169109"
+        },
+        {
+          "name": "The Defense Post",
+          "url": "https://thedefensepost.com/2026/12/24/qatar-iran-lng-carrier/"
+        }
+      ]
+    },
+    {
+      "topic": "Culture",
+      "image": "briefing-20261225-4.jpg",
+      "imageCaption": "Manger Square, Bethlehem, on Christmas Day 2015 (file photo) · Fjmustak / Wikimedia Commons / CC BY-SA 4.0",
+      "headline": "Bethlehem Marks Christmas Eve With Cautious Hope",
+      "bullets": [
+        "Crowds gathered in Manger Square near the Church of the Nativity.",
+        "Cardinal Pierbattista Pizzaballa led the procession from Jerusalem.",
+        "Checkpoints and a weak economy still kept many visitors away."
+      ],
+      "fact": "Christians gathered in Bethlehem’s Manger Square on Christmas Eve as Cardinal Pierbattista Pizzaballa led the traditional procession from Jerusalem, the Associated Press and Al Jazeera reported.",
+      "why": "Bethlehem’s Christmas is a yearly measure of how daily life in the West Bank is going after years of war in the region.",
+      "story": [
+        "Christians gathered in Bethlehem on Christmas Eve, crowding Manger Square beside the Church of the Nativity, where tradition holds Jesus was born. Cardinal Pierbattista Pizzaballa, the Latin Patriarch of Jerusalem, led the customary procession from Jerusalem and was set to celebrate Midnight Mass.",
+        "The Associated Press described thousands gathering with cautious hope, after several years of scaled-back celebrations during the war in Gaza. Al Jazeera, reporting earlier in the day, counted only a few hundred people and said Israeli checkpoints and an economic crisis kept many away. Pizzaballa spoke about conditions in Gaza, which he had visited days earlier.",
+        "For Bethlehem, which depends heavily on pilgrims and tourists, Christmas crowds matter for jobs as well as faith. This year’s celebrations were expected to be larger than last year’s, but travel restrictions and economic hardship still weigh on the city."
+      ],
+      "sources": [
+        {
+          "name": "AP via PBS NewsHour",
+          "url": "https://www.pbs.org/newshour/world/thousands-gather-for-christmas-in-bethlehem"
+        },
+        {
+          "name": "Al Jazeera",
+          "url": "https://www.aljazeera.com/news/2026/12/24/hundreds-of-palestinians-gather-in-bethlehem-for-christmas-eve-celebrations"
+        },
+        {
+          "name": "NBC News",
+          "url": "https://www.nbcnews.com/world/israel/thousands-gather-christmas-bethlehem-cautious-hope-rcna616323"
+        }
+      ]
+    },
+    {
+      "topic": "Weather & Travel",
+      "image": "briefing-20261225-5.jpg",
+      "imageCaption": "A deicing vehicle at work at Edinburgh Airport, 2018 (file photo) · M J Richardson / Wikimedia Commons / CC BY-SA 2.0",
+      "headline": "Deadly Christmas Storms Disrupt Travel Across the U.S.",
+      "bullets": [
+        "A tornado in Texas killed at least one person, NBC News reported.",
+        "More than 5,000 flights were delayed on Christmas Eve, Forbes reported.",
+        "More than 121 million Americans were expected to travel for the holidays."
+      ],
+      "fact": "Storms killed at least one person in Texas, NBC News reported, and more than 5,000 flights were delayed on Christmas Eve, according to Forbes.",
+      "why": "Holiday travel is one of the busiest moments of the year, so a single storm can strand families and ripple through airline schedules nationwide.",
+      "story": [
+        "Severe storms disrupted Christmas travel across the United States this week. A tornado struck a rural Texas community near the Louisiana border, damaging as many as 150 homes, and one person died in the town of Evadale, NBC News reported.",
+        "Farther north, blizzards made travel dangerous in parts of the Midwest, and Iowa closed part of Interstate 80. By Christmas Eve the storms had reached the Northeast. More than 5,000 flights were delayed that day, Forbes reported, citing the tracking site FlightAware.",
+        "More than 121 million people were expected to travel over the holidays, according to the Associated Press. About 108 million of them were expected to go by car, the motor club AAA said. American, Delta, JetBlue, Southwest and United waived some change fees."
+      ],
+      "sources": [
+        {
+          "name": "Forbes",
+          "url": "https://www.forbes.com/sites/alisondurkee/2026/12/24/christmas-eve-travel-over-5000-flights-delayed-as-storms-hit-northeast/"
+        },
+        {
+          "name": "AP via NPR",
+          "url": "https://www.npr.org/2026/12/23/nx-s1-6090353/snow-and-heavy-rains-are-making-a-mess-of-christmas-holiday-travel"
+        },
+        {
+          "name": "NBC News",
+          "url": "https://www.nbcnews.com/weather/winter-weather/winter-weather-christmas-travel-storm-snow-rain-tornados-rcna616100"
+        }
+      ]
+    }
+  ]
+},
+{
   "date": "2026-12-24",
   "title": "Strikes Before a Christmas Truce, France’s Earlier Election, Hasina’s Planned Return, Meta’s Glasses in Court and the Cost of Viral Challenges",
   "issues": [

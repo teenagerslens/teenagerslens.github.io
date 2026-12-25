@@ -2341,3 +2341,40 @@ body[data-page="studio"] .studio-collab-bar { position: sticky; top: 0; z-index:
 .article-inline-media { margin: 28px 0; }
 .article-inline-media img { width: 100%; height: auto; display: block; }
 .article-inline-media .media-caption { font-size: 13px; color: #666; margin-top: 6px; line-height: 1.45; }
+
+/* ---------- Email subscribe box ---------- */
+.subscribe-box {
+  margin: 48px 0 8px;
+  padding: 24px 26px;
+  background: var(--surface);
+  border: 1px solid var(--rule-strong);
+  border-radius: 10px;
+}
+.subscribe-box h2 { margin: 0 0 6px; font-size: 1.25rem; }
+.subscribe-box p { margin: 0 0 14px; color: var(--ink-soft); }
+.subscribe-box form { display: flex; gap: 8px; flex-wrap: wrap; }
+.subscribe-box input[type="email"] {
+  flex: 1 1 240px;
+  min-width: 0;
+  padding: 11px 14px;
+  font: inherit;
+  color: var(--ink);
+  background: var(--canvas);
+  border: 1px solid var(--rule-strong);
+  border-radius: 8px;
+}
+.subscribe-box input[type="email"]:focus-visible,
+.subscribe-box button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.subscribe-box button {
+  padding: 11px 20px;
+  font: inherit;
+  font-weight: 600;
+  color: var(--canvas);
+  background: var(--accent);
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.subscribe-box button:hover { background: var(--accent-deep); }
+.subscribe-box small { display: block; margin-top: 10px; color: var(--muted); font-size: 12.5px; line-height: 1.5; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }

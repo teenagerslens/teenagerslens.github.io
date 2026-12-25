@@ -827,7 +827,7 @@
       shell.append(why);
     }
 
-    shell.append(linkList(issue.sources));
+    shell.append(linkList(issue.sources), subscribeBox());
     engagementSection(shell, "briefing:" + b.date + ":" + issueNum);
 
     const pager = el("nav", "story-pager");
@@ -844,6 +844,23 @@
     }
 
     mount.append(shell, pager, backRow);
+  }
+
+  // Email sign-up (Buttondown). Shown on the home page and at the end of every briefing and article.
+  function subscribeBox() {
+    const box = el("section", "subscribe-box");
+    box.id = "subscribe";
+    box.setAttribute("aria-labelledby", "subscribe-title");
+    box.innerHTML = `
+      <h2 id="subscribe-title">Get the Daily 5 by email</h2>
+      <p>We're getting our newsletter ready. Sign up and we'll email you when it starts. Free.</p>
+      <form action="https://buttondown.com/api/emails/embed-subscribe/teenagerslens" method="post" target="_blank" rel="noopener">
+        <label for="subscribe-email" class="visually-hidden">Email address</label>
+        <input type="email" name="email" id="subscribe-email" placeholder="you@example.com" autocomplete="email" aria-describedby="subscribe-note" required>
+        <button type="submit">Subscribe</button>
+      </form>
+      <small id="subscribe-note">Under 14? A parent or guardian must agree before you sign up. Buttondown, our email service, handles your address. Unsubscribe anytime.</small>`;
+    return box;
   }
 
   function briefingBlock(b, mount) {
@@ -992,7 +1009,10 @@
     const body = el("div", "article-body");
     renderBody(body, cleanBody);
     mount.append(body, linkList(a.sources));
-    if (!a.status || a.status === "published") engagementSection(mount, "article:" + a.id);
+    if (!a.status || a.status === "published") {
+      mount.append(subscribeBox());
+      engagementSection(mount, "article:" + a.id);
+    }
   }
 
   // ---------- Reader Engagement: Reactions + Member-only Comments ----------
@@ -2556,7 +2576,7 @@
       briefingBlock(briefings[0], latest);
       const more = el("a", "permalink", "Open this briefing →");
       more.href = "briefing.html?d=" + encodeURIComponent(briefings[0].date);
-      latest.append(more);
+      latest.append(more, subscribeBox());
     } else latest.append(el("p", "muted", "No briefings yet."));
     archive($("archive"), briefings[0] && briefings[0].date);
     community($("community"), 6);
@@ -2570,6 +2590,7 @@
       briefingSingleView(b, issueIdx, $("briefing"));
     } else if (b) {
       briefingBlock(b, $("briefing"));
+      $("briefing").append(subscribeBox());
       document.title = (b.title || b.date) + " — The Teenagers' Lens";
     } else $("briefing").append(el("p", "muted", "Briefing not found."));
   }

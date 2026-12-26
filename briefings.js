@@ -3,6 +3,152 @@
 // Each issue: headline, fact (verified, 1 line), why ("Why it matters" — neutral, 1 line), sources (2+ outlets).
 window.BRIEFINGS = [
 {
+  "date": "2026-12-26",
+  "title": "Missiles After the Christmas Truce, a Chip Bill Standoff, Deadly Floods in Kinshasa, Harry Potter’s Return and a Ban on Camera Glasses",
+  "issues": [
+    {
+      "topic": "Europe",
+      "image": "briefing-20261226-1.jpg",
+      "imageCaption": "Podil district and the Dnipro River at night, Kyiv, 2020 (file photo) · spoilt.exile / Wikimedia Commons / CC BY-SA 2.0",
+      "headline": "Russian Missiles Hit Kyiv About an Hour After the Christmas Truce Ends",
+      "bullets": [
+        "The 48-hour truce brokered by the U.S. expired at 11:01 p.m. on Dec. 25.",
+        "At least 11 people were injured, Kyiv’s military administration said.",
+        "Moscow had turned down calls from Ukraine and its allies for a longer pause."
+      ],
+      "fact": "Russian ballistic missiles struck Kyiv just after midnight on Dec. 26, about an hour after a two-day Christmas ceasefire expired, Ukrainian authorities said.",
+      "why": "Two more short truces are planned for New Year and Orthodox Christmas, and the quick return to missile strikes raises doubts about whether pauses can grow into something longer.",
+      "story": [
+        "Explosions sounded across Kyiv just after midnight on Saturday, about an hour after a two-day Christmas ceasefire between Russia and Ukraine ran out. City authorities said at least 11 people were injured and a five-story residential building was damaged, the Kyiv Independent reported. Mayor Vitali Klitschko said an infrastructure facility was hit, disrupting water supplies in parts of the city.",
+        "The truce, brokered by the United States, ended at 11:01 p.m. Kyiv time on Friday. The BBC reported that neither side had recorded major strikes while it lasted, but each accused the other of breaking it. Russia’s defense ministry claimed 3,210 Ukrainian violations in 24 hours. Ukraine reported more than 1,300 Russian violations over two days.",
+        "Ukraine and its allies had asked for a full and continuous truce through the holidays, but Moscow refused. Two more U.S.-brokered pauses are planned, around New Year and Orthodox Christmas on Jan. 7. Casualty figures from the latest attack could still change."
+      ],
+      "sources": [
+        {
+          "name": "BBC News",
+          "url": "https://www.bbc.com/news/articles/cqlyyvv34eydo"
+        },
+        {
+          "name": "The Kyiv Independent",
+          "url": "https://kyivindependent.com/russia-launches-ballistic-missile-at-kyiv-shortly-after-christmas-ceasefire-ends/"
+        }
+      ]
+    },
+    {
+      "topic": "Tech & Trade",
+      "image": "briefing-20261226-2.jpg",
+      "imageCaption": "Nvidia Turing graphics chip dies, 2021 (file photo; older chips, not those covered by the bill) · Fritzchens Fritz / Wikimedia Commons / CC0",
+      "headline": "China Warns of Supply Chain “Chaos” as Trump Says He Will Sign Chip Bill",
+      "bullets": [
+        "Trump said Thursday he will sign new limits on chip exports.",
+        "Beijing promised “resolute countermeasures” if the bill becomes law.",
+        "The dispute comes days after both sides extended their trade truce."
+      ],
+      "fact": "China’s Commerce Ministry warned of “massive disruption and chaos in international supply chains” if a U.S. chip export bill becomes law, after President Trump said he would sign it, the BBC reported.",
+      "why": "Advanced chips power AI, phones and cars, so a fight between the two largest economies over who can buy them could affect prices and technology worldwide.",
+      "story": [
+        "China has warned that new U.S. limits on chip exports would cause “massive disruption and chaos in international supply chains.” The Commerce Ministry said Beijing would take “resolute countermeasures” if the bill becomes law. President Trump said on Thursday that he will sign it. No signing had been reported when this briefing was prepared.",
+        "The Export Controls Modernization Act passed the Senate by unanimous consent and the House by 331-0. It keeps a ban on selling Nvidia’s Blackwell chips and similarly powerful processors to China for at least 18 months, and it requires safeguards to track where exported chips end up, Al Jazeera reported.",
+        "Supporters in Congress want to keep the most advanced chips out of China. Trump has voiced doubts, telling the Wall Street Journal the bill would “likely cause a large-scale trade war, and worse,” while stressing that many details are left to the president. The European Union and Japan have also criticized the controls. The clash tests a trade truce that Washington and Beijing extended only this week."
+      ],
+      "sources": [
+        {
+          "name": "BBC News",
+          "url": "https://www.bbc.com/news/articles/c9x22ny8pjpno"
+        },
+        {
+          "name": "Al Jazeera",
+          "url": "https://www.aljazeera.com/news/2026/12/25/china-accuses-us-of-weaponising-trade-as-trump-to-sign-chip-export-bill"
+        }
+      ]
+    },
+    {
+      "topic": "Africa & Climate",
+      "image": "briefing-20261226-3.jpg",
+      "imageCaption": "Kinshasa seen from above, 2020 (file photo, cropped; not the flooded areas) · EdwinAlden.1995 / Wikimedia Commons / CC BY-SA 4.0",
+      "headline": "Four Days of Flooding Kill at Least 115 People in Kinshasa",
+      "bullets": [
+        "Heavy rain hit the Congolese capital from Monday through Thursday.",
+        "Twelve people are missing and at least 5,600 households are affected.",
+        "Forecasters say heavy rain could last until at least February."
+      ],
+      "fact": "At least 115 people have died in days of flooding in Kinshasa, the capital of the Democratic Republic of the Congo, provincial health authorities said, according to the Associated Press and France 24.",
+      "why": "Fast-growing cities with weak drainage face rising danger when heavy rain comes, and Kinshasa’s rainy season is not over.",
+      "story": [
+        "At least 115 people have been killed in flooding in Kinshasa, the capital of the Democratic Republic of the Congo. The rain began on Monday and continued through Thursday. A provincial health report said 81 of the deaths came between Wednesday and Thursday. Twelve people were reported missing and at least 5,600 households were affected.",
+        "Governor Daniel Bumba said the main causes of death were collapsing walls, landslides and overflowing rivers. The Ndjili River and its tributaries burst their banks. Poor drainage and the spread of housing along riverbanks made the damage worse.",
+        "Kinshasa has seen this before. More than 120 people died in floods in December 2022, and about 30 in April 2025. The national weather agency warned that heavy rain could continue until at least February, which leaves the city little time to repair drains or move people to safer ground."
+      ],
+      "sources": [
+        {
+          "name": "AP via WSLS",
+          "url": "https://www.wsls.com/news/world/2026/12/24/authorities-in-congo-say-at-least-115-people-have-been-killed-after-days-of-flooding-in-the-capital-kinshasa/"
+        },
+        {
+          "name": "France 24",
+          "url": "https://www.france24.com/en/africa/20261225-at-least-115-people-killed-in-dr-congo-after-days-of-flooding-in-kinshasa"
+        }
+      ]
+    },
+    {
+      "topic": "TV & Books",
+      "image": "briefing-20261226-4.jpg",
+      "imageCaption": "Hogwarts model from the original films, Warner Bros. Studio Tour London, 2012 (file photo) · Karen Roe / Wikimedia Commons / CC BY 2.0",
+      "headline": "HBO’s New Harry Potter Series Arrives, and Critics Are Split",
+      "bullets": [
+        "The first two episodes came out on Christmas Day on HBO Max.",
+        "Fans told the BBC the show feels closer to the books.",
+        "Reviews range from five stars to calls that it is a “cash grab.”"
+      ],
+      "fact": "HBO released the first two episodes of its Harry Potter TV series on Dec. 25, drawing warm reactions from fans and mixed reviews from critics, the BBC reported.",
+      "why": "The show tests whether a story that shaped one generation can win over the next, and whether retelling a familiar hit is worth the effort.",
+      "story": [
+        "The long-awaited Harry Potter TV series is here. HBO Max released the first two episodes on Christmas Day, with newcomers Dominic McLaughlin as Harry, Arabella Stanton as Hermione and Alastair Stout as Ron. The first season has eight episodes and covers the first book. The BBC’s report on the reaction topped its most-read list when we checked early on Dec. 26, Korean time.",
+        "Fans who spoke to the BBC were mostly delighted. Anastasia, 12, from London, said the new Hermione seemed “a bit more relatable and realistic.” Critics were divided. The Daily Mail gave the show five stars and The Times four, while The Independent gave it two and called it a “pointless cash grab.” IndieWire described it as “a copy of a copy.”",
+        "The debate goes beyond the screen. IndieWire’s critic also objected to the series because of author J.K. Rowling’s views on gender identity. Rowling, an executive producer, says she is defending women’s rights and has denied accusations of transphobia. The full series is planned to cover all seven books over about 10 years."
+      ],
+      "sources": [
+        {
+          "name": "BBC News",
+          "url": "https://www.bbc.com/news/articles/c6dj1vp210eeo"
+        },
+        {
+          "name": "IndieWire",
+          "url": "https://www.indiewire.com/criticism/shows/harry-potter-review-hbo-series-d-rating-1235238722/"
+        }
+      ]
+    },
+    {
+      "topic": "Tech & Privacy",
+      "image": "briefing-20261226-5.jpg",
+      "imageCaption": "Ray-Ban Stories, an earlier generation of Meta’s camera glasses, 2021 (file photo) · cavebear42 / Wikimedia Commons / CC BY-SA 4.0",
+      "headline": "Dutch Court Orders Meta to Stop Selling Its Camera Glasses",
+      "bullets": [
+        "The Amsterdam court ruled Dec. 24 that people could be filmed unnoticed.",
+        "Meta also may not train AI on recordings of people living in the Netherlands.",
+        "Meta disagrees with the ruling and says it will appeal."
+      ],
+      "fact": "An Amsterdam court on Dec. 24 ordered Meta to stop selling its camera glasses in the Netherlands immediately, citing privacy risks, the Associated Press and Al Jazeera reported.",
+      "why": "Camera glasses look like ordinary glasses, so the case raises a question for everyone nearby: how do you know when you are being recorded?",
+      "story": [
+        "A Dutch court has ordered Meta to stop selling its camera glasses in the Netherlands. The interim ruling on Dec. 24 followed a case brought by consumer and digital rights groups. The court also barred Meta from using recordings of people living in the Netherlands to train AI models.",
+        "The court found it plausible that the glasses are used to film people without their knowledge. It pointed to their ordinary look and to recording lights it considered inadequate. If Meta does not comply, it faces penalties of €100,000 a day from Jan. 18, up to €10 million.",
+        "Meta said it fundamentally disagrees and will appeal, arguing that the decision rests on “an incorrect assessment of how our products and privacy protections work.” More than seven million pairs were sold worldwide last year. The order applies only in the Netherlands, but Al Jazeera reported it could lead to stricter privacy enforcement elsewhere in Europe."
+      ],
+      "sources": [
+        {
+          "name": "AP via PBS NewsHour",
+          "url": "https://www.pbs.org/newshour/world/dutch-court-orders-immediate-ban-on-sale-of-meta-glasses-in-the-netherlands-over-privacy-concerns"
+        },
+        {
+          "name": "Al Jazeera",
+          "url": "https://www.aljazeera.com/news/2026/12/24/dutch-court-orders-meta-to-halt-sales-of-smart-glasses-over-privacy-fears"
+        }
+      ]
+    }
+  ]
+},
+{
   "date": "2026-12-25",
   "title": "A Longer U.S.-China Trade Truce, the UN’s First Woman in Charge, Gas Tankers Under Fire, Christmas in Bethlehem and a Storm Over Holiday Travel",
   "issues": [

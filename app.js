@@ -852,7 +852,7 @@
     box.id = "subscribe";
     box.setAttribute("aria-labelledby", "subscribe-title");
     box.innerHTML = `
-      <h2 id="subscribe-title">Get the Daily 5 by email</h2>
+      <h2 id="subscribe-title">Get The Teenagers' Lens Weekly by email</h2>
       <p>We're getting our newsletter ready. Sign up and we'll email you when it starts. Free.</p>
       <form action="https://buttondown.com/api/emails/embed-subscribe/teenagerslens" method="post" target="_blank" rel="noopener">
         <label for="subscribe-email" class="visually-hidden">Email address</label>
